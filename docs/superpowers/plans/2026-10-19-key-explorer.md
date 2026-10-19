@@ -1323,3 +1323,28 @@ Append one line per event: date, task, status, and any error, correction or deci
 | Date | Task | Status | Notes |
 |------|------|--------|-------|
 | 2026-10-19 | Plan | written | Baseline: 13 test files, 210 tests passing. Found while planning: `computeHighlights` needs string roots (D# minor tie), recorded in the spec (K3) |
+| 2026-10-19 | Task 1 | done (698ae68) | Key model; review clean |
+| 2026-10-19 | Task 2 | done (960f91c) | CircleOfFifths, layout and wording helpers; review clean |
+| 2026-10-19 | Task 3 | done (e83019c) | Spelled roots in highlights, `LabelModeControl` extracted; review clean |
+| 2026-10-19 | Task 4 | done (68963b9) | KeyExplorer, third tab, styles; dev server answered HTTP 200 |
+| 2026-10-19 | Final review (opus) | with fixes | 3 Important: IV/V spelled with the primary tonic across the 6/7 seam (F# major V showed `Db`), neighbour tests covered only 4 keys, focus ring indistinguishable from the relative state and hover overrode state strokes |
+| 2026-10-19 | Fix wave | done (cf1883a) | All 3 fixed; scoped re-review: all addressed, no new breakage. Suite 18 files / 318 tests, tsc exit 0, build ok |
+| 2026-10-19 | Task 5 | partly done | Suite, tsc, build and dev-server check done by the controller. Step 3 (owner manual acceptance in the browser) is pending; nobody has seen the visual result |
+
+### Rulings made during execution
+
+- Implementers and reviewers ran on Sonnet; the final whole-branch review ran on Opus. No separate worktree.
+- This branch is stacked on `feat/ui-and-chord-tones`, which is not merged yet; integration order must be the parent branch first.
+- IV and V across the 6/7 seam use the alternate spelling (F# major V = C#, Db major IV = Gb, D# minor V = A#, Bb minor IV = Eb) so the panel matches the selected key's accidentals. Showing both names would be a display-only alternative.
+- Neighbour tests are an explicit 24-key table, not computed with the same modulo as the code.
+- Circle focus ring: white dashed stroke; hover rule placed above the state rules; `user-select: none`.
+- The inner-ring gap (~3.8 units, ~1.8 with the focus stroke) is unchanged and needs the owner's visual check; fallback is `INNER_RADIUS` ~105 or node radius 22.
+- During Task 4 an implementer saw port 5173 already in use by another process (it used 5174). Not investigated and not killed.
+
+### Deferred minors (not fixed)
+
+- Inline magic numbers for node radii; `relation()` returns a bare string; `getKey` called twice per node.
+- aria-labels use "F#"/"Bb" (screen readers may read them oddly); dominant and subdominant share one colour.
+- No tests for: wraparound selection in the circle, minor-ring relative in the circle, `preventDefault` on Space, `KeyExplorer` `onSelect` wiring, invalid string roots in `highlights`.
+- `typeof root === 'string'` repeated in `highlights.ts`; mode-to-scale-id ternary in `KeyExplorer`; the numeric-root `Eb` tie test depends on `scaleNotes`' internal candidate order.
+- Tabs: `role="tab"` without tabpanel or arrow keys (now three tabs); 24 separate tab stops on the circle.
