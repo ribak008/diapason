@@ -168,7 +168,7 @@ describe('App', () => {
   it('draws an idea of the key from the Key explorer tab', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
-    fireEvent.click(getByLabelText('Degree V'));
+    fireEvent.click(getByLabelText('Grado V'));
     fireEvent.click(getByRole('button', { name: 'Vaug Gaug' }));
     const labels = new Set(
       [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),

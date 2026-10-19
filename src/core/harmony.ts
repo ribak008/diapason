@@ -128,40 +128,40 @@ interface IdeaSpec {
 }
 
 const MAJOR_IDEAS: readonly IdeaSpec[] = [
-  { id: 'major-1-maj7', degree: 1, rootShift: 0, quality: 'maj7', label: 'Imaj7', why: 'Adds the leading tone on top of the tonic triad: a calm, stable, jazzy home chord.', tendsTo: null },
-  { id: 'major-1-6', degree: 1, rootShift: 0, quality: '6', label: 'I6', why: 'Adds the 6th: a sweet, resolved closing sound.', tendsTo: null },
-  { id: 'major-1-7', degree: 1, rootShift: 0, quality: '7', label: 'I7', why: 'A flat 7th turns the tonic into the dominant of IV: bluesy colour that pulls toward IV.', tendsTo: 'IV' },
-  { id: 'major-1-passing-dim7', degree: 1, rootShift: 1, quality: 'dim7', label: '#I°7', why: 'Passing diminished chord between I and ii: its notes move by step into ii.', tendsTo: 'ii' },
-  { id: 'major-2-m7', degree: 2, rootShift: 0, quality: 'm7', label: 'ii7', why: 'The usual subdominant colour; ii7 -> V7 -> I is one of the most common progressions in tonal music.', tendsTo: 'V' },
-  { id: 'major-2-7', degree: 2, rootShift: 0, quality: '7', label: 'II7', why: 'Secondary dominant (the V of V): its major third is a chromatic note that pulls up to the root of V.', tendsTo: 'V' },
-  { id: 'major-3-m7', degree: 3, rootShift: 0, quality: 'm7', label: 'iii7', why: 'Tonic-like but softer than I; shares notes with I and V.', tendsTo: 'vi, IV' },
-  { id: 'major-3-7', degree: 3, rootShift: 0, quality: '7', label: 'III7', why: 'Secondary dominant (the V of vi): its major third is a chromatic note that pulls up to the root of vi.', tendsTo: 'vi' },
-  { id: 'major-4-maj7', degree: 4, rootShift: 0, quality: 'maj7', label: 'IVmaj7', why: 'Softer than a plain IV; moves away from home.', tendsTo: 'V, I' },
-  { id: 'major-4-maj7-s11', degree: 4, rootShift: 0, quality: 'maj7#11', label: 'IVmaj7#11', why: 'The 11th of IV appears as #11 and is a note of the key, so it fits without clashing; a natural 11th would clash with the major third.', tendsTo: 'V, I' },
-  { id: 'major-4-minor', degree: 4, rootShift: 0, quality: 'min', label: 'iv', why: 'Borrowed from the parallel minor: the flat 6th adds a bittersweet colour.', tendsTo: 'I' },
-  { id: 'major-5-7', degree: 5, rootShift: 0, quality: '7', label: 'V7', why: 'The major 3rd and the flat 7th form a tritone that wants to resolve (the 3rd up to the tonic, the 7th down to the 3rd of I): the strongest pull to I.', tendsTo: 'I' },
-  { id: 'major-5-sus4', degree: 5, rootShift: 0, quality: 'sus4', label: 'Vsus4', why: 'Suspends the 3rd with the 4th; keeps tension, then resolves to the plain V.', tendsTo: 'V' },
-  { id: 'major-5-aug', degree: 5, rootShift: 0, quality: 'aug', label: 'Vaug', why: 'Raises the 5th a semitone, and it rises to the 3rd of I: a tense, slightly mysterious dominant.', tendsTo: 'I' },
-  { id: 'major-5-9', degree: 5, rootShift: 0, quality: '9', label: 'V9', why: 'Adds the 9th for a fuller, jazzier dominant.', tendsTo: 'I' },
-  { id: 'major-6-m7', degree: 6, rootShift: 0, quality: 'm7', label: 'vi7', why: 'The relative minor chord: a softer, sadder tonic substitute.', tendsTo: 'ii, IV' },
-  { id: 'major-6-7', degree: 6, rootShift: 0, quality: '7', label: 'VI7', why: 'Secondary dominant (the V of ii): its major third is a chromatic note that pulls up to the root of ii.', tendsTo: 'ii' },
-  { id: 'major-7-m7b5', degree: 7, rootShift: 0, quality: 'm7b5', label: 'viim7b5', why: 'Half-diminished: contains the leading tone and the tritone, so it acts like a dominant.', tendsTo: 'I, iii' },
-  { id: 'major-7-dim7', degree: 7, rootShift: 0, quality: 'dim7', label: 'vii°7', why: 'Fully diminished seventh (one note is borrowed from the parallel minor): the dominant in disguise, a V7b9 without its root.', tendsTo: 'I' },
+  { id: 'major-1-maj7', degree: 1, rootShift: 0, quality: 'maj7', label: 'Imaj7', why: 'Añade la sensible sobre la tríada de tónica: un acorde de casa tranquilo, estable y con color de jazz.', tendsTo: null },
+  { id: 'major-1-6', degree: 1, rootShift: 0, quality: '6', label: 'I6', why: 'Añade la 6.ª: un sonido dulce y resuelto para cerrar.', tendsTo: null },
+  { id: 'major-1-7', degree: 1, rootShift: 0, quality: '7', label: 'I7', why: 'Una 7.ª menor convierte la tónica en la dominante de IV: color de blues que atrae hacia IV.', tendsTo: 'IV' },
+  { id: 'major-1-passing-dim7', degree: 1, rootShift: 1, quality: 'dim7', label: '#I°7', why: 'Acorde disminuido de paso entre I y ii: sus notas avanzan por grados conjuntos hacia ii.', tendsTo: 'ii' },
+  { id: 'major-2-m7', degree: 2, rootShift: 0, quality: 'm7', label: 'ii7', why: 'El color de subdominante más habitual; ii7 → V7 → I es una de las progresiones más comunes de la música tonal.', tendsTo: 'V' },
+  { id: 'major-2-7', degree: 2, rootShift: 0, quality: '7', label: 'II7', why: 'Dominante secundaria (el V de V): su tercera mayor es una nota cromática que sube hacia la raíz de V.', tendsTo: 'V' },
+  { id: 'major-3-m7', degree: 3, rootShift: 0, quality: 'm7', label: 'iii7', why: 'Parecido a la tónica pero más suave que I; comparte notas con I y V.', tendsTo: 'vi, IV' },
+  { id: 'major-3-7', degree: 3, rootShift: 0, quality: '7', label: 'III7', why: 'Dominante secundaria (el V de vi): su tercera mayor es una nota cromática que sube hacia la raíz de vi.', tendsTo: 'vi' },
+  { id: 'major-4-maj7', degree: 4, rootShift: 0, quality: 'maj7', label: 'IVmaj7', why: 'Más suave que un IV simple; se aleja de casa.', tendsTo: 'V, I' },
+  { id: 'major-4-maj7-s11', degree: 4, rootShift: 0, quality: 'maj7#11', label: 'IVmaj7#11', why: 'La oncena de IV aparece como #11 y es una nota de la tonalidad, así que encaja sin chocar; una oncena natural chocaría con la tercera mayor.', tendsTo: 'V, I' },
+  { id: 'major-4-minor', degree: 4, rootShift: 0, quality: 'min', label: 'iv', why: 'Prestado del modo menor paralelo: la 6.ª menor añade un color agridulce.', tendsTo: 'I' },
+  { id: 'major-5-7', degree: 5, rootShift: 0, quality: '7', label: 'V7', why: 'La tercera mayor y la 7.ª menor forman un tritono que quiere resolver (la 3.ª sube a la tónica, la 7.ª baja a la 3.ª de I): la atracción más fuerte hacia I.', tendsTo: 'I' },
+  { id: 'major-5-sus4', degree: 5, rootShift: 0, quality: 'sus4', label: 'Vsus4', why: 'Suspende la 3.ª con la 4.ª; mantiene la tensión y luego resuelve en el V simple.', tendsTo: 'V' },
+  { id: 'major-5-aug', degree: 5, rootShift: 0, quality: 'aug', label: 'Vaug', why: 'Sube la 5.ª un semitono, y esta sube hacia la 3.ª de I: una dominante tensa y algo misteriosa.', tendsTo: 'I' },
+  { id: 'major-5-9', degree: 5, rootShift: 0, quality: '9', label: 'V9', why: 'Añade la 9.ª para una dominante más llena y de sonido más jazzístico.', tendsTo: 'I' },
+  { id: 'major-6-m7', degree: 6, rootShift: 0, quality: 'm7', label: 'vi7', why: 'El acorde de la relativa menor: un sustituto de la tónica más suave y más triste.', tendsTo: 'ii, IV' },
+  { id: 'major-6-7', degree: 6, rootShift: 0, quality: '7', label: 'VI7', why: 'Dominante secundaria (el V de ii): su tercera mayor es una nota cromática que sube hacia la raíz de ii.', tendsTo: 'ii' },
+  { id: 'major-7-m7b5', degree: 7, rootShift: 0, quality: 'm7b5', label: 'viim7b5', why: 'Semidisminuido: contiene la sensible y el tritono, así que actúa como una dominante.', tendsTo: 'I, iii' },
+  { id: 'major-7-dim7', degree: 7, rootShift: 0, quality: 'dim7', label: 'vii°7', why: 'Séptima disminuida (una nota está prestada del modo menor paralelo): la dominante disfrazada, un V7b9 sin su fundamental.', tendsTo: 'I' },
 ];
 
 const MINOR_IDEAS: readonly IdeaSpec[] = [
-  { id: 'minor-1-m7', degree: 1, rootShift: 0, quality: 'm7', label: 'im7', why: 'The standard minor home chord with a soft colour.', tendsTo: null },
-  { id: 'minor-1-m6', degree: 1, rootShift: 0, quality: 'm6', label: 'im6', why: 'Uses the natural 6th instead of the flat 6th: a Dorian-flavoured minor tonic.', tendsTo: null },
-  { id: 'minor-2-m7b5', degree: 2, rootShift: 0, quality: 'm7b5', label: 'iim7b5', why: 'The classic minor pre-dominant: ii half-diminished -> V7 -> i.', tendsTo: 'V' },
-  { id: 'minor-3-maj7', degree: 3, rootShift: 0, quality: 'maj7', label: 'IIImaj7', why: 'The relative major: a brighter section inside the minor key.', tendsTo: 'VI, VII' },
-  { id: 'minor-3-7', degree: 3, rootShift: 0, quality: '7', label: 'III7', why: 'Secondary dominant (the V of VI): its flat 7th pulls down to the 3rd of VI.', tendsTo: 'VI' },
-  { id: 'minor-4-m7', degree: 4, rootShift: 0, quality: 'm7', label: 'ivm7', why: 'Subdominant colour; moves away from i and returns, or leads to V.', tendsTo: 'V, i' },
-  { id: 'minor-4-7', degree: 4, rootShift: 0, quality: '7', label: 'IV7', why: 'A major IV with a flat 7th, borrowed from the Dorian mode (which has the natural 6th).', tendsTo: 'i' },
-  { id: 'minor-5-7', degree: 5, rootShift: 0, quality: '7', label: 'V7', why: 'Raises the 7th a semitone (harmonic minor): the new leading tone pulls up to the tonic.', tendsTo: 'i' },
-  { id: 'minor-5-m7', degree: 5, rootShift: 0, quality: 'm7', label: 'vm7', why: 'The natural-minor v: softer, with less pull to i because it has no leading tone.', tendsTo: 'i' },
-  { id: 'minor-6-maj7', degree: 6, rootShift: 0, quality: 'maj7', label: 'VImaj7', why: 'A warm major chord inside the minor key.', tendsTo: 'V, VII' },
-  { id: 'minor-7-7', degree: 7, rootShift: 0, quality: '7', label: 'VII7', why: 'The subtonic dominant: diatonic to the key, softer than V; leads to III or back to i.', tendsTo: 'III, i' },
-  { id: 'minor-7-leading-dim7', degree: 7, rootShift: 1, quality: 'dim7', label: '#vii°7', why: 'Leading-tone diminished seventh: contains the raised 7th, with a strong pull to i.', tendsTo: 'i' },
+  { id: 'minor-1-m7', degree: 1, rootShift: 0, quality: 'm7', label: 'im7', why: 'El acorde de casa menor habitual, con un color suave.', tendsTo: null },
+  { id: 'minor-1-m6', degree: 1, rootShift: 0, quality: 'm6', label: 'im6', why: 'Usa la 6.ª natural en lugar de la 6.ª menor: una tónica menor con sabor dórico.', tendsTo: null },
+  { id: 'minor-2-m7b5', degree: 2, rootShift: 0, quality: 'm7b5', label: 'iim7b5', why: 'El predominante clásico en menor: ii semidisminuido → V7 → i.', tendsTo: 'V' },
+  { id: 'minor-3-maj7', degree: 3, rootShift: 0, quality: 'maj7', label: 'IIImaj7', why: 'La relativa mayor: una sección más luminosa dentro de la tonalidad menor.', tendsTo: 'VI, VII' },
+  { id: 'minor-3-7', degree: 3, rootShift: 0, quality: '7', label: 'III7', why: 'Dominante secundaria (el V de VI): su 7.ª menor baja hacia la 3.ª de VI.', tendsTo: 'VI' },
+  { id: 'minor-4-m7', degree: 4, rootShift: 0, quality: 'm7', label: 'ivm7', why: 'Color de subdominante; se aleja de i y regresa, o conduce a V.', tendsTo: 'V, i' },
+  { id: 'minor-4-7', degree: 4, rootShift: 0, quality: '7', label: 'IV7', why: 'Un IV mayor con 7.ª menor, prestado del modo dórico (que tiene la 6.ª natural).', tendsTo: 'i' },
+  { id: 'minor-5-7', degree: 5, rootShift: 0, quality: '7', label: 'V7', why: 'Sube la 7.ª un semitono (menor armónica): la nueva sensible sube hacia la tónica.', tendsTo: 'i' },
+  { id: 'minor-5-m7', degree: 5, rootShift: 0, quality: 'm7', label: 'vm7', why: 'El v de la menor natural: más suave, con menos atracción hacia i porque no tiene sensible.', tendsTo: 'i' },
+  { id: 'minor-6-maj7', degree: 6, rootShift: 0, quality: 'maj7', label: 'VImaj7', why: 'Un acorde mayor cálido dentro de la tonalidad menor.', tendsTo: 'V, VII' },
+  { id: 'minor-7-7', degree: 7, rootShift: 0, quality: '7', label: 'VII7', why: 'La dominante subtónica: diatónica a la tonalidad, más suave que V; conduce a III o de vuelta a i.', tendsTo: 'III, i' },
+  { id: 'minor-7-leading-dim7', degree: 7, rootShift: 1, quality: 'dim7', label: '#vii°7', why: 'Séptima disminuida de la sensible: contiene la 7.ª elevada, con una fuerte atracción hacia i.', tendsTo: 'i' },
 ];
 
 /** Moves a spelled note by one semitone without a double accidental; falls back to a plain name. */
@@ -221,20 +221,20 @@ export interface KeyExplanation {
 
 const SHARED_EXPLANATION: Pick<KeyExplanation, 'dominant' | 'subdominant'> = {
   dominant:
-    'Creates tension. It contains the leading tone (the 7th of the key; in minor, the raised 7th) and, as V7, a tritone; both want to resolve to I. V -> I is usually the strongest, most final movement.',
+    'Crea tensión. Contiene la sensible (la 7.ª nota de la tonalidad; en menor, la 7.ª elevada) y, como V7, un tritono; ambos piden resolver a I. V → I suele ser el movimiento más fuerte y conclusivo.',
   subdominant:
-    "Moves away from home gently, without the urgency of V. IV -> I (the plagal, or 'amen', cadence) feels like a soft return; IV -> V builds toward the dominant.",
+    'Se aleja suavemente de casa, sin la urgencia de V. IV → I (la cadencia plagal, o «amén») se siente como un regreso suave; IV → V prepara la llegada a la dominante.',
 };
 
 const NEIGHBOURS: Readonly<Record<KeyMode, string>> = {
   major:
-    'Each neighbour on the circle shares six of the seven notes with the key and changes only one. V raises the 4th a semitone; IV lowers the 7th. That is why moving to them sounds natural, and why so many songs live on I, IV and V.',
+    'Cada tonalidad vecina en el círculo comparte seis de las siete notas con la tonalidad y cambia solo una. V sube la 4.ª un semitono; IV baja la 7.ª. Por eso pasar a ellas suena natural y por eso tantas canciones viven en I, IV y V.',
   minor:
-    'Each neighbour on the circle shares six of the seven notes with the key and changes only one. v raises the 6th a semitone; iv lowers the 2nd. That is why moving to them sounds natural, and why so many songs live on i, iv and v.',
+    'Cada tonalidad vecina en el círculo comparte seis de las siete notas con la tonalidad y cambia solo una. v sube la 6.ª un semitono; iv baja la 2.ª. Por eso pasar a ellas suena natural y por eso tantas canciones viven en i, iv y v.',
 };
 
 const MINOR_ADDITION =
-  'In natural minor the v chord is minor and has no leading tone, so its pull to i is weak (the same goes for VII). Raising the 7th to make a major V or V7 restores the strong resolution.';
+  'En menor natural el acorde v es menor y no tiene sensible, así que su atracción hacia i es débil (lo mismo vale para VII). Subir la 7.ª para formar un V mayor o un V7 devuelve la resolución fuerte.';
 
 export function explanationFor(mode: KeyMode): KeyExplanation {
   return {

@@ -139,40 +139,40 @@ describe('KeyExplorer harmony', () => {
   it('lists the seven degrees of C major with their chords', () => {
     const { container, getByLabelText } = renderExplorer();
     expect(container.querySelectorAll('.degree-table tbody tr')).toHaveLength(7);
-    expect(getByLabelText('V triad G')).toBeTruthy();
-    expect(getByLabelText('V seventh G7')).toBeTruthy();
-    expect(getByLabelText('vii° triad Bdim')).toBeTruthy();
-    expect(getByLabelText('vii° seventh Bm7b5')).toBeTruthy();
+    expect(getByLabelText('Tríada de V: G')).toBeTruthy();
+    expect(getByLabelText('Séptima de V: G7')).toBeTruthy();
+    expect(getByLabelText('Tríada de vii°: Bdim')).toBeTruthy();
+    expect(getByLabelText('Séptima de vii°: Bm7b5')).toBeTruthy();
     const intervals = [...container.querySelectorAll('.degree-interval')].map((c) => c.textContent);
     expect(intervals).toEqual(['J1', 'M2', 'M3', 'J4', 'J5', 'M6', 'M7']);
   });
 
   it('lists the degrees of A minor', () => {
     const { getByLabelText, container } = renderExplorer(A_MINOR);
-    expect(getByLabelText('Degree ii°')).toBeTruthy();
-    expect(getByLabelText('VII seventh G7')).toBeTruthy();
+    expect(getByLabelText('Grado ii°')).toBeTruthy();
+    expect(getByLabelText('Séptima de VII: G7')).toBeTruthy();
     const intervals = [...container.querySelectorAll('.degree-interval')].map((c) => c.textContent);
     expect(intervals).toEqual(['J1', 'M2', 'm3', 'J4', 'J5', 'm6', 'm7']);
   });
 
   it('shows the ideas of a degree with their reasons', () => {
     const { container, getByLabelText } = renderExplorer();
-    fireEvent.click(getByLabelText('Degree V'));
+    fireEvent.click(getByLabelText('Grado V'));
     const names = [...container.querySelectorAll('.idea-name')].map((n) => n.textContent);
     expect(names).toEqual(['G7', 'Gsus4', 'Gaug', 'G9']);
     expect(container.querySelectorAll('.idea-why')).toHaveLength(4);
-    expect(container.querySelector('.idea-tends')?.textContent).toBe('Tends to: I');
+    expect(container.querySelector('.idea-tends')?.textContent).toBe('Tiende a: I');
   });
 
   it('says that a stable idea stays home', () => {
     const { container, getByLabelText } = renderExplorer();
-    fireEvent.click(getByLabelText('Degree I'));
-    expect(container.querySelector('.idea-tends')?.textContent).toBe('Tends to: stable, stays home');
+    fireEvent.click(getByLabelText('Grado I'));
+    expect(container.querySelector('.idea-tends')?.textContent).toBe('Tiende a: estable, no necesita resolver');
   });
 
   it('draws a chosen idea on the fretboard with only its root distinct', () => {
     const { container, getByLabelText, getByRole } = renderExplorer();
-    fireEvent.click(getByLabelText('Degree V'));
+    fireEvent.click(getByLabelText('Grado V'));
     fireEvent.click(getByRole('button', { name: 'Vaug Gaug' }));
     expect(dotLabels(container)).toEqual(new Set(['G', 'B', 'D#']));
     expect(dotLabels(container, '.note-dot.root text')).toEqual(new Set(['G']));
@@ -183,34 +183,34 @@ describe('KeyExplorer harmony', () => {
 
   it('draws a diatonic triad and seventh chord', () => {
     const { container, getByLabelText } = renderExplorer();
-    fireEvent.click(getByLabelText('V seventh G7'));
+    fireEvent.click(getByLabelText('Séptima de V: G7'));
     expect(dotLabels(container)).toEqual(new Set(['G', 'B', 'D', 'F']));
-    fireEvent.click(getByLabelText('ii triad Dm'));
+    fireEvent.click(getByLabelText('Tríada de ii: Dm'));
     expect(dotLabels(container)).toEqual(new Set(['D', 'F', 'A']));
   });
 
   it('labels chord tones relative to the chord root in degrees and intervals', () => {
     const degrees = renderExplorer(C_MAJOR, 'degrees');
-    fireEvent.click(degrees.getByLabelText('V seventh G7'));
+    fireEvent.click(degrees.getByLabelText('Séptima de V: G7'));
     expect(dotLabels(degrees.container)).toEqual(new Set(['1', '3', '5', 'b7']));
     cleanup();
     const intervals = renderExplorer(C_MAJOR, 'intervals');
-    fireEvent.click(intervals.getByLabelText('V seventh G7'));
+    fireEvent.click(intervals.getByLabelText('Séptima de V: G7'));
     expect(dotLabels(intervals.container)).toEqual(new Set(['J1', 'M3', 'J5', 'm7']));
   });
 
   it('goes back to the seven notes of the key', () => {
     const { container, getByLabelText, getByRole } = renderExplorer();
-    fireEvent.click(getByLabelText('V triad G'));
+    fireEvent.click(getByLabelText('Tríada de V: G'));
     expect(dotLabels(container)).toEqual(new Set(['G', 'B', 'D']));
-    fireEvent.click(getByRole('button', { name: 'Back to the key' }));
+    fireEvent.click(getByRole('button', { name: 'Volver a la tonalidad' }));
     expect(dotLabels(container)).toEqual(new Set(['C', 'D', 'E', 'F', 'G', 'A', 'B']));
     expect(container.querySelector('.chord-detail')).toBeNull();
   });
 
   it('clears the chosen chord when the key changes', () => {
     const view = renderExplorer();
-    fireEvent.click(view.getByLabelText('V triad G'));
+    fireEvent.click(view.getByLabelText('Tríada de V: G'));
     expect(view.container.querySelector('.chord-detail')).not.toBeNull();
     view.rerender(
       <KeyExplorer
@@ -228,7 +228,7 @@ describe('KeyExplorer harmony', () => {
     const g = { position: 1, mode: 'major' } as const;
     const d = { position: 2, mode: 'major' } as const;
     const view = renderExplorer(g);
-    fireEvent.click(view.getByLabelText('V triad D'));
+    fireEvent.click(view.getByLabelText('Tríada de V: D'));
     expect(view.container.querySelector('.chord-detail')).not.toBeNull();
     const props = { onSelect: () => {}, labelMode: 'names', fretCount: 12 } as const;
     view.rerender(<KeyExplorer selection={d} {...props} />);
@@ -240,17 +240,31 @@ describe('KeyExplorer harmony', () => {
 
   it('explains the dominant, the subdominant and the neighbours; the minor note only in minor', () => {
     const major = renderExplorer();
-    expect(text(major.container, '.explain-dominant')).toContain('leading tone');
+    expect(text(major.container, '.explain-dominant')).toContain('sensible');
     expect(text(major.container, '.explain-subdominant')).toContain('plagal');
-    expect(text(major.container, '.explain-neighbours')).toContain('six of the seven notes');
+    expect(text(major.container, '.explain-neighbours')).toContain('seis de las siete notas');
     expect(major.container.querySelector('.explain-minor')).toBeNull();
     cleanup();
     const minor = renderExplorer(A_MINOR);
-    expect(text(minor.container, '.explain-minor')).toContain('natural minor');
+    expect(text(minor.container, '.explain-minor')).toContain('menor natural');
+  });
+
+  it('prints the function column in Spanish', () => {
+    const { container } = renderExplorer();
+    const functions = [...container.querySelectorAll('.degree-function')].map((c) => c.textContent);
+    expect(functions).toEqual([
+      'Tónica',
+      'Subdominante',
+      'Tónica',
+      'Subdominante',
+      'Dominante',
+      'Tónica',
+      'Dominante',
+    ]);
   });
 
   it('spells the hard keys correctly in the table', () => {
     const { getByLabelText } = renderExplorer({ position: 6, mode: 'major' });
-    expect(getByLabelText('vii° triad E#dim')).toBeTruthy();
+    expect(getByLabelText('Tríada de vii°: E#dim')).toBeTruthy();
   });
 });

@@ -314,9 +314,9 @@ describe('explanationFor', () => {
   it('explains the dominant with the leading tone, in both modes', () => {
     const major = explanationFor('major');
     const minor = explanationFor('minor');
-    expect(major.dominant).toContain('leading tone');
-    expect(minor.dominant).toContain('leading tone');
-    expect(minor.dominant).toContain('raised 7th');
+    expect(major.dominant).toContain('sensible');
+    expect(minor.dominant).toContain('sensible');
+    expect(minor.dominant).toContain('7.ª elevada');
     expect(major.dominant).toBe(minor.dominant);
   });
 
@@ -326,17 +326,41 @@ describe('explanationFor', () => {
 
   it('states which note each neighbour changes, per mode', () => {
     const major = explanationFor('major').neighbours;
-    expect(major).toContain('six of the seven notes');
-    expect(major).toContain('raises the 4th');
-    expect(major).toContain('lowers the 7th');
+    expect(major).toContain('seis de las siete notas');
+    expect(major).toContain('sube la 4.ª');
+    expect(major).toContain('baja la 7.ª');
     const minor = explanationFor('minor').neighbours;
-    expect(minor).toContain('six of the seven notes');
-    expect(minor).toContain('raises the 6th');
-    expect(minor).toContain('lowers the 2nd');
+    expect(minor).toContain('seis de las siete notas');
+    expect(minor).toContain('sube la 6.ª');
+    expect(minor).toContain('baja la 2.ª');
   });
 
   it('adds the minor-key note only for minor keys', () => {
     expect(explanationFor('major').minorAddition).toBeNull();
-    expect(explanationFor('minor').minorAddition).toContain('natural minor');
+    expect(explanationFor('minor').minorAddition).toContain('menor natural');
+  });
+});
+
+const WHY_ES: ReadonlyArray<readonly [string, string]> = [
+  ['major-1-maj7', 'Añade la sensible sobre la tríada de tónica: un acorde de casa tranquilo, estable y con color de jazz.'],
+  ['major-5-7', 'La tercera mayor y la 7.ª menor forman un tritono que quiere resolver (la 3.ª sube a la tónica, la 7.ª baja a la 3.ª de I): la atracción más fuerte hacia I.'],
+  ['major-5-aug', 'Sube la 5.ª un semitono, y esta sube hacia la 3.ª de I: una dominante tensa y algo misteriosa.'],
+  ['minor-5-7', 'Sube la 7.ª un semitono (menor armónica): la nueva sensible sube hacia la tónica.'],
+  ['minor-7-leading-dim7', 'Séptima disminuida de la sensible: contiene la 7.ª elevada, con una fuerte atracción hacia i.'],
+];
+
+describe('ideas in Spanish', () => {
+  it('keep the approved reasons', () => {
+    const all = [...MODES.flatMap((mode) => getDegrees(0, mode).flatMap((d) => d.ideas))];
+    for (const [id, why] of WHY_ES) expect(all.find((i) => i.id === id)?.why).toBe(why);
+  });
+
+  it('contain no English reason words', () => {
+    const english = /\b(the|and|with|chord|adds|raises|leading tone|borrowed|softer|secondary)\b/i;
+    for (const mode of MODES) {
+      for (const idea of getDegrees(0, mode).flatMap((d) => d.ideas)) {
+        expect(idea.why, idea.id).not.toMatch(english);
+      }
+    }
   });
 });

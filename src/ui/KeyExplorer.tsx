@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { DegreeInfo, HarmonyChord, explanationFor, getDegrees } from '../core/harmony';
+import { DegreeInfo, HarmonicFunction, HarmonyChord, explanationFor, getDegrees } from '../core/harmony';
 import { KeyRef, getKey, modeName } from '../core/keys';
 import { getScale } from '../core/scales';
 import { CircleOfFifths, CircleSelection } from './CircleOfFifths';
@@ -21,6 +21,12 @@ interface Choice {
   degree: number;
   chord: ChordChoice | null;
 }
+
+const FUNCTION_LABELS: Readonly<Record<HarmonicFunction, string>> = {
+  tonic: 'Tónica',
+  subdominant: 'Subdominante',
+  dominant: 'Dominante',
+};
 
 const keyLabel = (ref: KeyRef) => `${ref.tonic} ${modeName(ref.mode)}`;
 
@@ -73,7 +79,7 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
     <div className="key-explorer">
       <div className="key-layout">
         <CircleOfFifths selected={selection} onSelect={onSelect} />
-        <section className="key-info" aria-label="Key information">
+        <section className="key-info" aria-label="Información de la tonalidad">
           <h2 className="key-name">{key.name}</h2>
           {key.alternateName && (
             <p className="key-also">
@@ -81,15 +87,15 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
             </p>
           )}
           <dl>
-            <dt>Signature</dt>
+            <dt>Armadura</dt>
             <dd className="key-signature">{signatureDetail(key.signature)}</dd>
-            <dt>Notes</dt>
+            <dt>Notas</dt>
             <dd className="key-notes">{key.notes.join(' ')}</dd>
-            <dt>Relative</dt>
+            <dt>Relativa</dt>
             <dd className="key-relative">{keyLabel(key.relative)}</dd>
-            <dt>IV (subdominant)</dt>
+            <dt>IV (subdominante)</dt>
             <dd className="key-subdominant">{keyLabel(key.subdominant)}</dd>
-            <dt>V (dominant)</dt>
+            <dt>V (dominante)</dt>
             <dd className="key-dominant">{keyLabel(key.dominant)}</dd>
           </dl>
         </section>
@@ -97,17 +103,17 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
 
       <Fretboard fretCount={fretCount} highlights={highlights} />
 
-      <section className="key-harmony" aria-label="Harmony of the key">
-        <h3>Degrees</h3>
+      <section className="key-harmony" aria-label="Armonía de la tonalidad">
+        <h3>Grados</h3>
         <table className="degree-table">
           <thead>
             <tr>
-              <th scope="col">Degree</th>
-              <th scope="col">Note</th>
-              <th scope="col">Interval</th>
-              <th scope="col">Function</th>
-              <th scope="col">Triad</th>
-              <th scope="col">Seventh</th>
+              <th scope="col">Grado</th>
+              <th scope="col">Nota</th>
+              <th scope="col">Intervalo</th>
+              <th scope="col">Función</th>
+              <th scope="col">Tríada</th>
+              <th scope="col">Séptima</th>
             </tr>
           </thead>
           <tbody>
@@ -117,7 +123,7 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
                   <button
                     type="button"
                     aria-pressed={active?.degree === d.degree && active.chord === null}
-                    aria-label={`Degree ${d.numeral}`}
+                    aria-label={`Grado ${d.numeral}`}
                     onClick={() => choose(d.degree, null)}
                   >
                     {d.numeral}
@@ -125,12 +131,12 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
                 </th>
                 <td className="degree-note">{d.note}</td>
                 <td className="degree-interval">{d.interval}</td>
-                <td className="degree-function">{d.function}</td>
+                <td className="degree-function">{FUNCTION_LABELS[d.function]}</td>
                 <td>
                   <button
                     type="button"
                     aria-pressed={isChosen(d.degree, 'triad')}
-                    aria-label={`${d.numeral} triad ${d.triad.name}`}
+                    aria-label={`Tríada de ${d.numeral}: ${d.triad.name}`}
                     onClick={() => choose(d.degree, { kind: 'triad' })}
                   >
                     {d.triad.name}
@@ -140,7 +146,7 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
                   <button
                     type="button"
                     aria-pressed={isChosen(d.degree, 'seventh')}
-                    aria-label={`${d.numeral} seventh ${d.seventh.name}`}
+                    aria-label={`Séptima de ${d.numeral}: ${d.seventh.name}`}
                     onClick={() => choose(d.degree, { kind: 'seventh' })}
                   >
                     {d.seventh.name}
@@ -153,7 +159,7 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
 
         {activeDegree && (
           <div className="degree-ideas">
-            <h3>Ideas on {activeDegree.numeral}</h3>
+            <h3>Ideas sobre {activeDegree.numeral}</h3>
             <ul>
               {activeDegree.ideas.map((idea) => (
                 <li key={idea.id} className="idea">
@@ -166,7 +172,7 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
                     <span className="idea-name">{idea.name}</span>
                   </button>
                   <p className="idea-why">{idea.why}</p>
-                  <p className="idea-tends">Tends to: {idea.tendsTo ?? 'stable, stays home'}</p>
+                  <p className="idea-tends">Tiende a: {idea.tendsTo ?? 'estable, no necesita resolver'}</p>
                 </li>
               ))}
             </ul>
@@ -174,29 +180,29 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
         )}
 
         {chord && (
-          <section className="chord-detail" aria-label="Chord detail">
+          <section className="chord-detail" aria-label="Detalle del acorde">
             <p className="detail-name">{chord.name}</p>
             <ToneList name={chord.name} tones={chord.tones} />
             <button
               type="button"
               onClick={() => active && choose(active.degree, null)}
             >
-              Back to the key
+              Volver a la tonalidad
             </button>
           </section>
         )}
       </section>
 
-      <section className="key-explain" aria-label="What are IV and V for?">
-        <h3>What are IV and V for?</h3>
+      <section className="key-explain" aria-label="¿Para qué sirven IV y V?">
+        <h3>¿Para qué sirven IV y V?</h3>
         <p className="explain-dominant">
-          <strong>Dominant (V).</strong> {explanation.dominant}
+          <strong>Dominante (V).</strong> {explanation.dominant}
         </p>
         <p className="explain-subdominant">
-          <strong>Subdominant (IV).</strong> {explanation.subdominant}
+          <strong>Subdominante (IV).</strong> {explanation.subdominant}
         </p>
         <p className="explain-neighbours">
-          <strong>Why the neighbours are close.</strong> {explanation.neighbours}
+          <strong>Por qué las tonalidades vecinas están cerca.</strong> {explanation.neighbours}
         </p>
         {explanation.minorAddition && <p className="explain-minor">{explanation.minorAddition}</p>}
       </section>
