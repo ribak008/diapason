@@ -151,12 +151,12 @@ const MAJOR_IDEAS: readonly IdeaSpec[] = [
 
 const MINOR_IDEAS: readonly IdeaSpec[] = [
   { id: 'minor-1-m7', degree: 1, rootShift: 0, quality: 'm7', label: 'im7', why: 'El acorde de casa menor habitual, con un color suave.', tendsTo: null },
-  { id: 'minor-1-m6', degree: 1, rootShift: 0, quality: 'm6', label: 'im6', why: 'Usa la 6.ª natural en lugar de la 6.ª menor: una tónica menor con sabor dórico.', tendsTo: null },
+  { id: 'minor-1-m6', degree: 1, rootShift: 0, quality: 'm6', label: 'im6', why: 'Usa la 6.ª mayor en lugar de la 6.ª menor: una tónica menor con sabor dórico.', tendsTo: null },
   { id: 'minor-2-m7b5', degree: 2, rootShift: 0, quality: 'm7b5', label: 'iim7b5', why: 'El predominante clásico en menor: ii semidisminuido → V7 → i.', tendsTo: 'V' },
   { id: 'minor-3-maj7', degree: 3, rootShift: 0, quality: 'maj7', label: 'IIImaj7', why: 'La relativa mayor: una sección más luminosa dentro de la tonalidad menor.', tendsTo: 'VI, VII' },
   { id: 'minor-3-7', degree: 3, rootShift: 0, quality: '7', label: 'III7', why: 'Dominante secundaria (el V de VI): su 7.ª menor baja hacia la 3.ª de VI.', tendsTo: 'VI' },
   { id: 'minor-4-m7', degree: 4, rootShift: 0, quality: 'm7', label: 'ivm7', why: 'Color de subdominante; se aleja de i y regresa, o conduce a V.', tendsTo: 'V, i' },
-  { id: 'minor-4-7', degree: 4, rootShift: 0, quality: '7', label: 'IV7', why: 'Un IV mayor con 7.ª menor, prestado del modo dórico (que tiene la 6.ª natural).', tendsTo: 'i' },
+  { id: 'minor-4-7', degree: 4, rootShift: 0, quality: '7', label: 'IV7', why: 'Un IV mayor con 7.ª menor, prestado del modo dórico (que tiene la 6.ª mayor).', tendsTo: 'i' },
   { id: 'minor-5-7', degree: 5, rootShift: 0, quality: '7', label: 'V7', why: 'Sube la 7.ª un semitono (menor armónica): la nueva sensible sube hacia la tónica.', tendsTo: 'i' },
   { id: 'minor-5-m7', degree: 5, rootShift: 0, quality: 'm7', label: 'vm7', why: 'El v de la menor natural: más suave, con menos atracción hacia i porque no tiene sensible.', tendsTo: 'i' },
   { id: 'minor-6-maj7', degree: 6, rootShift: 0, quality: 'maj7', label: 'VImaj7', why: 'Un acorde mayor cálido dentro de la tonalidad menor.', tendsTo: 'V, VII' },

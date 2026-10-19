@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getKey } from '../core/keys';
+import { getKey, type KeySignature } from '../core/keys';
 import { signatureCount, signatureDetail } from './keyText';
 
 const sig = (position: number) => getKey(position, 'major').signature;
@@ -36,5 +36,21 @@ describe('signatureDetail', () => {
       '3 bemoles',
       '2 bemoles',
     ]);
+  });
+  it('uses the plural for a literal signature of 7 accidentals', () => {
+    const sharps: KeySignature = {
+      count: 7,
+      type: 'sharps',
+      accidentals: ['F#', 'C#', 'G#', 'D#', 'A#', 'E#', 'B#'],
+    };
+    const flats: KeySignature = {
+      count: 7,
+      type: 'flats',
+      accidentals: ['Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb', 'Fb'],
+    };
+    expect(signatureCount(sharps)).toBe('7 sostenidos');
+    expect(signatureDetail(sharps)).toBe('7 sostenidos: F#, C#, G#, D#, A#, E#, B#');
+    expect(signatureCount(flats)).toBe('7 bemoles');
+    expect(signatureDetail(flats)).toBe('7 bemoles: Bb, Eb, Ab, Db, Gb, Cb, Fb');
   });
 });

@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 /** Whole English words that must never appear in what a person reads or hears. */
 const ENGLISH =
-  /\b(chord|explorer|scales?|notes|frets?|string|open|degrees?|triad|seventh|signature|relative|sharps?|flats?|major|minor|tends?|back to|detected|root|labels|intervals|circle|harmony|click|stable|clear|voicing|the|and|with|of|for|why|what|are|neighbours|guitar|fretboard|nut|muted|unset|cycle|single|mode|key|information|tones|names?|stays|home|tonic|dominant|subdominant|neighbou?rs?|intervals?|function|inversion|position|bass|detail|other|ideas on)\b/i;
+  /\b(chords?|explorer|scales?|notes|frets?|strings?|open|degrees?|triads?|sevenths?|signature|relative|sharps?|flats?|major|minor|tends?|back to|detected|root|labels?|intervals?|circle|harmony|click|stable|clear|voicing|the|and|with|of|for|why|what|are|guitar|fretboard|nut|muted|unset|cycle|single|mode|keys?|information|tones|names?|stays|home|tonic|dominant|subdominant|neighbou?rs?|functions?|inversions?|position|bass|detail|other|ideas on|also|written|fifths?|leading)\b/i;
 
 /** Text nodes joined with a space (so sibling elements keep their word edges) plus every aria-label. */
 function readableText(container: HTMLElement): string[] {
@@ -124,6 +124,8 @@ const OLD_ENGLISH = [
   'Tends to: I', 'Tones of Gaug', 'String 5 (B), fret 3', 'Clear voicing', 'Root note',
   'Single note (no scale)', 'G major, 1 sharp', 'Detected chord', 'Circle of fifths',
   'Harmony of the key', 'What are IV and V for?',
+  'Chords', 'Keys', 'Triads', 'Sevenths', 'Inversions', 'Functions', 'Strings', 'Fifths',
+  'Label', 'Also written as', 'Leading tone',
 ];
 
 const SPANISH = [
@@ -136,6 +138,8 @@ const SPANISH = [
   'Posición fundamental', 'Primera inversión', 'Otra nota en el bajo', 'Detalle del acorde',
   'Modo', 'Etiquetas', 'Trastes', 'Escala', 'Pentatónica mayor', 'Gaug', 'Amaj7', 'Bdim7',
   'A menor, sin alteraciones',
+  'Llave', 'Cuerdas', 'Acordes', 'Tríadas', 'Inversiones', 'Quintas', 'Sensible',
+  'También se escribe Gb mayor',
 ];
 
 function definitionList(term: string): HTMLElement {

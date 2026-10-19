@@ -342,6 +342,8 @@ describe('explanationFor', () => {
 });
 
 const WHY_ES: ReadonlyArray<readonly [string, string]> = [
+  ['minor-1-m6', 'Usa la 6.ª mayor en lugar de la 6.ª menor: una tónica menor con sabor dórico.'],
+  ['minor-4-7', 'Un IV mayor con 7.ª menor, prestado del modo dórico (que tiene la 6.ª mayor).'],
   ['major-1-maj7', 'Añade la sensible sobre la tríada de tónica: un acorde de casa tranquilo, estable y con color de jazz.'],
   ['major-5-7', 'La tercera mayor y la 7.ª menor forman un tritono que quiere resolver (la 3.ª sube a la tónica, la 7.ª baja a la 3.ª de I): la atracción más fuerte hacia I.'],
   ['major-5-aug', 'Sube la 5.ª un semitono, y esta sube hacia la 3.ª de I: una dominante tensa y algo misteriosa.'],
