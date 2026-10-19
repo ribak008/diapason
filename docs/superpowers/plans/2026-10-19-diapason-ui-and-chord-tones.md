@@ -1260,3 +1260,37 @@ Append one line per event: date, task, status, and any error, correction or deci
 | Date | Task | Status | Notes |
 |------|------|--------|-------|
 | 2026-10-19 | Plan | written | Baseline: 9 test files, 154 tests passing; `.tsx` tests not run yet |
+| 2026-10-19 | Task 1 | done (3ec2d37) | Spanish interval notation; review clean |
+| 2026-10-19 | Task 2 | done (33bf0e4) | Penalty 25; only the `Am/C` row flipped; review clean |
+| 2026-10-19 | Task 3 | done (f3f6a51) | Tones, degrees, intervals, inversion; review clean |
+| 2026-10-19 | Task 4 | done (69922ad) | Fretboard; `.tsx` tests enabled; jsdom docblock works under Vitest 5.0.5 |
+| 2026-10-19 | Task 5 | done (8360783) | ChordPanel; review clean |
+| 2026-10-19 | Task 6 | done (90f7406) | Controls, App, styles; build ok; dev server answered HTTP 200 |
+| 2026-10-19 | Final review (opus) | with fixes | 3 Important: tone spelling (E major third shown as `Ab`), misleading empty state, root dropdown vs board spelling. Defect in this plan's Task 3 code: it used `preferredNoteName` for tone names |
+| 2026-10-19 | Fix wave | done (76fc40b) | All 3 fixed plus hint wording; scoped re-review: all addressed, no new breakage. Suite 13 files / 210 tests, tsc exit 0 |
+| 2026-10-19 | Task 7 | partly done | Suite, tsc, build and dev-server check done by the controller. Step 5 (owner manual acceptance in the browser) is still pending. Visual result has not been seen by anyone yet |
+
+### Rulings made during execution
+
+- Git exists now, so the plan was amended: one conventional commit per task on `feat/ui-and-chord-tones`, implementers never push.
+- Implementers do not edit this Progress log; the controller does.
+- Implementers and reviewers ran on Sonnet; the final whole-branch review ran on Opus.
+- No separate worktree; the feature branch is the isolation.
+- Tone note names are spelled from the chord root plus the degree letter step, falling back to `preferredNoteName` on a double accidental (so the `bb7` of C shows as `A`).
+- The root dropdown uses `preferredNoteName` (flats, except F#), matching the board and chord names. Owner may prefer sharps for some keys; a spelled-root selector can come later.
+- Empty-state message has two texts, selected by an optional `soundingCount` prop.
+- Everything else from the final review stays deferred (below).
+
+### Deferred minors (not fixed)
+
+- `intervalFromDegree` uses a plain-object lookup (inherited keys such as `constructor` would not throw); two separate degree grammars (`intervalFromDegree` vs `degreeToSemitones`).
+- Tone spans have no separators for assistive tech; `other` inversion label for a 9th in the bass; `as string` casts in `buildTones` rely on an invariant.
+- Fretboard: 150 tab stops on a 24-fret board (consider roving tabindex), no `aria-pressed` on hit targets, Enter key auto-repeat, outline on SVG rects may clip, dots overlap on frets 21-24, 4-character labels overflow the dot, string aria-labels number low E as "String 1".
+- Tabs: `role="tab"` without `aria-controls`/tabpanel/arrow keys. Do not switch the svg to `role="img"` in chord mode (it would hide the buttons).
+- In chord mode, open strings show a ring with no note label or root colour.
+- Dead code only used by tests: `degreeLabel`, `scalePitchClasses`; `intervalName` only used as `intervalName(0)`.
+- App test "same fret again" asserts only `not.toBe('C')`.
+
+### Not in this plan
+
+Tauri shell and installer (blocked on Rust and MSVC Build Tools); triad explorer (v1 or v2 undecided).
