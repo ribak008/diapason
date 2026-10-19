@@ -39,12 +39,19 @@ export function preferredNoteName(pitchClass: PitchClass): string {
 
 /**
  * Spells `targetPc` on the letter `steps` letters above the root letter
- * (0 = same letter, 1 = next letter...). Null if a double accidental would be needed.
+ * (0 = same letter, 1 = next letter...). Null if more than `maxAccidentals` sharps or flats
+ * would be needed (default 1, so double accidentals are refused).
  */
-export function spellOnLetter(rootName: string, steps: number, targetPc: PitchClass): string | null {
+export function spellOnLetter(
+  rootName: string,
+  steps: number,
+  targetPc: PitchClass,
+  maxAccidentals: 1 | 2 = 1,
+): string | null {
   const rootLetter = NATURAL_LETTERS.indexOf(rootName[0] as (typeof NATURAL_LETTERS)[number]);
   const letterIndex = (rootLetter + steps) % 7;
   const diff = pitchClassOf(targetPc - (NATURAL_PITCH_CLASSES[letterIndex] as number) + 6) - 6;
-  if (diff < -1 || diff > 1) return null;
-  return (NATURAL_LETTERS[letterIndex] as string) + (diff === 1 ? '#' : diff === -1 ? 'b' : '');
+  if (Math.abs(diff) > maxAccidentals) return null;
+  const accidentals = (diff > 0 ? '#' : 'b').repeat(Math.abs(diff));
+  return (NATURAL_LETTERS[letterIndex] as string) + accidentals;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHORD_TEMPLATES } from './chords';
-import { buildChord, explanationFor, getDegrees } from './harmony';
+import { HarmonyChord, buildChord, explanationFor, getDegrees } from './harmony';
 import { CIRCLE_POSITIONS, KeyMode, getKey } from './keys';
 import { parseNote, pitchClassOf } from './notes';
 
@@ -111,6 +111,57 @@ describe('getDegrees: diatonic chord names', () => {
   });
 });
 
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const LETTER_PITCH_CLASSES = [0, 2, 4, 5, 7, 9, 11];
+const DEGREE_SEMITONES: Readonly<Record<string, number>> = {
+  '1': 0, b2: 1, '2': 2, b3: 3, '3': 4, '4': 5, '#4': 6, b5: 6, '5': 7, '#5': 8,
+  b6: 8, '6': 9, bb7: 9, b7: 10, '7': 11, '9': 2, '#11': 6,
+};
+
+/** Pitch class of a written note; supports double accidentals, unlike parseNote. */
+const pitchOfNote = (note: string): number => {
+  const base = LETTER_PITCH_CLASSES[LETTERS.indexOf(note[0] as string)] as number;
+  const accidentals = note.slice(1);
+  const shift = accidentals.split('#').length - accidentals.split('b').length;
+  return pitchClassOf(base + shift);
+};
+
+const degreeLetterCount = (degree: string): number => Number(degree.replace(/\D/g, ''));
+
+function expectFaithfulTones(chord: HarmonyChord): void {
+  const rootLetter = LETTERS.indexOf(chord.root[0] as string);
+  for (const tone of chord.tones) {
+    expect(tone.note[0]).toBe(LETTERS[(rootLetter + degreeLetterCount(tone.degree) - 1) % 7]);
+    expect(pitchOfNote(tone.note)).toBe(tone.pitchClass);
+    expect(pitchClassOf(tone.pitchClass - chord.rootPitchClass)).toBe(
+      DEGREE_SEMITONES[tone.degree],
+    );
+  }
+}
+
+type DoubleAccidentalCase = readonly [
+  number,
+  KeyMode,
+  string,
+  string,
+  readonly string[],
+  readonly string[] | null,
+  readonly string[] | null,
+];
+
+const DOUBLE_ACCIDENTAL_CASES: readonly DoubleAccidentalCase[] = [
+  [4, 'major', 'Vaug', 'Baug', ['B', 'D#', 'F##'], ['1', '3', '#5'], ['J1', 'M3', 'aug5']],
+  [5, 'major', 'Vaug', 'F#aug', ['F#', 'A#', 'C##'], null, null],
+  [5, 'major', 'III7', 'D#7', ['D#', 'F##', 'A#', 'C#'], null, null],
+  [6, 'major', 'Vaug', 'C#aug', ['C#', 'E#', 'G##'], null, null],
+  [6, 'major', 'III7', 'A#7', ['A#', 'C##', 'E#', 'G#'], null, null],
+  [6, 'major', 'VI7', 'D#7', ['D#', 'F##', 'A#', 'C#'], null, null],
+  [5, 'minor', 'V7', 'D#7', ['D#', 'F##', 'A#', 'C#'], null, null],
+  [6, 'minor', 'V7', 'A#7', ['A#', 'C##', 'E#', 'G#'], null, null],
+  [7, 'major', 'iv', 'Gbm', ['Gb', 'Bbb', 'Db'], null, null],
+  [7, 'major', 'vii°7', 'Cdim7', ['C', 'Eb', 'Gb', 'Bbb'], null, null],
+];
+
 describe('getDegrees: all 24 keys', () => {
   it.each(CIRCLE_POSITIONS)('position %i follows the mode pattern and stacks thirds', (position) => {
     for (const mode of MODES) {
@@ -132,9 +183,7 @@ describe('getDegrees: all 24 keys', () => {
         expect(d.seventh.tones.map((t) => t.note)).toEqual(
           [0, 2, 4, 6].map((offset) => key.notes[(i + offset) % 7]),
         );
-        for (const chord of [d.triad, d.seventh]) {
-          for (const tone of chord.tones) expect(parseNote(tone.note)).toBe(tone.pitchClass);
-        }
+        for (const chord of [d.triad, d.seventh]) expectFaithfulTones(chord);
       });
     }
   });
@@ -229,11 +278,24 @@ describe('ideas', () => {
           expect(idea.tones[0]).toMatchObject({ note: idea.root, degree: '1', interval: 'J1' });
           expect(idea.name.startsWith(idea.root)).toBe(true);
           expect(new Set(idea.tones.map((t) => t.pitchClass)).size).toBe(idea.tones.length);
-          for (const tone of idea.tones) expect(parseNote(tone.note)).toBe(tone.pitchClass);
+          expectFaithfulTones(idea);
         }
       }
     }
   });
+
+  it.each(DOUBLE_ACCIDENTAL_CASES)(
+    '%s %s %s spells %s on the correct letters',
+    (position, mode, label, name, notes, degrees, intervals) => {
+      const idea = getDegrees(position, mode)
+        .flatMap((d) => d.ideas)
+        .find((i) => i.label === label);
+      expect(idea?.name).toBe(name);
+      expect(idea?.tones.map((t) => t.note)).toEqual(notes);
+      if (degrees) expect(idea?.tones.map((t) => t.degree)).toEqual(degrees);
+      if (intervals) expect(idea?.tones.map((t) => t.interval)).toEqual(intervals);
+    },
+  );
 
   it('falls back to a plain root when a raised root would need a double sharp', () => {
     const fSharpMajor = getDegrees(6, 'major')[0]?.ideas.find((i) => i.label === '#I°7');

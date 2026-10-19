@@ -73,7 +73,7 @@ export function buildChord(rootName: string, quality: string): HarmonyChord {
       const pitchClass = pitchClassOf(rootPitchClass + semitones);
       return {
         note:
-          spellOnLetter(rootName, degreeNumber(degree) - 1, pitchClass) ??
+          spellOnLetter(rootName, degreeNumber(degree) - 1, pitchClass, 2) ??
           preferredNoteName(pitchClass),
         pitchClass,
         degree,

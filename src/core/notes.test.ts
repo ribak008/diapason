@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteName, parseNote, pitchClassOf } from './notes';
+import { noteName, parseNote, pitchClassOf, spellOnLetter } from './notes';
 
 describe('pitchClassOf', () => {
   it('wraps values into 0-11', () => {
@@ -40,5 +40,20 @@ describe('parseNote', () => {
   it('throws on invalid input', () => {
     expect(() => parseNote('H')).toThrow();
     expect(() => parseNote('')).toThrow();
+  });
+});
+
+describe('spellOnLetter', () => {
+  it('spells a double sharp only when two accidentals are allowed', () => {
+    expect(spellOnLetter('B', 4, 7, 2)).toBe('F##');
+    expect(spellOnLetter('B', 4, 7)).toBeNull();
+  });
+  it('spells a double flat only when two accidentals are allowed', () => {
+    expect(spellOnLetter('Gb', 2, 9, 2)).toBe('Bbb');
+    expect(spellOnLetter('Gb', 2, 9)).toBeNull();
+  });
+  it('leaves single-accidental spellings unchanged with or without the fourth argument', () => {
+    expect(spellOnLetter('F', 3, 10)).toBe('Bb');
+    expect(spellOnLetter('F', 3, 10, 2)).toBe('Bb');
   });
 });
