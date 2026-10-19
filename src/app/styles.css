@@ -93,3 +93,26 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .key-info dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
 .key-info dt { color: var(--muted); }
 .key-info dd { margin: 0; font-weight: 600; }
+
+.key-harmony, .key-explain { margin-top: 16px; padding: 16px; background: var(--panel); border-radius: 8px; }
+.key-harmony h3, .key-explain h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.degree-table { width: 100%; border-collapse: collapse; }
+.degree-table th, .degree-table td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.degree-table thead th { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+.degree-table tr.active { background: rgba(76, 194, 255, 0.08); }
+.degree-table button, .idea > button, .chord-detail button {
+  background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer;
+}
+.degree-table button[aria-pressed='true'], .idea > button[aria-pressed='true'] {
+  border-color: var(--root); color: var(--root);
+}
+.degree-ideas { margin-top: 16px; }
+.degree-ideas ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.idea-label { color: var(--muted); }
+.idea-name { font-weight: 700; }
+.idea-why, .idea-tends { margin: 4px 0 0; }
+.idea-tends { color: var(--muted); }
+.chord-detail { margin-top: 16px; }
+.detail-name { margin: 0 0 8px; font-size: 1.6rem; font-weight: 700; }
+.key-explain p { margin: 0 0 8px; }

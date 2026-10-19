@@ -164,4 +164,15 @@ describe('App', () => {
     fireEvent.click(getByRole('tab', { name: 'Notes & scales' }));
     expect((getByLabelText('Labels') as HTMLSelectElement).value).toBe('degrees');
   });
+
+  it('draws an idea of the key from the Key explorer tab', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
+    fireEvent.click(getByLabelText('Degree V'));
+    fireEvent.click(getByRole('button', { name: 'Vaug Gaug' }));
+    const labels = new Set(
+      [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
+    );
+    expect(labels).toEqual(new Set(['G', 'B', 'D#']));
+  });
 });
