@@ -47,4 +47,26 @@ describe('ChordPanel', () => {
     rerender(<ChordPanel candidates={[]} canClear={false} onClear={onClear} />);
     expect((getByRole('button', { name: 'Clear voicing' }) as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it('shows the inversion and the tones of the best candidate', () => {
+    const best: ChordCandidate = {
+      name: 'Am/C',
+      root: 9,
+      quality: 'min',
+      bass: 0,
+      score: 80,
+      inversion: 'first',
+      tones: [
+        { note: 'C', pitchClass: 0, degree: 'b3', interval: 'm3' },
+        { note: 'E', pitchClass: 4, degree: '5', interval: 'J5' },
+        { note: 'A', pitchClass: 9, degree: '1', interval: 'J1' },
+      ],
+    };
+    const { container, getByText } = render(
+      <ChordPanel candidates={[best]} canClear onClear={() => {}} />,
+    );
+    expect(getByText('1st inversion')).toBeTruthy();
+    const rows = [...container.querySelectorAll('.chord-tone')].map((row) => row.textContent);
+    expect(rows).toEqual(['Cb3m3', 'E5J5', 'A1J1']);
+  });
 });
