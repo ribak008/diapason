@@ -82,6 +82,11 @@ function signatureOf(position: number): KeySignature {
   };
 }
 
+/** Spanish word for a mode, placed after the tonic: "G mayor", "E menor". */
+export function modeName(mode: KeyMode): string {
+  return mode === 'major' ? 'mayor' : 'menor';
+}
+
 export function getKey(position: number, mode: KeyMode): KeyInfo {
   if (!Number.isInteger(position) || position < 0 || position > 11) {
     throw new Error(`Invalid circle position: ${position}`);
@@ -94,7 +99,7 @@ export function getKey(position: number, mode: KeyMode): KeyInfo {
     tonic,
     alternateName: alternateOf(mode, position),
     tonicPitchClass: parseNote(tonic),
-    name: `${tonic} ${mode}`,
+    name: `${tonic} ${modeName(mode)}`,
     signature: signatureOf(position),
     notes: scaleNotes(tonic, getScale(mode === 'major' ? 'major' : 'natural-minor')),
     relative: ref(position, otherMode),

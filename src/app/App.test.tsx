@@ -125,7 +125,7 @@ describe('App', () => {
   it('opens the Key explorer and marks the seven notes of G major', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
-    fireEvent.click(getByLabelText('G major, 1 sharp'));
+    fireEvent.click(getByLabelText('G mayor, 1 sostenido'));
     const labels = new Set(
       [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
     );
@@ -139,18 +139,18 @@ describe('App', () => {
   it('selects E minor from the inner ring and shows G major as its relative', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
-    fireEvent.click(getByLabelText('E minor, 1 sharp'));
-    expect(container.querySelector('.key-name')?.textContent).toBe('E minor');
-    expect(container.querySelector('.key-relative')?.textContent).toBe('G major');
+    fireEvent.click(getByLabelText('E menor, 1 sostenido'));
+    expect(container.querySelector('.key-name')?.textContent).toBe('E menor');
+    expect(container.querySelector('.key-relative')?.textContent).toBe('G mayor');
   });
 
   it('keeps the explorer selection when switching tabs', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
-    fireEvent.click(getByLabelText('G major, 1 sharp'));
+    fireEvent.click(getByLabelText('G mayor, 1 sostenido'));
     fireEvent.click(getByRole('tab', { name: 'Notes & scales' }));
     fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
-    expect(container.querySelector('.key-name')?.textContent).toBe('G major');
+    expect(container.querySelector('.key-name')?.textContent).toBe('G mayor');
   });
 
   it('shares the label mode with the explorer tab', () => {

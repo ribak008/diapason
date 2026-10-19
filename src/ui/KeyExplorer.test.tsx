@@ -21,12 +21,12 @@ describe('KeyExplorer', () => {
         fretCount={12}
       />,
     );
-    expect(text(container, '.key-name')).toBe('G major');
-    expect(text(container, '.key-signature')).toBe('1 sharp: F#');
+    expect(text(container, '.key-name')).toBe('G mayor');
+    expect(text(container, '.key-signature')).toBe('1 sostenido: F#');
     expect(text(container, '.key-notes')).toBe('G A B C D E F#');
-    expect(text(container, '.key-relative')).toBe('E minor');
-    expect(text(container, '.key-subdominant')).toBe('C major');
-    expect(text(container, '.key-dominant')).toBe('D major');
+    expect(text(container, '.key-relative')).toBe('E menor');
+    expect(text(container, '.key-subdominant')).toBe('C mayor');
+    expect(text(container, '.key-dominant')).toBe('D mayor');
     expect(container.querySelector('.key-also')).toBeNull();
   });
 
@@ -39,10 +39,10 @@ describe('KeyExplorer', () => {
         fretCount={12}
       />,
     );
-    expect(text(container, '.key-name')).toBe('E minor');
-    expect(text(container, '.key-relative')).toBe('G major');
-    expect(text(container, '.key-subdominant')).toBe('A minor');
-    expect(text(container, '.key-dominant')).toBe('B minor');
+    expect(text(container, '.key-name')).toBe('E menor');
+    expect(text(container, '.key-relative')).toBe('G mayor');
+    expect(text(container, '.key-subdominant')).toBe('A menor');
+    expect(text(container, '.key-dominant')).toBe('B menor');
   });
 
   it('shows the other written name at an enharmonic position', () => {
@@ -54,8 +54,8 @@ describe('KeyExplorer', () => {
         fretCount={12}
       />,
     );
-    expect(text(container, '.key-name')).toBe('F# major');
-    expect(text(container, '.key-also')).toBe('Also written as Gb major');
+    expect(text(container, '.key-name')).toBe('F# mayor');
+    expect(text(container, '.key-also')).toBe('También se escribe Gb mayor');
     expect(text(container, '.key-notes')).toBe('F# G# A# B C# D# E#');
   });
 
@@ -68,8 +68,8 @@ describe('KeyExplorer', () => {
         fretCount={12}
       />,
     );
-    expect(text(container, '.key-dominant')).toBe('C# major');
-    expect(text(container, '.key-subdominant')).toBe('B major');
+    expect(text(container, '.key-dominant')).toBe('C# mayor');
+    expect(text(container, '.key-subdominant')).toBe('B mayor');
   });
 
   it('spells IV and V of Db major in flats across the seam', () => {
@@ -81,8 +81,8 @@ describe('KeyExplorer', () => {
         fretCount={12}
       />,
     );
-    expect(text(container, '.key-subdominant')).toBe('Gb major');
-    expect(text(container, '.key-dominant')).toBe('Ab major');
+    expect(text(container, '.key-subdominant')).toBe('Gb mayor');
+    expect(text(container, '.key-dominant')).toBe('Ab mayor');
   });
 
   it('marks exactly the seven notes of the key, tonic as root', () => {

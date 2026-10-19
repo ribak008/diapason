@@ -8,6 +8,11 @@ afterEach(cleanup);
 const C_MAJOR: CircleSelection = { position: 0, mode: 'major' };
 
 describe('CircleOfFifths', () => {
+  it('names the whole circle in Spanish', () => {
+    const { getByLabelText } = render(<CircleOfFifths selected={C_MAJOR} onSelect={() => {}} />);
+    expect(getByLabelText('Círculo de quintas')).toBeTruthy();
+  });
+
   it('renders 24 key buttons', () => {
     const { container } = render(<CircleOfFifths selected={C_MAJOR} onSelect={() => {}} />);
     expect(container.querySelectorAll('[role="button"]')).toHaveLength(24);
@@ -15,13 +20,13 @@ describe('CircleOfFifths', () => {
 
   it('names every key with its signature, and the enharmonic alternative', () => {
     const { getByLabelText } = render(<CircleOfFifths selected={C_MAJOR} onSelect={() => {}} />);
-    expect(getByLabelText('C major, no sharps or flats')).toBeTruthy();
-    expect(getByLabelText('G major, 1 sharp')).toBeTruthy();
-    expect(getByLabelText('E minor, 1 sharp')).toBeTruthy();
-    expect(getByLabelText('F major, 1 flat')).toBeTruthy();
-    expect(getByLabelText('F# major, 6 sharps (also Gb major)')).toBeTruthy();
-    expect(getByLabelText('Db major, 5 flats (also C# major)')).toBeTruthy();
-    expect(getByLabelText('Bb minor, 5 flats (also A# minor)')).toBeTruthy();
+    expect(getByLabelText('C mayor, sin alteraciones')).toBeTruthy();
+    expect(getByLabelText('G mayor, 1 sostenido')).toBeTruthy();
+    expect(getByLabelText('E menor, 1 sostenido')).toBeTruthy();
+    expect(getByLabelText('F mayor, 1 bemol')).toBeTruthy();
+    expect(getByLabelText('F# mayor, 6 sostenidos (también Gb mayor)')).toBeTruthy();
+    expect(getByLabelText('Db mayor, 5 bemoles (también C# mayor)')).toBeTruthy();
+    expect(getByLabelText('Bb menor, 5 bemoles (también A# menor)')).toBeTruthy();
   });
 
   it('shows both written names at the enharmonic positions', () => {
@@ -37,24 +42,24 @@ describe('CircleOfFifths', () => {
     const { getByLabelText } = render(
       <CircleOfFifths selected={{ position: 1, mode: 'major' }} onSelect={() => {}} />,
     );
-    expect(getByLabelText('G major, 1 sharp').getAttribute('aria-pressed')).toBe('true');
-    expect(getByLabelText('D major, 2 sharps').getAttribute('aria-pressed')).toBe('false');
-    expect(getByLabelText('E minor, 1 sharp').getAttribute('aria-pressed')).toBe('false');
+    expect(getByLabelText('G mayor, 1 sostenido').getAttribute('aria-pressed')).toBe('true');
+    expect(getByLabelText('D mayor, 2 sostenidos').getAttribute('aria-pressed')).toBe('false');
+    expect(getByLabelText('E menor, 1 sostenido').getAttribute('aria-pressed')).toBe('false');
   });
 
   it('calls onSelect with position and mode on click', () => {
     const onSelect = vi.fn();
     const { getByLabelText } = render(<CircleOfFifths selected={C_MAJOR} onSelect={onSelect} />);
-    fireEvent.click(getByLabelText('E minor, 1 sharp'));
+    fireEvent.click(getByLabelText('E menor, 1 sostenido'));
     expect(onSelect).toHaveBeenCalledWith({ position: 1, mode: 'minor' });
-    fireEvent.click(getByLabelText('F major, 1 flat'));
+    fireEvent.click(getByLabelText('F mayor, 1 bemol'));
     expect(onSelect).toHaveBeenCalledWith({ position: 11, mode: 'major' });
   });
 
   it('selects with Enter and Space', () => {
     const onSelect = vi.fn();
     const { getByLabelText } = render(<CircleOfFifths selected={C_MAJOR} onSelect={onSelect} />);
-    const key = getByLabelText('D major, 2 sharps');
+    const key = getByLabelText('D mayor, 2 sostenidos');
     fireEvent.keyDown(key, { key: 'Enter' });
     fireEvent.keyDown(key, { key: ' ' });
     fireEvent.keyDown(key, { key: 'a' });
@@ -66,10 +71,10 @@ describe('CircleOfFifths', () => {
     const { getByLabelText } = render(
       <CircleOfFifths selected={{ position: 1, mode: 'major' }} onSelect={() => {}} />,
     );
-    expect(getByLabelText('G major, 1 sharp').classList.contains('selected')).toBe(true);
-    expect(getByLabelText('E minor, 1 sharp').classList.contains('relative')).toBe(true);
-    expect(getByLabelText('D major, 2 sharps').classList.contains('dominant')).toBe(true);
-    expect(getByLabelText('C major, no sharps or flats').classList.contains('subdominant')).toBe(true);
-    expect(getByLabelText('A major, 3 sharps').classList.contains('dominant')).toBe(false);
+    expect(getByLabelText('G mayor, 1 sostenido').classList.contains('selected')).toBe(true);
+    expect(getByLabelText('E menor, 1 sostenido').classList.contains('relative')).toBe(true);
+    expect(getByLabelText('D mayor, 2 sostenidos').classList.contains('dominant')).toBe(true);
+    expect(getByLabelText('C mayor, sin alteraciones').classList.contains('subdominant')).toBe(true);
+    expect(getByLabelText('A mayor, 3 sostenidos').classList.contains('dominant')).toBe(false);
   });
 });

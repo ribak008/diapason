@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DegreeInfo, HarmonyChord, explanationFor, getDegrees } from '../core/harmony';
-import { KeyRef, getKey } from '../core/keys';
+import { KeyRef, getKey, modeName } from '../core/keys';
 import { getScale } from '../core/scales';
 import { CircleOfFifths, CircleSelection } from './CircleOfFifths';
 import { Fretboard } from './Fretboard';
@@ -22,7 +22,7 @@ interface Choice {
   chord: ChordChoice | null;
 }
 
-const keyLabel = (ref: KeyRef) => `${ref.tonic} ${ref.mode}`;
+const keyLabel = (ref: KeyRef) => `${ref.tonic} ${modeName(ref.mode)}`;
 
 function chosenChord(degree: DegreeInfo | undefined, chord: ChordChoice | null): HarmonyChord | null {
   if (!degree || !chord) return null;
@@ -77,7 +77,7 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
           <h2 className="key-name">{key.name}</h2>
           {key.alternateName && (
             <p className="key-also">
-              Also written as {key.alternateName} {selection.mode}
+              También se escribe {key.alternateName} {modeName(selection.mode)}
             </p>
           )}
           <dl>

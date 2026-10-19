@@ -1,4 +1,4 @@
-import { CIRCLE_POSITIONS, KeyMode, getKey } from '../core/keys';
+import { CIRCLE_POSITIONS, KeyMode, getKey, modeName } from '../core/keys';
 import { CIRCLE_SIZE, INNER_RADIUS, OUTER_RADIUS, circlePoint } from './circleLayout';
 import { signatureCount } from './keyText';
 
@@ -26,7 +26,7 @@ function relation(item: CircleSelection, selected: CircleSelection): string {
 
 function ariaLabel(position: number, mode: KeyMode): string {
   const key = getKey(position, mode);
-  const also = key.alternateName ? ` (also ${key.alternateName} ${mode})` : '';
+  const also = key.alternateName ? ` (también ${key.alternateName} ${modeName(mode)})` : '';
   return `${key.name}, ${signatureCount(key.signature)}${also}`;
 }
 
@@ -45,7 +45,7 @@ export function CircleOfFifths({ selected, onSelect }: CircleOfFifthsProps) {
       className="circle-of-fifths"
       viewBox={`0 0 ${CIRCLE_SIZE} ${CIRCLE_SIZE}`}
       role="group"
-      aria-label="Circle of fifths"
+      aria-label="Círculo de quintas"
     >
       {MODES.flatMap((mode) =>
         CIRCLE_POSITIONS.map((position) => {

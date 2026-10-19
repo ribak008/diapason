@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CIRCLE_POSITIONS, KeyMode, getKey } from './keys';
+import { CIRCLE_POSITIONS, KeyMode, getKey, modeName } from './keys';
 import { parseNote } from './notes';
 
 const MAJOR_NOTES: ReadonlyArray<readonly string[]> = [
@@ -53,10 +53,10 @@ describe('getKey: identity', () => {
   it('names the tonic, the key and the tonic pitch class', () => {
     const g = getKey(1, 'major');
     expect(g.tonic).toBe('G');
-    expect(g.name).toBe('G major');
+    expect(g.name).toBe('G mayor');
     expect(g.tonicPitchClass).toBe(parseNote('G'));
     const eMinor = getKey(1, 'minor');
-    expect(eMinor.name).toBe('E minor');
+    expect(eMinor.name).toBe('E menor');
     expect(eMinor.tonicPitchClass).toBe(parseNote('E'));
   });
   it('carries an alternate name only at the three enharmonic positions', () => {
@@ -171,5 +171,12 @@ describe('getKey: neighbour spelling at every position', () => {
 describe('getKey: invalid input', () => {
   it.each([-1, 12, 1.5, Number.NaN])('throws on position %s', (position) => {
     expect(() => getKey(position, 'major')).toThrow();
+  });
+});
+
+describe('modeName', () => {
+  it('names the two modes in Spanish', () => {
+    expect(modeName('major')).toBe('mayor');
+    expect(modeName('minor')).toBe('menor');
   });
 });
