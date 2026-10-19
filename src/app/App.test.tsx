@@ -44,17 +44,17 @@ describe('App', () => {
   it('detects C major from clicks in chord mode and clears it', () => {
     const { getByRole, getByLabelText, container } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
-    fireEvent.click(getByLabelText('Cuerda 5 (B), al aire')); // B string open
-    fireEvent.click(getByLabelText('Cuerda 5 (B), al aire')); // muted
-    fireEvent.click(getByLabelText('Cuerda 5 (B), al aire')); // unset
-    fireEvent.click(getByLabelText('Cuerda 5 (B), traste 1')); // C
-    fireEvent.click(getByLabelText('Cuerda 4 (G), al aire')); // G open
-    fireEvent.click(getByLabelText('Cuerda 3 (D), traste 2')); // E
-    fireEvent.click(getByLabelText('Cuerda 2 (A), traste 3')); // C
+    fireEvent.click(getByLabelText('Cuerda 2 (B), al aire')); // B string open
+    fireEvent.click(getByLabelText('Cuerda 2 (B), al aire')); // muted
+    fireEvent.click(getByLabelText('Cuerda 2 (B), al aire')); // unset
+    fireEvent.click(getByLabelText('Cuerda 2 (B), traste 1')); // C
+    fireEvent.click(getByLabelText('Cuerda 3 (G), al aire')); // G open
+    fireEvent.click(getByLabelText('Cuerda 4 (D), traste 2')); // E
+    fireEvent.click(getByLabelText('Cuerda 5 (A), traste 3')); // C
     expect(container.querySelector('.chord-best')?.textContent).toBe('C');
 
     // Same fret again clears the string: only C-E-G minus E leaves a power-less dyad.
-    fireEvent.click(getByLabelText('Cuerda 3 (D), traste 2'));
+    fireEvent.click(getByLabelText('Cuerda 4 (D), traste 2'));
     expect(container.querySelector('.chord-best')?.textContent).not.toBe('C');
 
     fireEvent.click(getByRole('button', { name: 'Borrar digitación' }));
@@ -64,8 +64,8 @@ describe('App', () => {
   it('drops frets beyond the shown range when switching to 12 frets', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
-    fireEvent.click(getByLabelText('Cuerda 2 (A), traste 14'));
-    fireEvent.click(getByLabelText('Cuerda 3 (D), traste 14'));
+    fireEvent.click(getByLabelText('Cuerda 5 (A), traste 14'));
+    fireEvent.click(getByLabelText('Cuerda 4 (D), traste 14'));
     expect(container.querySelector('.chord-best')).not.toBeNull();
     fireEvent.change(getByLabelText('Trastes'), { target: { value: '12' } });
     expect(container.querySelector('.chord-best')).toBeNull();
@@ -74,7 +74,7 @@ describe('App', () => {
   it('shows the empty state for a single sounding note', () => {
     const { container, getByRole, getByLabelText, getByText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
-    fireEvent.click(getByLabelText('Cuerda 2 (A), traste 3'));
+    fireEvent.click(getByLabelText('Cuerda 5 (A), traste 3'));
     expect(container.querySelector('.chord-best')).toBeNull();
     expect(getByText(/No se detectó ningún acorde/)).toBeTruthy();
   });
@@ -82,12 +82,12 @@ describe('App', () => {
   it('names the third of open E major G#, on the board and in the panel', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
-    fireEvent.click(getByLabelText('Cuerda 1 (E), al aire')); // low E
-    fireEvent.click(getByLabelText('Cuerda 2 (A), traste 2')); // B
-    fireEvent.click(getByLabelText('Cuerda 3 (D), traste 2')); // E
-    fireEvent.click(getByLabelText('Cuerda 4 (G), traste 1')); // G#
-    fireEvent.click(getByLabelText('Cuerda 5 (B), al aire'));
-    fireEvent.click(getByLabelText('Cuerda 6 (E), al aire'));
+    fireEvent.click(getByLabelText('Cuerda 6 (E), al aire')); // low E
+    fireEvent.click(getByLabelText('Cuerda 5 (A), traste 2')); // B
+    fireEvent.click(getByLabelText('Cuerda 4 (D), traste 2')); // E
+    fireEvent.click(getByLabelText('Cuerda 3 (G), traste 1')); // G#
+    fireEvent.click(getByLabelText('Cuerda 2 (B), al aire'));
+    fireEvent.click(getByLabelText('Cuerda 1 (E), al aire'));
     expect(container.querySelector('.chord-best')?.textContent).toBe('E');
     const labels = [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent);
     expect(labels).toContain('G#');
@@ -101,12 +101,12 @@ describe('App', () => {
     const { container, getByRole, getByLabelText, getByText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
     [
-      'Cuerda 1 (E)',
-      'Cuerda 2 (A)',
-      'Cuerda 3 (D)',
-      'Cuerda 4 (G)',
-      'Cuerda 5 (B)',
       'Cuerda 6 (E)',
+      'Cuerda 5 (A)',
+      'Cuerda 4 (D)',
+      'Cuerda 3 (G)',
+      'Cuerda 2 (B)',
+      'Cuerda 1 (E)',
     ].forEach((s) => fireEvent.click(getByLabelText(`${s}, al aire`)));
     expect(container.querySelector('.chord-best')).toBeNull();
     expect(getByText('No se detectó ningún acorde. Estas notas no forman un acorde conocido.')).toBeTruthy();

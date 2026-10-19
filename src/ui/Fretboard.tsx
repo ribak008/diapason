@@ -34,7 +34,7 @@ function stringName(string: number): string {
 }
 
 function hitLabel(string: number, fret: number): string {
-  const base = `Cuerda ${string + 1} (${stringName(string)})`;
+  const base = `Cuerda ${STRING_COUNT - string} (${stringName(string)})`;
   return fret === 0 ? `${base}, al aire` : `${base}, traste ${fret}`;
 }
 

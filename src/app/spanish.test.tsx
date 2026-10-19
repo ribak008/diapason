@@ -63,9 +63,9 @@ describe('the interface is in Spanish', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
     expectNoEnglish(container, 'chord tab (empty)');
-    fireEvent.click(getByLabelText('Cuerda 2 (A), traste 3'));
-    fireEvent.click(getByLabelText('Cuerda 3 (D), traste 2'));
-    fireEvent.click(getByLabelText('Cuerda 4 (G), al aire'));
+    fireEvent.click(getByLabelText('Cuerda 5 (A), traste 3'));
+    fireEvent.click(getByLabelText('Cuerda 4 (D), traste 2'));
+    fireEvent.click(getByLabelText('Cuerda 3 (G), al aire'));
     expectNoEnglish(container, 'chord tab (with notes)');
   });
 
@@ -130,7 +130,7 @@ const OLD_ENGLISH = [
 
 const SPANISH = [
   'Volver a la tonalidad', 'Detector de acordes', 'Explorador de tonalidad', 'Grado V',
-  'Tiende a: I', 'Notas de Gaug', 'Cuerda 5 (B), traste 3', 'Borrar digitación', 'Nota raíz',
+  'Tiende a: I', 'Notas de Gaug', 'Cuerda 2 (B), traste 3', 'Borrar digitación', 'Nota raíz',
   'Una sola nota (sin escala)', 'G mayor, 1 sostenido', '¿Para qué sirven IV y V?',
   'Notas y escalas', 'Armonía de la tonalidad', 'Diapasón de guitarra', 'Círculo de quintas',
   'Acorde detectado', 'Dominante (V).', 'Subdominante', 'Tónica', 'Intervalo', 'Función',

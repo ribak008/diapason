@@ -33,9 +33,9 @@ describe('Fretboard', () => {
     const { getByLabelText } = render(
       <Fretboard fretCount={12} highlights={[]} onPositionClick={onClick} />,
     );
-    fireEvent.click(getByLabelText('Cuerda 5 (B), traste 3'));
+    fireEvent.click(getByLabelText('Cuerda 2 (B), traste 3'));
     expect(onClick).toHaveBeenCalledWith(4, 3);
-    fireEvent.click(getByLabelText('Cuerda 6 (E), al aire'));
+    fireEvent.click(getByLabelText('Cuerda 1 (E), al aire'));
     expect(onClick).toHaveBeenCalledWith(5, 0);
   });
 
@@ -60,8 +60,8 @@ describe('Fretboard', () => {
     const { queryByLabelText } = render(
       <Fretboard fretCount={12} highlights={[]} onPositionClick={() => {}} />,
     );
-    expect(queryByLabelText('Cuerda 1 (E), traste 12')).not.toBeNull();
-    expect(queryByLabelText('Cuerda 1 (E), traste 13')).toBeNull();
+    expect(queryByLabelText('Cuerda 6 (E), traste 12')).not.toBeNull();
+    expect(queryByLabelText('Cuerda 6 (E), traste 13')).toBeNull();
   });
 
   it('activates a hit target with Enter and Space', () => {
@@ -69,10 +69,24 @@ describe('Fretboard', () => {
     const { getByLabelText } = render(
       <Fretboard fretCount={12} highlights={[]} onPositionClick={onClick} />,
     );
-    const target = getByLabelText('Cuerda 2 (A), traste 5');
+    const target = getByLabelText('Cuerda 5 (A), traste 5');
     fireEvent.keyDown(target, { key: 'Enter' });
     fireEvent.keyDown(target, { key: ' ' });
     expect(onClick).toHaveBeenCalledTimes(2);
     expect(onClick).toHaveBeenCalledWith(1, 5);
+  });
+
+  it('numbers the strings the guitarist way: string 1 is the highest-pitched', () => {
+    const onClick = vi.fn();
+    const { getByLabelText } = render(
+      <Fretboard fretCount={12} highlights={[]} onPositionClick={onClick} />,
+    );
+    const openNotes = ['E', 'A', 'D', 'G', 'B', 'E']; // index 0 = lowest string
+    openNotes.forEach((note, index) => {
+      fireEvent.click(getByLabelText(`Cuerda ${6 - index} (${note}), al aire`));
+      expect(onClick).toHaveBeenLastCalledWith(index, 0);
+    });
+    fireEvent.click(getByLabelText('Cuerda 1 (E), traste 12'));
+    expect(onClick).toHaveBeenLastCalledWith(5, 12);
   });
 });
