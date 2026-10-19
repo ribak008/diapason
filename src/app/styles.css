@@ -1,0 +1,72 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f1420;
+  --panel: #18202f;
+  --text: #e8edf5;
+  --muted: #9aa8bd;
+  --line: #3a4760;
+  --accent: #4cc2ff;
+  --root: #ffb347;
+  --dot: #8ee0a1;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, 'Segoe UI', sans-serif;
+}
+
+.app { max-width: 1200px; margin: 0 auto; padding: 16px 24px 48px; }
+h1 { margin: 0 0 12px; font-size: 1.5rem; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tabs button, .chord-panel button {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer;
+}
+.tabs button[aria-selected='true'] { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.control { display: flex; flex-direction: column; gap: 4px; }
+.control label { color: var(--muted); font-size: 0.85rem; }
+.control select {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; font: inherit;
+}
+
+.hint { color: var(--muted); margin: 0 0 8px; }
+
+.fretboard { width: 100%; height: auto; background: var(--panel); border-radius: 8px; }
+.fretboard .nut { stroke: var(--text); stroke-width: 4; }
+.fretboard .fret-line { stroke: var(--line); stroke-width: 2; }
+.fretboard .string-line { stroke: var(--muted); stroke-width: 1.5; }
+.fretboard .inlay { fill: var(--line); }
+.fretboard .fret-number { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.fretboard .note-dot circle { fill: var(--dot); }
+.fretboard .note-dot.root circle { fill: var(--root); }
+.fretboard .note-dot text {
+  fill: #0b1220; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
+}
+.fretboard .open-mark.open { fill: none; stroke: var(--dot); stroke-width: 2; }
+.fretboard .open-mark.muted {
+  fill: var(--muted); font-size: 18px; text-anchor: middle; dominant-baseline: central;
+}
+.fretboard .hit { fill: transparent; cursor: pointer; }
+.fretboard .hit:hover { fill: rgba(76, 194, 255, 0.18); }
+.fretboard .hit:focus-visible { outline: 2px solid var(--accent); }
+
+.chord-panel { margin-top: 16px; padding: 16px; background: var(--panel); border-radius: 8px; }
+.chord-best { margin: 0; font-size: 2.2rem; font-weight: 700; }
+.chord-inversion { margin: 4px 0 8px; color: var(--muted); }
+.chord-tones { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 12px; }
+.chord-tone { display: flex; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.tone-note { font-weight: 700; }
+.tone-degree, .tone-interval { color: var(--muted); }
+.chord-alt { margin: 8px 0; }
+.chord-alt summary { cursor: pointer; }
+.chord-empty { color: var(--muted); }

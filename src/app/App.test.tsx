@@ -60,4 +60,22 @@ describe('App', () => {
     fireEvent.click(getByRole('button', { name: 'Clear voicing' }));
     expect(container.querySelector('.chord-best')).toBeNull();
   });
+
+  it('drops frets beyond the shown range when switching to 12 frets', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Chord detector' }));
+    fireEvent.click(getByLabelText('String 2 (A), fret 14'));
+    fireEvent.click(getByLabelText('String 3 (D), fret 14'));
+    expect(container.querySelector('.chord-best')).not.toBeNull();
+    fireEvent.change(getByLabelText('Frets'), { target: { value: '12' } });
+    expect(container.querySelector('.chord-best')).toBeNull();
+  });
+
+  it('shows the empty state for a single sounding note', () => {
+    const { container, getByRole, getByLabelText, getByText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Chord detector' }));
+    fireEvent.click(getByLabelText('String 2 (A), fret 3'));
+    expect(container.querySelector('.chord-best')).toBeNull();
+    expect(getByText(/No chord detected/)).toBeTruthy();
+  });
 });
