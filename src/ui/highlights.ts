@@ -1,3 +1,4 @@
+import { ChordTone } from '../core/chords';
 import { positions } from '../core/fretboard';
 import { intervalFromDegree, intervalName } from '../core/intervals';
 import { PitchClass, parseNote, pitchClassOf, preferredNoteName } from '../core/notes';
@@ -52,6 +53,23 @@ export function computeHighlights(
   for (const [pc, label] of buildLabelMap(root, scale, mode)) {
     const role: HighlightRole = pc === rootPc ? 'root' : 'other';
     for (const { string, fret } of positions(pc, fretCount)) {
+      result.push({ string, fret, label, role });
+    }
+  }
+  return result;
+}
+
+/** Every position of each chord tone; the chord root (degree 1) distinguished. Degree and interval labels are relative to the chord root. */
+export function computeChordHighlights(
+  tones: readonly ChordTone[],
+  mode: DisplayMode,
+  fretCount: 12 | 24,
+): HighlightedPosition[] {
+  const result: HighlightedPosition[] = [];
+  for (const tone of tones) {
+    const label = mode === 'names' ? tone.note : mode === 'degrees' ? tone.degree : tone.interval;
+    const role: HighlightRole = tone.degree === '1' ? 'root' : 'other';
+    for (const { string, fret } of positions(tone.pitchClass, fretCount)) {
       result.push({ string, fret, label, role });
     }
   }

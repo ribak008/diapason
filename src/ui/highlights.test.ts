@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { noteAt } from '../core/fretboard';
+import { buildChord } from '../core/harmony';
 import { getScale } from '../core/scales';
-import { buildLabelMap, computeHighlights } from './highlights';
+import { buildLabelMap, computeChordHighlights, computeHighlights } from './highlights';
 
 const major = getScale('major');
 const minorPentatonic = getScale('minor-pentatonic');
@@ -99,5 +101,40 @@ describe('spelled string roots', () => {
   it('does not change degrees and intervals modes for string roots', () => {
     const degrees = buildLabelMap('F#', getScale('major'), 'degrees');
     expect([...degrees.values()]).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  });
+});
+
+describe('computeChordHighlights', () => {
+  const gAug = buildChord('G', 'aug').tones;
+
+  it('marks every position of each tone and only the root carries the root role', () => {
+    const dots = computeChordHighlights(gAug, 'names', 12);
+    expect(new Set(dots.map((d) => d.label))).toEqual(new Set(['G', 'B', 'D#']));
+    const roots = dots.filter((d) => d.role === 'root');
+    expect(roots.length).toBeGreaterThan(0);
+    expect(roots.every((d) => d.label === 'G')).toBe(true);
+  });
+
+  it('labels by degree and by interval relative to the chord root', () => {
+    expect(new Set(computeChordHighlights(gAug, 'degrees', 12).map((d) => d.label))).toEqual(
+      new Set(['1', '3', '#5']),
+    );
+    expect(new Set(computeChordHighlights(gAug, 'intervals', 12).map((d) => d.label))).toEqual(
+      new Set(['J1', 'M3', 'aug5']),
+    );
+  });
+
+  it('puts each dot on a position of its own pitch class', () => {
+    const pitchClassOfLabel = new Map(gAug.map((t) => [t.note, t.pitchClass] as const));
+    for (const dot of computeChordHighlights(gAug, 'names', 24)) {
+      expect(noteAt(dot.string, dot.fret).pitchClass).toBe(pitchClassOfLabel.get(dot.label));
+    }
+  });
+
+  it('respects the fret count', () => {
+    const twelve = computeChordHighlights(gAug, 'names', 12);
+    const twentyFour = computeChordHighlights(gAug, 'names', 24);
+    expect(twentyFour.length).toBeGreaterThan(twelve.length);
+    expect(twelve.every((d) => d.fret <= 12)).toBe(true);
   });
 });
