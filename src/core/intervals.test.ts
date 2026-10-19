@@ -75,4 +75,8 @@ describe('intervalFromDegree', () => {
       }
     }
   });
+
+  it('names the sharp 11th as an augmented 11th', () => {
+    expect(intervalFromDegree('#11')).toBe('aug11');
+  });
 });

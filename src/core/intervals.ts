@@ -43,6 +43,7 @@ const DEGREE_INTERVALS: Readonly<Record<string, string>> = {
   b7: 'm7',
   '7': 'M7',
   '9': 'M9',
+  '#11': 'aug11',
 };
 
 /** Interval name from a spelled degree label, so the tritone is aug4 or dis5 depending on the degree. */
