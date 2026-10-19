@@ -126,9 +126,10 @@ Examples use C major and A minor; the app computes the same for every key. "Tend
 
 ### Fixed explanation text (shown in the Key explorer)
 
-- **Dominant (V):** "Creates tension. It contains the leading tone (the 7th of the key) and, as V7, a tritone; both want to resolve to I. V -> I is usually the strongest, most final movement."
+- **Dominant (V):** "Creates tension. It contains the leading tone (the 7th of the key; in minor, the raised 7th) and, as V7, a tritone; both want to resolve to I. V -> I is usually the strongest, most final movement."
 - **Subdominant (IV):** "Moves away from home gently, without the urgency of V. IV -> I (the plagal, or 'amen', cadence) feels like a soft return; IV -> V builds toward the dominant."
 - **Why the neighbours are close:** "Each neighbour on the circle shares six of the seven notes with the key and changes only one. V raises the 4th a semitone; IV lowers the 7th. That is why moving to them sounds natural, and why so many songs live on I, IV and V."
+- **Why the neighbours are close, minor keys (correction found in review, 2026-10-19):** the major text above is only true for major keys. For minor keys the app says: "Each neighbour on the circle shares six of the seven notes with the key and changes only one. v raises the 6th a semitone; iv lowers the 2nd. That is why moving to them sounds natural, and why so many songs live on i, iv and v." (Example: A minor to E minor changes F to F#, the 6th; A minor to D minor changes B to Bb, the 2nd.)
 - **Minor-key addition:** "In natural minor the v chord is minor and has no leading tone, so its pull to i is weak (the same goes for VII). Raising the 7th to make a major V or V7 restores the strong resolution."
 
 ## 6. UI
