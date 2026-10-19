@@ -1,0 +1,153 @@
+import { pitchClassOf, preferredNoteName } from '../core/notes';
+import { STANDARD_GUITAR } from '../core/tuning';
+import {
+  fretLabelFrets,
+  fretLineX,
+  markerFrets,
+  noteCenterX,
+  OPEN_COLUMN_X,
+  stringY,
+} from './geometry';
+import { HighlightedPosition } from './highlights';
+import { OpenMark } from './voicingState';
+
+const BOARD_WIDTH = 1000;
+const BOARD_HEIGHT = 150;
+const PAD_LEFT = 50;
+const PAD_RIGHT = 20;
+const PAD_TOP = 24;
+const PAD_BOTTOM = 36;
+const DOT_RADIUS = 12;
+const HIT_HEIGHT = 24;
+const STRING_COUNT = STANDARD_GUITAR.strings.length;
+const STRING_INDEXES = Array.from({ length: STRING_COUNT }, (_, i) => i);
+
+export interface FretboardProps {
+  fretCount: 12 | 24;
+  highlights: readonly HighlightedPosition[];
+  openMarks?: readonly OpenMark[];
+  onPositionClick?: (string: number, fret: number) => void;
+}
+
+function stringName(string: number): string {
+  return preferredNoteName(pitchClassOf(STANDARD_GUITAR.strings[string] as number));
+}
+
+function hitLabel(string: number, fret: number): string {
+  const base = `String ${string + 1} (${stringName(string)})`;
+  return fret === 0 ? `${base}, open string` : `${base}, fret ${fret}`;
+}
+
+export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }: FretboardProps) {
+  const lineX = (fret: number) => fretLineX(fret, fretCount, BOARD_WIDTH);
+  const centerX = (fret: number) => noteCenterX(fret, fretCount, BOARD_WIDTH);
+  const y = (string: number) => stringY(string, STRING_COUNT, BOARD_HEIGHT);
+
+  const hitTargets = onPositionClick
+    ? STRING_INDEXES.flatMap((string) =>
+        [0, ...fretLabelFrets(fretCount)].map((fret) => {
+          const x = fret === 0 ? OPEN_COLUMN_X - 14 : lineX(fret - 1);
+          const width = fret === 0 ? 28 : lineX(fret) - lineX(fret - 1);
+          return (
+            <rect
+              key={`hit-${string}-${fret}`}
+              className="hit"
+              role="button"
+              tabIndex={0}
+              aria-label={hitLabel(string, fret)}
+              x={x}
+              y={y(string) - HIT_HEIGHT / 2}
+              width={width}
+              height={HIT_HEIGHT}
+              onClick={() => onPositionClick(string, fret)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onPositionClick(string, fret);
+                }
+              }}
+            />
+          );
+        }),
+      )
+    : null;
+
+  return (
+    <svg
+      className="fretboard"
+      viewBox={`${-PAD_LEFT} ${-PAD_TOP} ${BOARD_WIDTH + PAD_LEFT + PAD_RIGHT} ${
+        BOARD_HEIGHT + PAD_TOP + PAD_BOTTOM
+      }`}
+      role="group"
+      aria-label="Guitar fretboard"
+    >
+      {markerFrets(fretCount).map(({ fret, double }) => {
+        const x = (lineX(fret - 1) + lineX(fret)) / 2;
+        return double ? (
+          <g key={`inlay-${fret}`} className="inlay">
+            <circle cx={x} cy={BOARD_HEIGHT * 0.25} r={5} />
+            <circle cx={x} cy={BOARD_HEIGHT * 0.75} r={5} />
+          </g>
+        ) : (
+          <circle key={`inlay-${fret}`} className="inlay" cx={x} cy={BOARD_HEIGHT / 2} r={5} />
+        );
+      })}
+
+      {Array.from({ length: fretCount + 1 }, (_, fret) => (
+        <line
+          key={`fret-${fret}`}
+          className={fret === 0 ? 'nut' : 'fret-line'}
+          x1={lineX(fret)}
+          x2={lineX(fret)}
+          y1={0}
+          y2={BOARD_HEIGHT}
+        />
+      ))}
+
+      {STRING_INDEXES.map((string) => (
+        <line
+          key={`string-${string}`}
+          className="string-line"
+          x1={0}
+          x2={BOARD_WIDTH}
+          y1={y(string)}
+          y2={y(string)}
+        />
+      ))}
+
+      {fretLabelFrets(fretCount).map((fret) => (
+        <text key={`num-${fret}`} className="fret-number" x={centerX(fret)} y={BOARD_HEIGHT + 22}>
+          {fret}
+        </text>
+      ))}
+
+      {openMarks?.map((mark, string) => {
+        if (mark === 'unset') return null;
+        return mark === 'open' ? (
+          <circle
+            key={`mark-${string}`}
+            className="open-mark open"
+            cx={OPEN_COLUMN_X}
+            cy={y(string)}
+            r={7}
+          />
+        ) : (
+          <text key={`mark-${string}`} className="open-mark muted" x={OPEN_COLUMN_X} y={y(string)}>
+            ×
+          </text>
+        );
+      })}
+
+      {highlights.map(({ string, fret, label, role }) => (
+        <g key={`dot-${string}-${fret}`} className={`note-dot ${role}`}>
+          <circle cx={centerX(fret)} cy={y(string)} r={DOT_RADIUS} />
+          <text x={centerX(fret)} y={y(string)}>
+            {label}
+          </text>
+        </g>
+      ))}
+
+      {hitTargets}
+    </svg>
+  );
+}

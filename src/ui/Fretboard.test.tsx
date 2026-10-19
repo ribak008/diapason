@@ -55,4 +55,24 @@ describe('Fretboard', () => {
     const { container } = render(<Fretboard fretCount={12} highlights={[]} />);
     expect(container.querySelectorAll('[role="button"]')).toHaveLength(0);
   });
+
+  it('does not offer hit targets beyond the shown frets', () => {
+    const { queryByLabelText } = render(
+      <Fretboard fretCount={12} highlights={[]} onPositionClick={() => {}} />,
+    );
+    expect(queryByLabelText('String 1 (E), fret 12')).not.toBeNull();
+    expect(queryByLabelText('String 1 (E), fret 13')).toBeNull();
+  });
+
+  it('activates a hit target with Enter and Space', () => {
+    const onClick = vi.fn();
+    const { getByLabelText } = render(
+      <Fretboard fretCount={12} highlights={[]} onPositionClick={onClick} />,
+    );
+    const target = getByLabelText('String 2 (A), fret 5');
+    fireEvent.keyDown(target, { key: 'Enter' });
+    fireEvent.keyDown(target, { key: ' ' });
+    expect(onClick).toHaveBeenCalledTimes(2);
+    expect(onClick).toHaveBeenCalledWith(1, 5);
+  });
 });
