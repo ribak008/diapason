@@ -7,10 +7,16 @@ afterEach(cleanup);
 
 /** Whole English words that must never appear in what a person reads or hears. */
 const ENGLISH =
-  /\b(chord|explorer|scales?|notes|frets?|string|open|degrees?|triad|seventh|signature|relative|sharps?|flats?|major|minor|tends?|back to|detected|root|labels|intervals|circle|harmony|click|stable|clear|voicing|the|and|with|of|for|why|what|are|neighbours)\b/i;
+  /\b(chord|explorer|scales?|notes|frets?|string|open|degrees?|triad|seventh|signature|relative|sharps?|flats?|major|minor|tends?|back to|detected|root|labels|intervals|circle|harmony|click|stable|clear|voicing|the|and|with|of|for|why|what|are|neighbours|guitar|fretboard|nut|muted|unset|cycle|single|mode|key|information|tones|names?|stays|home|tonic|dominant|subdominant|neighbou?rs?|intervals?|function|inversion|position|bass|detail|other|ideas on)\b/i;
 
+/** Text nodes joined with a space (so sibling elements keep their word edges) plus every aria-label. */
 function readableText(container: HTMLElement): string[] {
-  const texts = [container.textContent ?? ''];
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const parts: string[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    parts.push(node.nodeValue ?? '');
+  }
+  const texts = [parts.join(' ')];
   container.querySelectorAll('[aria-label]').forEach((el) => {
     texts.push(el.getAttribute('aria-label') ?? '');
   });
@@ -19,7 +25,9 @@ function readableText(container: HTMLElement): string[] {
 
 function expectNoEnglish(container: HTMLElement, where: string) {
   for (const text of readableText(container)) {
-    expect(text, where).not.toMatch(ENGLISH);
+    const match = text.match(ENGLISH);
+    const context = match ? text.slice(Math.max(0, (match.index ?? 0) - 30), (match.index ?? 0) + 40) : '';
+    expect(match?.[0], `${where}: English word near "${context}"`).toBeUndefined();
   }
 }
 
@@ -106,5 +114,53 @@ describe('the interface is in Spanish', () => {
       'Grado VII',
     ]);
     expect(clicked).toBe(12);
+  });
+});
+
+const OLD_ENGLISH = [
+  'Guitar fretboard', 'Mode', 'Key information', 'Interval', 'Function', 'Tonic', 'Dominant',
+  'Subdominant', 'Note names', '1st inversion', 'Other bass note', 'Ideas on V',
+  'Back to the key', 'Chord detector', 'Key explorer', 'Notes & scales', 'Degree V',
+  'Tends to: I', 'Tones of Gaug', 'String 5 (B), fret 3', 'Clear voicing', 'Root note',
+  'Single note (no scale)', 'G major, 1 sharp', 'Detected chord', 'Circle of fifths',
+  'Harmony of the key', 'What are IV and V for?',
+];
+
+const SPANISH = [
+  'Volver a la tonalidad', 'Detector de acordes', 'Explorador de tonalidad', 'Grado V',
+  'Tiende a: I', 'Notas de Gaug', 'Cuerda 5 (B), traste 3', 'Borrar digitación', 'Nota raíz',
+  'Una sola nota (sin escala)', 'G mayor, 1 sostenido', '¿Para qué sirven IV y V?',
+  'Notas y escalas', 'Armonía de la tonalidad', 'Diapasón de guitarra', 'Círculo de quintas',
+  'Acorde detectado', 'Dominante (V).', 'Subdominante', 'Tónica', 'Intervalo', 'Función',
+  'Relativa', 'Armadura', 'Grados', 'Séptima de V: G7', 'estable, no necesita resolver',
+  'Posición fundamental', 'Primera inversión', 'Otra nota en el bajo', 'Detalle del acorde',
+  'Modo', 'Etiquetas', 'Trastes', 'Escala', 'Pentatónica mayor', 'Gaug', 'Amaj7', 'Bdim7',
+  'A menor, sin alteraciones',
+];
+
+function definitionList(term: string): HTMLElement {
+  const dl = document.createElement('dl');
+  const dt = document.createElement('dt');
+  dt.textContent = term;
+  const dd = document.createElement('dd');
+  dd.textContent = 'C D E';
+  dl.append(dt, dd);
+  return dl;
+}
+
+describe('the guard itself', () => {
+  it('sees word edges between adjacent elements', () => {
+    const english = readableText(definitionList('Notes')).join(' | ');
+    expect(english).toMatch(/\bNotes C D E\b/);
+    expect(english).toMatch(ENGLISH);
+    expect(readableText(definitionList('Notas')).join(' | ')).not.toMatch(ENGLISH);
+  });
+
+  it.each(OLD_ENGLISH)('detects the old English string %j', (text) => {
+    expect(text).toMatch(ENGLISH);
+  });
+
+  it.each(SPANISH)('does not flag the Spanish string %j', (text) => {
+    expect(text.match(ENGLISH)?.[0]).toBeUndefined();
   });
 });
