@@ -23,7 +23,7 @@ Let the owner pick a key on a drawn circle of fifths and see, at once: the key's
 |---|----------|--------|
 | K1 | New third tab, "Key explorer" | Keeps "Notes & scales" uncluttered; later pieces need their own space |
 | K2 | The fretboard shows the **seven notes of the key** | Owner choice. Not the 12-notes-by-fifths-distance view |
-| K3 | Reuse existing fretboard, label selector and fret-count control | No new fretboard code |
+| K3 | Reuse existing fretboard, label selector and fret-count control | No new fretboard code. Clarification found while planning (2026-10-19): `computeHighlights` and `buildLabelMap` must also accept a spelled root string, because with a numeric root the spelling tie for D# minor (6 sharps vs 6 flats) resolves to Eb minor, contradicting section 4. The label selector is extracted into its own `LabelModeControl` so the Key explorer tab can show it without the root and scale selectors |
 | K4 | Minor keys are natural minor (Aeolian) | Matches the relative-minor ring of the circle |
 
 ## 3. Scope
