@@ -43,7 +43,7 @@ interface Quality {
 }
 
 /**
- * Chord qualities usable here: every detector template, plus `maj7#11`, which lives only in this
+ * Chord qualities usable here: every detector template, plus `maj7#11` and `majb5`, which live only in this
  * module so chord detection stays unchanged.
  */
 const QUALITIES: Readonly<Record<string, Quality>> = {
@@ -57,6 +57,11 @@ const QUALITIES: Readonly<Record<string, Quality>> = {
     symbol: 'maj7#11',
     intervals: [0, 4, 7, 11, 18],
     degrees: ['1', '3', '5', '7', '#11'],
+  },
+  majb5: {
+    symbol: '(b5)',
+    intervals: [0, 4, 6],
+    degrees: ['1', '3', 'b5'],
   },
 };
 

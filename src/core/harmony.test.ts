@@ -366,3 +366,21 @@ describe('ideas in Spanish', () => {
     }
   });
 });
+
+describe('buildChord: major with a flat 5th', () => {
+  it('builds D(b5) as D F# Ab', () => {
+    const chord = buildChord('D', 'majb5');
+    expect(chord.name).toBe('D(b5)');
+    expect(chord.tones.map((t) => t.note)).toEqual(['D', 'F#', 'Ab']);
+    expect(chord.tones.map((t) => t.degree)).toEqual(['1', '3', 'b5']);
+    expect(chord.tones.map((t) => t.interval)).toEqual(['J1', 'M3', 'dis5']);
+  });
+
+  it('spells the flat 5th of Db as Abb (double flat)', () => {
+    expect(buildChord('Db', 'majb5').tones.map((t) => t.note)).toEqual(['Db', 'F', 'Abb']);
+  });
+
+  it('does not touch chord detection', () => {
+    expect(CHORD_TEMPLATES.map((t) => t.id)).not.toContain('majb5');
+  });
+});
