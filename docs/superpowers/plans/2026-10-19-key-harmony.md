@@ -1296,3 +1296,34 @@ Append one line per event: date, task, status, and any error, correction or deci
 | Date | Task | Status | Notes |
 |------|------|--------|-------|
 | 2026-10-19 | Plan | written | Baseline on `feat/key-explorer`: 18 test files, 318 tests passing |
+| 2026-10-19 | Task 1 | done (7ba86d2) | Chord builder and diatonic degrees; review clean |
+| 2026-10-19 | Task 2 | done (40177a4, fix 2743a82) | Ideas and explanations. Review found 3 Important: the `neighbours` text was false for minor keys (A minor to E minor changes the 6th, to D minor the 2nd), the `dominant` text claimed natural-minor v has a leading tone, and the 24-key test could not catch a wrong root. Fixed; the spec was updated to match the code |
+| 2026-10-19 | Task 3 | done (b7e0cc2) | `ToneList` extracted from `ChordPanel`, `computeChordHighlights`; review clean |
+| 2026-10-19 | Task 4 | done (6477915, fix 5c8b48a) | Harmony section in the Key explorer. Review found 1 Important: the chosen chord was hidden but not cleared when the key changed (G -> D -> G brought it back), a defect of this plan's own state design. Fixed with a render-time reset |
+| 2026-10-19 | Final review (opus) | with fixes | 2 Important: chord tones needing a double sharp/flat fell back to `preferredNoteName` and sat on the wrong letter (E major `Baug` showed `G` instead of `F##`; 10 cases in E, B, F#, Db major and G#, D# minor); the 24-key test only checked pitch class, which the fallback preserves |
+| 2026-10-19 | Fix wave | done (668f8fc) | `spellOnLetter` gained an optional `maxAccidentals` (default 1, so detection, scales and keys are unchanged); chord tones now allow `##` and `bb`; new letter + formula + written-pitch invariants. Scoped re-review: all addressed. Suite 20 files / 401 tests, tsc exit 0 |
+| 2026-10-19 | Task 5 | partly done | Suite, tsc and build done by the controller. Owner acceptance in the browser (step 3) and the review of every idea's text against the course (the owner's job) are pending; nobody has seen the visual result |
+
+### Rulings made during execution
+
+- Implementers and reviewers ran on Sonnet; the final whole-branch review ran on Opus. No separate worktree. This branch is stacked on two unmerged branches (`feat/ui-and-chord-tones` -> `feat/key-explorer` -> `feat/key-harmony`).
+- The IV/V explanation texts were corrected after review: `neighbours` is mode-specific (minor: v raises the 6th, iv lowers the 2nd) and `dominant` now says "in minor, the raised 7th". The owner had approved the earlier wording; the correction fixes a factual error in the spec text.
+- The root test uses an independent oracle (a label starting with `#` means +1 semitone) instead of exposing `rootShift`.
+- The chosen chord resets with the render-time "adjust state while rendering" pattern.
+- Double accidentals are allowed in chord tones through a defaulted parameter of the shared `spellOnLetter`, against the reviewer's advice not to touch it, because the default changes no existing behavior and avoids duplicating the letter logic.
+- Chord roots keep the single-accidental rule with the `preferredNoteName` fallback (`Gdim7` in F# major, `Ddim7` in D# minor, and `Gdim7` for the `#vii°7` of G# minor, which the spec did not list). Owner decision pending.
+- The plan's Task 2 code block still shows the pre-correction explanation texts; the spec and the code are the source of truth.
+
+### Questions for the owner (content)
+
+1. Roots like `Gdim7` for the "#I°7" of F# major (really F##dim7) and `Ddim7` for the "#vii°7" of D# minor (really C##dim7): keep the plain names, or show the double-sharp names?
+2. The IV/V texts and the section headings use major-key numerals ("Dominant (V)", "V -> I") even in minor keys, where the numerals are i, iv, v. Adapt them per mode?
+3. `viim7b5` says it "tends to I, iii". Is `iii` a destination you teach, or should it read `I` only?
+4. Read each idea's reason in the app against your course material.
+
+### Deferred minors (not fixed)
+
+- `QUALITIES` plain-object lookup accepts inherited keys such as `constructor`; unreachable from `getDegrees`. `rootShift: -1` branch unreachable and untested. Redundant labels (`ivm7`), very long `IdeaSpec` lines, redundant `active` alias and guard in `KeyExplorer`.
+- Accessibility and layout: focus is lost after "Back to the key"; `Chord detail` is a labelled region nested in another; the degree table has no programmatic name; six columns may overflow narrow panels; `aria-label` on sections repeats the visible heading (prefer `aria-labelledby`); the idea reasons are not tied to their buttons; the chord highlights are not memoized; `aria-pressed` and the `.active` row are untested; a hard-coded rgba instead of the accent token.
+- UX: the fretboard sits above the table and ideas, so clicking an idea low on the page redraws a fretboard that may be off-screen.
+- The chosen chord resets when switching tabs (the explorer remounts); the key selection persists.
