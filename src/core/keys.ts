@@ -57,6 +57,13 @@ function ref(position: number, mode: KeyMode): KeyRef {
   return { position, mode, tonic: tonicOf(mode, position) };
 }
 
+/** Neighbours across the 6/7 seam use the alternate spelling so they match the selected key's accidentals. */
+function neighbour(from: number, position: number, mode: KeyMode): KeyRef {
+  const crossesSeam = (from <= 6 && position === 7) || (from >= 7 && position === 6);
+  const alt = crossesSeam ? alternateOf(mode, position) : null;
+  return { position, mode, tonic: alt ?? tonicOf(mode, position) };
+}
+
 /** A minor key shares the signature of its relative major, which sits at the same position. */
 function signatureOf(position: number): KeySignature {
   if (position === 0) return { count: 0, type: 'none', accidentals: [] };
@@ -91,7 +98,7 @@ export function getKey(position: number, mode: KeyMode): KeyInfo {
     signature: signatureOf(position),
     notes: scaleNotes(tonic, getScale(mode === 'major' ? 'major' : 'natural-minor')),
     relative: ref(position, otherMode),
-    dominant: ref((position + 1) % 12, mode),
-    subdominant: ref((position + 11) % 12, mode),
+    dominant: neighbour(position, (position + 1) % 12, mode),
+    subdominant: neighbour(position, (position + 11) % 12, mode),
   };
 }

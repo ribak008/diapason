@@ -119,6 +119,55 @@ describe('getKey: neighbours', () => {
   });
 });
 
+/** [relative, dominant, subdominant] tonics per circle position, written out by hand. */
+const MAJOR_NEIGHBOURS: ReadonlyArray<readonly [string, string, string]> = [
+  ['A', 'G', 'F'],
+  ['E', 'D', 'C'],
+  ['B', 'A', 'G'],
+  ['F#', 'E', 'D'],
+  ['C#', 'B', 'A'],
+  ['G#', 'F#', 'E'],
+  ['D#', 'C#', 'B'],
+  ['Bb', 'Ab', 'Gb'],
+  ['F', 'Eb', 'Db'],
+  ['C', 'Bb', 'Ab'],
+  ['G', 'F', 'Eb'],
+  ['D', 'C', 'Bb'],
+];
+
+const MINOR_NEIGHBOURS: ReadonlyArray<readonly [string, string, string]> = [
+  ['C', 'E', 'D'],
+  ['G', 'B', 'A'],
+  ['D', 'F#', 'E'],
+  ['A', 'C#', 'B'],
+  ['E', 'G#', 'F#'],
+  ['B', 'D#', 'C#'],
+  ['F#', 'A#', 'G#'],
+  ['Db', 'F', 'Eb'],
+  ['Ab', 'C', 'Bb'],
+  ['Eb', 'G', 'F'],
+  ['Bb', 'D', 'C'],
+  ['F', 'A', 'G'],
+];
+
+describe('getKey: neighbour spelling at every position', () => {
+  const tables = { major: MAJOR_NEIGHBOURS, minor: MINOR_NEIGHBOURS } as const;
+  for (const mode of MODES) {
+    it.each(CIRCLE_POSITIONS)(`${mode} position %i`, (position) => {
+      const [relative, dominant, subdominant] = tables[mode][position] as readonly [
+        string,
+        string,
+        string,
+      ];
+      const other: KeyMode = mode === 'major' ? 'minor' : 'major';
+      const key = getKey(position, mode);
+      expect(key.relative).toEqual({ position, mode: other, tonic: relative });
+      expect(key.dominant).toEqual({ position: (position + 1) % 12, mode, tonic: dominant });
+      expect(key.subdominant).toEqual({ position: (position + 11) % 12, mode, tonic: subdominant });
+    });
+  }
+});
+
 describe('getKey: invalid input', () => {
   it.each([-1, 12, 1.5, Number.NaN])('throws on position %s', (position) => {
     expect(() => getKey(position, 'major')).toThrow();

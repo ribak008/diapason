@@ -59,6 +59,32 @@ describe('KeyExplorer', () => {
     expect(text(container, '.key-notes')).toBe('F# G# A# B C# D# E#');
   });
 
+  it('spells IV and V of F# major in sharps across the seam', () => {
+    const { container } = render(
+      <KeyExplorer
+        selection={{ position: 6, mode: 'major' }}
+        onSelect={() => {}}
+        labelMode="names"
+        fretCount={12}
+      />,
+    );
+    expect(text(container, '.key-dominant')).toBe('C# major');
+    expect(text(container, '.key-subdominant')).toBe('B major');
+  });
+
+  it('spells IV and V of Db major in flats across the seam', () => {
+    const { container } = render(
+      <KeyExplorer
+        selection={{ position: 7, mode: 'major' }}
+        onSelect={() => {}}
+        labelMode="names"
+        fretCount={12}
+      />,
+    );
+    expect(text(container, '.key-subdominant')).toBe('Gb major');
+    expect(text(container, '.key-dominant')).toBe('Ab major');
+  });
+
   it('marks exactly the seven notes of the key, tonic as root', () => {
     const { container } = render(
       <KeyExplorer
