@@ -21,7 +21,7 @@ describe('ChordPanel', () => {
     const { getByText } = render(
       <ChordPanel candidates={[]} canClear={false} onClear={() => {}} />,
     );
-    expect(getByText(/No chord detected/)).toBeTruthy();
+    expect(getByText(/No se detectó ningún acorde/)).toBeTruthy();
   });
 
   it('shows the best candidate large and the others as alternatives', () => {
@@ -42,10 +42,10 @@ describe('ChordPanel', () => {
     const { getByRole, rerender } = render(
       <ChordPanel candidates={[]} canClear onClear={onClear} />,
     );
-    fireEvent.click(getByRole('button', { name: 'Clear voicing' }));
+    fireEvent.click(getByRole('button', { name: 'Borrar digitación' }));
     expect(onClear).toHaveBeenCalledTimes(1);
     rerender(<ChordPanel candidates={[]} canClear={false} onClear={onClear} />);
-    expect((getByRole('button', { name: 'Clear voicing' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((getByRole('button', { name: 'Borrar digitación' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('shows the inversion and the tones of the best candidate', () => {
@@ -65,7 +65,7 @@ describe('ChordPanel', () => {
     const { container, getByText } = render(
       <ChordPanel candidates={[best]} canClear onClear={() => {}} />,
     );
-    expect(getByText('1st inversion')).toBeTruthy();
+    expect(getByText('Primera inversión')).toBeTruthy();
     const rows = [...container.querySelectorAll('.chord-tone')].map((row) => row.textContent);
     expect(rows).toEqual(['Cb3m3', 'E5J5', 'A1J1']);
   });
@@ -74,13 +74,13 @@ describe('ChordPanel', () => {
     const { getByText } = render(
       <ChordPanel candidates={[]} soundingCount={1} canClear={false} onClear={() => {}} />,
     );
-    expect(getByText('No chord detected. Set at least two different notes.')).toBeTruthy();
+    expect(getByText('No se detectó ningún acorde. Marca al menos dos notas distintas.')).toBeTruthy();
   });
 
   it('says the notes do not match when two or more different notes sound', () => {
     const { getByText } = render(
       <ChordPanel candidates={[]} soundingCount={3} canClear onClear={() => {}} />,
     );
-    expect(getByText('No chord detected. These notes do not match a known chord.')).toBeTruthy();
+    expect(getByText('No se detectó ningún acorde. Estas notas no forman un acorde conocido.')).toBeTruthy();
   });
 });

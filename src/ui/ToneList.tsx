@@ -7,7 +7,7 @@ export interface ToneListProps {
 
 export function ToneList({ name, tones }: ToneListProps) {
   return (
-    <ul className="chord-tones" aria-label={`Tones of ${name}`}>
+    <ul className="chord-tones" aria-label={`Notas de ${name}`}>
       {tones.map((tone) => (
         <li key={tone.pitchClass} className="chord-tone">
           <span className="tone-note">{tone.note}</span>

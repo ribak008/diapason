@@ -24,7 +24,7 @@ export function TheoryControls({
   return (
     <>
       <div className="control">
-        <label htmlFor="root-select">Root note</label>
+        <label htmlFor="root-select">Nota raíz</label>
         <select
           id="root-select"
           value={root}
@@ -38,13 +38,13 @@ export function TheoryControls({
         </select>
       </div>
       <div className="control">
-        <label htmlFor="scale-select">Scale</label>
+        <label htmlFor="scale-select">Escala</label>
         <select
           id="scale-select"
           value={scaleId}
           onChange={(event) => onScaleChange(event.target.value)}
         >
-          <option value="">Single note (no scale)</option>
+          <option value="">Una sola nota (sin escala)</option>
           {SCALES.map((scale) => (
             <option key={scale.id} value={scale.id}>
               {scale.name}
@@ -65,15 +65,15 @@ export interface LabelModeControlProps {
 export function LabelModeControl({ mode, onModeChange }: LabelModeControlProps) {
   return (
     <div className="control">
-      <label htmlFor="labels-select">Labels</label>
+      <label htmlFor="labels-select">Etiquetas</label>
       <select
         id="labels-select"
         value={mode}
         onChange={(event) => onModeChange(event.target.value as DisplayMode)}
       >
-        <option value="names">Note names</option>
-        <option value="degrees">Scale degrees</option>
-        <option value="intervals">Intervals</option>
+        <option value="names">Nombres de notas</option>
+        <option value="degrees">Grados de la escala</option>
+        <option value="intervals">Intervalos</option>
       </select>
     </div>
   );
@@ -87,7 +87,7 @@ export interface FretCountControlProps {
 export function FretCountControl({ fretCount, onFretCountChange }: FretCountControlProps) {
   return (
     <div className="control">
-      <label htmlFor="frets-select">Frets</label>
+      <label htmlFor="frets-select">Trastes</label>
       <select
         id="frets-select"
         value={fretCount}

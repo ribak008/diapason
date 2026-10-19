@@ -63,14 +63,14 @@ export function App() {
   return (
     <main className="app">
       <h1>Diapason</h1>
-      <div role="tablist" aria-label="Mode" className="tabs">
+      <div role="tablist" aria-label="Modo" className="tabs">
         <button
           type="button"
           role="tab"
           aria-selected={tab === 'notes'}
           onClick={() => setTab('notes')}
         >
-          Notes &amp; scales
+          Notas y escalas
         </button>
         <button
           type="button"
@@ -78,7 +78,7 @@ export function App() {
           aria-selected={tab === 'chords'}
           onClick={() => setTab('chords')}
         >
-          Chord detector
+          Detector de acordes
         </button>
         <button
           type="button"
@@ -86,7 +86,7 @@ export function App() {
           aria-selected={tab === 'key'}
           onClick={() => setTab('key')}
         >
-          Key explorer
+          Explorador de tonalidad
         </button>
       </div>
 
@@ -119,8 +119,8 @@ export function App() {
       {tab === 'chords' && (
         <>
           <p className="hint">
-            Click a fret to set one note per string. Click left of the nut to cycle open,
-            muted and unset.
+            Haz clic en un traste para fijar una nota por cuerda. Haz clic a la izquierda de la
+            cejuela para alternar entre cuerda al aire, silenciada y sin definir.
           </p>
           <Fretboard
             fretCount={fretCount}

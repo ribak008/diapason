@@ -107,3 +107,24 @@ describe('scalePitchClasses', () => {
     expect(scalePitchClasses(9, getScale('minor-pentatonic'))).toHaveLength(5);
   });
 });
+
+describe('scale names', () => {
+  it('are in Spanish, in the same order as the ids', () => {
+    expect(SCALES.map((s) => [s.id, s.name])).toEqual([
+      ['major', 'Mayor'],
+      ['natural-minor', 'Menor natural'],
+      ['harmonic-minor', 'Menor armónica'],
+      ['melodic-minor', 'Menor melódica'],
+      ['ionian', 'Jónico'],
+      ['dorian', 'Dórico'],
+      ['phrygian', 'Frigio'],
+      ['lydian', 'Lidio'],
+      ['mixolydian', 'Mixolidio'],
+      ['aeolian', 'Eolio'],
+      ['locrian', 'Locrio'],
+      ['major-pentatonic', 'Pentatónica mayor'],
+      ['minor-pentatonic', 'Pentatónica menor'],
+      ['blues', 'Blues'],
+    ]);
+  });
+});

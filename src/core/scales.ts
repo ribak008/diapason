@@ -22,19 +22,19 @@ function scale(id: string, name: string, degrees: string[]): Scale {
 }
 
 export const SCALES: readonly Scale[] = [
-  scale('major', 'Major', ['1', '2', '3', '4', '5', '6', '7']),
-  scale('natural-minor', 'Natural minor', ['1', '2', 'b3', '4', '5', 'b6', 'b7']),
-  scale('harmonic-minor', 'Harmonic minor', ['1', '2', 'b3', '4', '5', 'b6', '7']),
-  scale('melodic-minor', 'Melodic minor', ['1', '2', 'b3', '4', '5', '6', '7']),
-  scale('ionian', 'Ionian', ['1', '2', '3', '4', '5', '6', '7']),
-  scale('dorian', 'Dorian', ['1', '2', 'b3', '4', '5', '6', 'b7']),
-  scale('phrygian', 'Phrygian', ['1', 'b2', 'b3', '4', '5', 'b6', 'b7']),
-  scale('lydian', 'Lydian', ['1', '2', '3', '#4', '5', '6', '7']),
-  scale('mixolydian', 'Mixolydian', ['1', '2', '3', '4', '5', '6', 'b7']),
-  scale('aeolian', 'Aeolian', ['1', '2', 'b3', '4', '5', 'b6', 'b7']),
-  scale('locrian', 'Locrian', ['1', 'b2', 'b3', '4', 'b5', 'b6', 'b7']),
-  scale('major-pentatonic', 'Major pentatonic', ['1', '2', '3', '5', '6']),
-  scale('minor-pentatonic', 'Minor pentatonic', ['1', 'b3', '4', '5', 'b7']),
+  scale('major', 'Mayor', ['1', '2', '3', '4', '5', '6', '7']),
+  scale('natural-minor', 'Menor natural', ['1', '2', 'b3', '4', '5', 'b6', 'b7']),
+  scale('harmonic-minor', 'Menor armónica', ['1', '2', 'b3', '4', '5', 'b6', '7']),
+  scale('melodic-minor', 'Menor melódica', ['1', '2', 'b3', '4', '5', '6', '7']),
+  scale('ionian', 'Jónico', ['1', '2', '3', '4', '5', '6', '7']),
+  scale('dorian', 'Dórico', ['1', '2', 'b3', '4', '5', '6', 'b7']),
+  scale('phrygian', 'Frigio', ['1', 'b2', 'b3', '4', '5', 'b6', 'b7']),
+  scale('lydian', 'Lidio', ['1', '2', '3', '#4', '5', '6', '7']),
+  scale('mixolydian', 'Mixolidio', ['1', '2', '3', '4', '5', '6', 'b7']),
+  scale('aeolian', 'Eolio', ['1', '2', 'b3', '4', '5', 'b6', 'b7']),
+  scale('locrian', 'Locrio', ['1', 'b2', 'b3', '4', 'b5', 'b6', 'b7']),
+  scale('major-pentatonic', 'Pentatónica mayor', ['1', '2', '3', '5', '6']),
+  scale('minor-pentatonic', 'Pentatónica menor', ['1', 'b3', '4', '5', 'b7']),
   scale('blues', 'Blues', ['1', 'b3', '4', 'b5', '5', 'b7']),
 ];
 

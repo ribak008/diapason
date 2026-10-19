@@ -33,9 +33,9 @@ describe('Fretboard', () => {
     const { getByLabelText } = render(
       <Fretboard fretCount={12} highlights={[]} onPositionClick={onClick} />,
     );
-    fireEvent.click(getByLabelText('String 5 (B), fret 3'));
+    fireEvent.click(getByLabelText('Cuerda 5 (B), traste 3'));
     expect(onClick).toHaveBeenCalledWith(4, 3);
-    fireEvent.click(getByLabelText('String 6 (E), open string'));
+    fireEvent.click(getByLabelText('Cuerda 6 (E), al aire'));
     expect(onClick).toHaveBeenCalledWith(5, 0);
   });
 
@@ -60,8 +60,8 @@ describe('Fretboard', () => {
     const { queryByLabelText } = render(
       <Fretboard fretCount={12} highlights={[]} onPositionClick={() => {}} />,
     );
-    expect(queryByLabelText('String 1 (E), fret 12')).not.toBeNull();
-    expect(queryByLabelText('String 1 (E), fret 13')).toBeNull();
+    expect(queryByLabelText('Cuerda 1 (E), traste 12')).not.toBeNull();
+    expect(queryByLabelText('Cuerda 1 (E), traste 13')).toBeNull();
   });
 
   it('activates a hit target with Enter and Space', () => {
@@ -69,7 +69,7 @@ describe('Fretboard', () => {
     const { getByLabelText } = render(
       <Fretboard fretCount={12} highlights={[]} onPositionClick={onClick} />,
     );
-    const target = getByLabelText('String 2 (A), fret 5');
+    const target = getByLabelText('Cuerda 2 (A), traste 5');
     fireEvent.keyDown(target, { key: 'Enter' });
     fireEvent.keyDown(target, { key: ' ' });
     expect(onClick).toHaveBeenCalledTimes(2);

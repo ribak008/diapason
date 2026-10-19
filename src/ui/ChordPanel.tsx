@@ -10,17 +10,17 @@ export interface ChordPanelProps {
 }
 
 const INVERSION_LABELS: Readonly<Record<Inversion, string>> = {
-  root: 'Root position',
-  first: '1st inversion',
-  second: '2nd inversion',
-  third: '3rd inversion',
-  other: 'Other bass note',
+  root: 'Posición fundamental',
+  first: 'Primera inversión',
+  second: 'Segunda inversión',
+  third: 'Tercera inversión',
+  other: 'Otra nota en el bajo',
 };
 
 export function ChordPanel({ candidates, soundingCount = 0, canClear, onClear }: ChordPanelProps) {
   const [best, ...alternatives] = candidates;
   return (
-    <section className="chord-panel" aria-label="Detected chord">
+    <section className="chord-panel" aria-label="Acorde detectado">
       {best ? (
         <>
           <p className="chord-best">{best.name}</p>
@@ -37,12 +37,12 @@ export function ChordPanel({ candidates, soundingCount = 0, canClear, onClear }:
       ) : (
         <p className="chord-empty">
           {soundingCount >= 2
-            ? 'No chord detected. These notes do not match a known chord.'
-            : 'No chord detected. Set at least two different notes.'}
+            ? 'No se detectó ningún acorde. Estas notas no forman un acorde conocido.'
+            : 'No se detectó ningún acorde. Marca al menos dos notas distintas.'}
         </p>
       )}
       <button type="button" onClick={onClear} disabled={!canClear}>
-        Clear voicing
+        Borrar digitación
       </button>
     </section>
   );

@@ -34,8 +34,8 @@ function stringName(string: number): string {
 }
 
 function hitLabel(string: number, fret: number): string {
-  const base = `String ${string + 1} (${stringName(string)})`;
-  return fret === 0 ? `${base}, open string` : `${base}, fret ${fret}`;
+  const base = `Cuerda ${string + 1} (${stringName(string)})`;
+  return fret === 0 ? `${base}, al aire` : `${base}, traste ${fret}`;
 }
 
 export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }: FretboardProps) {
@@ -79,7 +79,7 @@ export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }:
         BOARD_HEIGHT + PAD_TOP + PAD_BOTTOM
       }`}
       role="group"
-      aria-label="Guitar fretboard"
+      aria-label="Diapasón de guitarra"
     >
       {markerFrets(fretCount).map(({ fret, double }) => {
         const x = (lineX(fret - 1) + lineX(fret)) / 2;

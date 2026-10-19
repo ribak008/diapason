@@ -17,7 +17,7 @@ describe('TheoryControls root options', () => {
         onModeChange={() => {}}
       />,
     );
-    const options = [...getByLabelText('Root note').querySelectorAll('option')];
+    const options = [...getByLabelText('Nota raíz').querySelectorAll('option')];
     const byValue = (v: string) => options.find((o) => o.value === v)?.textContent;
     expect(options.map((o) => o.textContent)).toContain('Db');
     expect(options.map((o) => o.textContent)).not.toContain('C#');
@@ -25,13 +25,31 @@ describe('TheoryControls root options', () => {
     expect(byValue('9')).toBe('A');
     expect(byValue('1')).toBe('Db');
   });
+
+  it('shows the Spanish option labels for the labels control', () => {
+    const { getByLabelText } = render(
+      <TheoryControls
+        root={0}
+        onRootChange={() => {}}
+        scaleId=""
+        onScaleChange={() => {}}
+        mode="names"
+        onModeChange={() => {}}
+      />,
+    );
+    const texts = (label: string) =>
+      [...getByLabelText(label).querySelectorAll('option')].map((o) => o.textContent);
+    expect(texts('Etiquetas')).toEqual(['Nombres de notas', 'Grados de la escala', 'Intervalos']);
+    expect(texts('Escala')[0]).toBe('Una sola nota (sin escala)');
+    expect(texts('Escala')).toContain('Menor armónica');
+  });
 });
 
 describe('LabelModeControl', () => {
   it('offers the three label modes and reports changes', () => {
     const onModeChange = vi.fn();
     const { getByLabelText } = render(<LabelModeControl mode="names" onModeChange={onModeChange} />);
-    const select = getByLabelText('Labels') as HTMLSelectElement;
+    const select = getByLabelText('Etiquetas') as HTMLSelectElement;
     expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual([
       'names',
       'degrees',
@@ -53,6 +71,6 @@ describe('LabelModeControl', () => {
         onModeChange={() => {}}
       />,
     );
-    expect((getByLabelText('Labels') as HTMLSelectElement).value).toBe('intervals');
+    expect((getByLabelText('Etiquetas') as HTMLSelectElement).value).toBe('intervals');
   });
 });

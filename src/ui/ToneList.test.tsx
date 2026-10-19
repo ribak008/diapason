@@ -10,7 +10,7 @@ describe('ToneList', () => {
   it('renders one row per tone with note, degree and interval', () => {
     const chord = buildChord('G', 'aug');
     const { container, getByLabelText } = render(<ToneList name={chord.name} tones={chord.tones} />);
-    expect(getByLabelText('Tones of Gaug')).toBeTruthy();
+    expect(getByLabelText('Notas de Gaug')).toBeTruthy();
     const rows = [...container.querySelectorAll('.chord-tone')];
     expect(rows).toHaveLength(3);
     expect(rows.map((r) => r.querySelector('.tone-note')?.textContent)).toEqual(['G', 'B', 'D#']);
