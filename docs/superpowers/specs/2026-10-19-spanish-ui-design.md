@@ -131,12 +131,12 @@ Terms used: sensible (leading tone), tónica, dominante, subdominante, tritono, 
 | Label | Reason (Spanish) |
 |---|---|
 | im7 | El acorde de casa menor habitual, con un color suave. |
-| im6 | Usa la 6.ª natural en lugar de la 6.ª menor: una tónica menor con sabor dórico. |
+| im6 | Usa la 6.ª mayor en lugar de la 6.ª menor: una tónica menor con sabor dórico. |
 | iim7b5 | El predominante clásico en menor: ii semidisminuido → V7 → i. |
 | IIImaj7 | La relativa mayor: una sección más luminosa dentro de la tonalidad menor. |
 | III7 | Dominante secundaria (el V de VI): su 7.ª menor baja hacia la 3.ª de VI. |
 | ivm7 | Color de subdominante; se aleja de i y regresa, o conduce a V. |
-| IV7 | Un IV mayor con 7.ª menor, prestado del modo dórico (que tiene la 6.ª natural). |
+| IV7 | Un IV mayor con 7.ª menor, prestado del modo dórico (que tiene la 6.ª mayor). |
 | V7 | Sube la 7.ª un semitono (menor armónica): la nueva sensible sube hacia la tónica. |
 | vm7 | El v de la menor natural: más suave, con menos atracción hacia i porque no tiene sensible. |
 | VImaj7 | Un acorde mayor cálido dentro de la tonalidad menor. |

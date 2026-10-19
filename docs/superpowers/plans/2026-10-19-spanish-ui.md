@@ -615,3 +615,35 @@ Append one line per event: date, task, status, and any error, correction or deci
 | Date | Task | Status | Notes |
 |------|------|--------|-------|
 | 2026-10-19 | Plan | written | Baseline on `feat/key-harmony`: 20 test files, 401 tests passing |
+| 2026-10-19 | Task 1 | done (2a79fbe) | Key names ("G mayor"), plural-aware signature wording, circle accessible names; review clean |
+| 2026-10-19 | Task 2 | done (6c435f7) | Tabs, hint, controls, chord panel, tone list, fretboard names, 14 scale names; review clean |
+| 2026-10-19 | Task 3 | done (b2a274c) | Harmony section, function labels, the 31 idea reasons and 5 explanation strings; texts verified byte-for-byte against the plan by script |
+| 2026-10-19 | Task 4 | done (fec96fc, fix 4b009f3) | `lang="es"` and the no-English guard. Review found 2 Important: the scan used `textContent` (glues sibling elements, so whole-word matching failed on `dt`/`th`/`option` text) and the word list could not detect several old strings (`Guitar fretboard`, `Mode`, `Key information`, `Interval`...). Both were defects of this plan's own design. Fixed; the guard now has 28 English and 48 Spanish self-checks |
+| 2026-10-19 | Final review (opus) | with fixes | 1 Important (content): "6.ª natural" contradicted the app's own "Menor natural" vocabulary. No leftover user-visible English, no regressions, no weakened tests |
+| 2026-10-19 | Fix wave | done (e0d8865) | "6.ª natural" -> "6.ª mayor" in `minor-1-m6` and `minor-4-7` (spec updated to match); plural test at 7 accidentals (spec §7 gap); guard made plural-tolerant. Scoped re-review: all addressed. Suite 22 files / 504 tests, tsc exit 0 |
+| 2026-10-19 | Task 5 | partly done | Suite, tsc and build done by the controller. Owner acceptance (reading every text in the browser) is pending; nobody has seen the visual result |
+
+### Rulings made during execution
+
+- Sonnet for implementers and reviewers, Opus for the final review; no separate worktree; this branch is stacked on three unmerged branches.
+- The guard test was extended beyond the plan to click every degree and every idea (19 in a major key, 12 in a minor key) so all 31 reasons are scanned.
+- The guard's word list and scan method were strengthened after review (text nodes joined by spaces; wider list; self-checks). Bare `note` is deliberately not in the list (Spanish subjunctive of "notar"); a lone English "Note" header would pass.
+- Two owner-approved texts were corrected for accuracy ("6.ª natural" -> "6.ª mayor"), following the earlier precedent of the minor-key neighbours text.
+- Wording preferences (below) are left to the owner; they are matters of taste, not errors.
+
+### Questions for the owner (wording; collected from the final review)
+
+1. "raíz" ("Nota raíz", "la raíz de V") vs "fundamental" ("Posición fundamental", "sin su fundamental"): pick one term.
+2. "El v de la menor natural" can read as "A minor"; suggested "El v de la escala menor natural".
+3. "Tiende a: estable, no necesita resolver" is ungrammatical ("tender a" + adjective); suggested "Estable: no necesita resolver" when there is no destination.
+4. Mixed style "tercera mayor" and "3.ª" in the same reasons; suggested one style.
+5. Phrases: "diatónica a la tonalidad" (suggested "propia de la tonalidad"), "actúa como una dominante" (suggested "como un acorde de dominante"), "comparte seis de las siete notas con la tonalidad" (suggested "con la tonalidad actual"), "lo mismo vale para VII" (suggested "lo mismo ocurre con VII"), "Borrar digitación" (suggested "Borrar acorde" or "Borrar notas").
+6. The tablist label "Modo" collides with the musical "modo" (mayor/menor, dórico...); suggested "Secciones" or "Vista".
+7. Still open from the harmony review: double-sharp root names (`F##dim7`), minor-key numerals in the IV/V text, the "tends to iii" for `viim7b5`, and checking every idea against the course.
+
+### Deferred minors (not fixed)
+
+- `keyText.ts` ternary comment; very long test lines; the exact-text test covers only 7 of 31 reasons (the rest were verified once by script, and the guard plus the owner's reading cover drift).
+- Accessibility inherited from earlier branches: the circle's visible text for minor keys ("Em") is not part of its accessible name ("E menor, ..."); tab pattern; roving tabindex. Pronunciation of `F#`, `Bb`, `vii°` and `→` by Spanish screen readers is not controlled.
+- The guard does not scan `title`/`alt`/`placeholder` (none exist today).
+- Visual layout with the longer Spanish strings (table and tabs wrapping) has not been seen.
