@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Voicing, detectChord, voicingPitches } from './chords';
+import { CHORD_TEMPLATES, Voicing, detectChord, voicingPitches } from './chords';
 import { parseNote } from './notes';
 
 const X = null;
@@ -164,5 +164,48 @@ describe('voicingPitches', () => {
   });
   it('returns [] when all muted', () => {
     expect(voicingPitches([X, X, X, X, X, X])).toEqual([]);
+  });
+});
+
+describe('detectChord: tones and inversion', () => {
+  it('lists the tones of Am/C from the bass up with degree and interval', () => {
+    const best = detectChord([X, 3, 2, 2, 1, 0])[0];
+    expect(best?.name).toBe('Am/C');
+    expect(best?.inversion).toBe('first');
+    expect(best?.tones).toEqual([
+      { note: 'C', pitchClass: 0, degree: 'b3', interval: 'm3' },
+      { note: 'E', pitchClass: 4, degree: '5', interval: 'J5' },
+      { note: 'A', pitchClass: 9, degree: '1', interval: 'J1' },
+    ]);
+  });
+
+  it('reports root position, second and third inversion', () => {
+    expect(detectChord([X, 0, 2, 2, 1, 0])[0]).toMatchObject({ name: 'Am', inversion: 'root' });
+    expect(detectChord([0, 0, 2, 2, 1, 0])[0]).toMatchObject({ name: 'Am/E', inversion: 'second' });
+    expect(detectChord([1, X, 0, 0, 0, 1])[0]).toMatchObject({ name: 'G7/F', inversion: 'third' });
+  });
+
+  it('spells augmented and diminished tones with aug and dis', () => {
+    const aug = detectChord([X, 3, 2, 1, 1, 0])[0];
+    expect(aug?.name).toBe('Caug');
+    expect(aug?.tones.map((t) => t.interval)).toEqual(['J1', 'M3', 'aug5']);
+    const dim7 = detectChord([X, 3, 4, 2, 4, X])[0];
+    expect(dim7?.name).toBe('Cdim7');
+    expect(dim7?.tones.map((t) => t.interval)).toEqual(['J1', 'dis5', 'dis7', 'm3']);
+  });
+
+  it('keeps each template degree list aligned with its semitone intervals', () => {
+    const SEMITONES: Record<string, number> = {
+      '1': 0, b2: 1, '2': 2, b3: 3, '3': 4, '4': 5, '#4': 6, b5: 6, '5': 7,
+      '#5': 8, b6: 8, '6': 9, bb7: 9, b7: 10, '7': 11, '9': 2,
+    };
+    for (const template of CHORD_TEMPLATES) {
+      expect(template.degrees).toHaveLength(template.intervals.length);
+      template.degrees.forEach((degree, i) => {
+        expect(SEMITONES[degree], `${template.id} degree ${degree}`).toBe(
+          (template.intervals[i] as number) % 12,
+        );
+      });
+    }
   });
 });

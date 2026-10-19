@@ -12,6 +12,8 @@ const candidate = (name: string, score: number): ChordCandidate => ({
   quality: 'maj',
   bass: 0,
   score,
+  inversion: 'root',
+  tones: [],
 });
 
 describe('ChordPanel', () => {

@@ -1,4 +1,5 @@
 import { noteAt } from './fretboard';
+import { intervalFromDegree } from './intervals';
 import { PitchClass, pitchClassOf, preferredNoteName } from './notes';
 import { STANDARD_GUITAR, Tuning } from './tuning';
 
@@ -7,6 +8,17 @@ import { STANDARD_GUITAR, Tuning } from './tuning';
  * `null` = muted, `0` = open, otherwise the fret number.
  */
 export type Voicing = ReadonlyArray<number | null>;
+
+export type Inversion = 'root' | 'first' | 'second' | 'third' | 'other';
+
+export interface ChordTone {
+  readonly note: string;
+  readonly pitchClass: PitchClass;
+  /** Degree label relative to the candidate root, e.g. "b3". */
+  readonly degree: string;
+  /** Interval name relative to the candidate root, e.g. "m3". */
+  readonly interval: string;
+}
 
 export interface ChordCandidate {
   /** Display name, e.g. "Cmaj7" or "G/B". */
@@ -17,6 +29,10 @@ export interface ChordCandidate {
   readonly bass: PitchClass;
   /** Higher is better; candidates are returned best first. */
   readonly score: number;
+  /** Which chord tone is in the bass. */
+  readonly inversion: Inversion;
+  /** Sounding chord tones, lowest pitch first. */
+  readonly tones: readonly ChordTone[];
 }
 
 interface ChordTemplate {
@@ -24,25 +40,27 @@ interface ChordTemplate {
   readonly symbol: string;
   /** Semitones above the root. */
   readonly intervals: readonly number[];
+  /** Spelled degree label for each entry of `intervals`, same order. */
+  readonly degrees: readonly string[];
 }
 
 export const CHORD_TEMPLATES: readonly ChordTemplate[] = [
-  { id: 'maj', symbol: '', intervals: [0, 4, 7] },
-  { id: 'min', symbol: 'm', intervals: [0, 3, 7] },
-  { id: 'dim', symbol: 'dim', intervals: [0, 3, 6] },
-  { id: 'aug', symbol: 'aug', intervals: [0, 4, 8] },
-  { id: 'sus2', symbol: 'sus2', intervals: [0, 2, 7] },
-  { id: 'sus4', symbol: 'sus4', intervals: [0, 5, 7] },
-  { id: '5', symbol: '5', intervals: [0, 7] },
-  { id: '6', symbol: '6', intervals: [0, 4, 7, 9] },
-  { id: 'm6', symbol: 'm6', intervals: [0, 3, 7, 9] },
-  { id: '7', symbol: '7', intervals: [0, 4, 7, 10] },
-  { id: 'maj7', symbol: 'maj7', intervals: [0, 4, 7, 11] },
-  { id: 'm7', symbol: 'm7', intervals: [0, 3, 7, 10] },
-  { id: 'm7b5', symbol: 'm7b5', intervals: [0, 3, 6, 10] },
-  { id: 'dim7', symbol: 'dim7', intervals: [0, 3, 6, 9] },
-  { id: 'add9', symbol: 'add9', intervals: [0, 2, 4, 7] },
-  { id: '9', symbol: '9', intervals: [0, 2, 4, 7, 10] },
+  { id: 'maj', symbol: '', intervals: [0, 4, 7], degrees: ['1', '3', '5'] },
+  { id: 'min', symbol: 'm', intervals: [0, 3, 7], degrees: ['1', 'b3', '5'] },
+  { id: 'dim', symbol: 'dim', intervals: [0, 3, 6], degrees: ['1', 'b3', 'b5'] },
+  { id: 'aug', symbol: 'aug', intervals: [0, 4, 8], degrees: ['1', '3', '#5'] },
+  { id: 'sus2', symbol: 'sus2', intervals: [0, 2, 7], degrees: ['1', '2', '5'] },
+  { id: 'sus4', symbol: 'sus4', intervals: [0, 5, 7], degrees: ['1', '4', '5'] },
+  { id: '5', symbol: '5', intervals: [0, 7], degrees: ['1', '5'] },
+  { id: '6', symbol: '6', intervals: [0, 4, 7, 9], degrees: ['1', '3', '5', '6'] },
+  { id: 'm6', symbol: 'm6', intervals: [0, 3, 7, 9], degrees: ['1', 'b3', '5', '6'] },
+  { id: '7', symbol: '7', intervals: [0, 4, 7, 10], degrees: ['1', '3', '5', 'b7'] },
+  { id: 'maj7', symbol: 'maj7', intervals: [0, 4, 7, 11], degrees: ['1', '3', '5', '7'] },
+  { id: 'm7', symbol: 'm7', intervals: [0, 3, 7, 10], degrees: ['1', 'b3', '5', 'b7'] },
+  { id: 'm7b5', symbol: 'm7b5', intervals: [0, 3, 6, 10], degrees: ['1', 'b3', 'b5', 'b7'] },
+  { id: 'dim7', symbol: 'dim7', intervals: [0, 3, 6, 9], degrees: ['1', 'b3', 'b5', 'bb7'] },
+  { id: 'add9', symbol: 'add9', intervals: [0, 2, 4, 7], degrees: ['1', '9', '3', '5'] },
+  { id: '9', symbol: '9', intervals: [0, 2, 4, 7, 10], degrees: ['1', '9', '3', '5', 'b7'] },
 ];
 
 const BASE_SCORE = 100;
@@ -88,6 +106,32 @@ function matchTemplate(
   return null;
 }
 
+function inversionOf(bassDegree: string): Inversion {
+  if (bassDegree === '1') return 'root';
+  if (bassDegree === '3' || bassDegree === 'b3') return 'first';
+  if (bassDegree === '5' || bassDegree === 'b5' || bassDegree === '#5') return 'second';
+  if (bassDegree === '7' || bassDegree === 'b7' || bassDegree === 'bb7') return 'third';
+  return 'other';
+}
+
+/** Tones for one reading; `ordered` holds the distinct sounding pitch classes, lowest pitch first. */
+function buildTones(
+  root: PitchClass,
+  template: ChordTemplate,
+  ordered: readonly PitchClass[],
+): ChordTone[] {
+  return ordered.map((pitchClass) => {
+    const index = template.intervals.indexOf(pitchClassOf(pitchClass - root));
+    const degree = template.degrees[index] as string;
+    return {
+      note: preferredNoteName(pitchClass),
+      pitchClass,
+      degree,
+      interval: intervalFromDegree(degree),
+    };
+  });
+}
+
 /** Names the chord for a voicing; ranked candidates, best first. Empty when nothing matches. */
 export function detectChord(voicing: Voicing, tuning: Tuning = STANDARD_GUITAR): ChordCandidate[] {
   const pitches = voicingPitches(voicing, tuning);
@@ -95,6 +139,7 @@ export function detectChord(voicing: Voicing, tuning: Tuning = STANDARD_GUITAR):
   const bass = pitchClassOf(Math.min(...pitches));
   const pitchClasses = [...new Set(pitches.map(pitchClassOf))];
   if (pitchClasses.length < 2) return [];
+  const ordered = [...new Set([...pitches].sort((a, b) => a - b).map(pitchClassOf))];
 
   // Bass first so ties favor root-position readings, then ascending pitch class.
   const roots = [bass, ...pitchClasses.filter((pc) => pc !== bass).sort((a, b) => a - b)];
@@ -109,7 +154,16 @@ export function detectChord(voicing: Voicing, tuning: Tuning = STANDARD_GUITAR):
         BASE_SCORE - (slash ? SLASH_PENALTY : 0) - (match.missingFifth ? MISSING_FIFTH_PENALTY : 0);
       const name =
         preferredNoteName(root) + template.symbol + (slash ? `/${preferredNoteName(bass)}` : '');
-      candidates.push({ name, root, quality: template.id, bass, score });
+      const tones = buildTones(root, template, ordered);
+      candidates.push({
+        name,
+        root,
+        quality: template.id,
+        bass,
+        score,
+        inversion: inversionOf((tones[0] as ChordTone).degree),
+        tones,
+      });
     }
   }
   // Array.prototype.sort is stable, so generation order breaks ties.
