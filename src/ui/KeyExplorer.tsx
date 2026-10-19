@@ -18,8 +18,6 @@ export interface KeyExplorerProps {
 type ChordChoice = { kind: 'triad' } | { kind: 'seventh' } | { kind: 'idea'; id: string };
 
 interface Choice {
-  /** The key this choice belongs to; a choice for another key is ignored. */
-  keyId: string;
   degree: number;
   chord: ChordChoice | null;
 }
@@ -37,7 +35,13 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
   const key = getKey(selection.position, selection.mode);
   const keyId = `${selection.mode}-${selection.position}`;
   const [choice, setChoice] = useState<Choice | null>(null);
-  const active = choice !== null && choice.keyId === keyId ? choice : null;
+  const [prevKeyId, setPrevKeyId] = useState(keyId);
+  if (prevKeyId !== keyId) {
+    // The chosen chord belongs to one key: clear it as soon as the key changes.
+    setPrevKeyId(keyId);
+    setChoice(null);
+  }
+  const active = choice;
 
   const degrees = useMemo(
     () => getDegrees(selection.position, selection.mode),
@@ -61,7 +65,7 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
   const highlights = chord ? computeChordHighlights(chord.tones, labelMode, fretCount) : keyHighlights;
 
   const choose = (degree: number, chordChoice: ChordChoice | null) =>
-    setChoice({ keyId, degree, chord: chordChoice });
+    setChoice({ degree, chord: chordChoice });
   const isChosen = (degree: number, kind: 'triad' | 'seventh') =>
     active?.degree === degree && active.chord?.kind === kind;
 

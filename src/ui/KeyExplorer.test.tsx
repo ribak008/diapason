@@ -224,6 +224,20 @@ describe('KeyExplorer harmony', () => {
     expect(dotLabels(view.container)).toEqual(new Set(['G', 'A', 'B', 'C', 'D', 'E', 'F#']));
   });
 
+  it('does not bring the chosen chord back when returning to a previous key', () => {
+    const g = { position: 1, mode: 'major' } as const;
+    const d = { position: 2, mode: 'major' } as const;
+    const view = renderExplorer(g);
+    fireEvent.click(view.getByLabelText('V triad D'));
+    expect(view.container.querySelector('.chord-detail')).not.toBeNull();
+    const props = { onSelect: () => {}, labelMode: 'names', fretCount: 12 } as const;
+    view.rerender(<KeyExplorer selection={d} {...props} />);
+    view.rerender(<KeyExplorer selection={g} {...props} />);
+    expect(view.container.querySelector('.chord-detail')).toBeNull();
+    expect(view.container.querySelector('.degree-ideas')).toBeNull();
+    expect(dotLabels(view.container)).toEqual(new Set(['G', 'A', 'B', 'C', 'D', 'E', 'F#']));
+  });
+
   it('explains the dominant, the subdominant and the neighbours; the minor note only in minor', () => {
     const major = renderExplorer();
     expect(text(major.container, '.explain-dominant')).toContain('leading tone');
