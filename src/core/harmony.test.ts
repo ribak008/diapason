@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildChord, getDegrees } from './harmony';
+import { CHORD_TEMPLATES } from './chords';
+import { buildChord, explanationFor, getDegrees } from './harmony';
 import { CIRCLE_POSITIONS, KeyMode, getKey } from './keys';
 import { parseNote } from './notes';
 
@@ -140,5 +141,121 @@ describe('getDegrees: all 24 keys', () => {
 
   it.each([-1, 12, 1.5])('throws on position %s', (position) => {
     expect(() => getDegrees(position, 'major')).toThrow();
+  });
+});
+
+const C_MAJOR_IDEAS: ReadonlyArray<readonly [string, string, readonly string[]]> = [
+  ['Imaj7', 'Cmaj7', ['C', 'E', 'G', 'B']],
+  ['I6', 'C6', ['C', 'E', 'G', 'A']],
+  ['I7', 'C7', ['C', 'E', 'G', 'Bb']],
+  ['#I°7', 'C#dim7', ['C#', 'E', 'G', 'Bb']],
+  ['ii7', 'Dm7', ['D', 'F', 'A', 'C']],
+  ['II7', 'D7', ['D', 'F#', 'A', 'C']],
+  ['iii7', 'Em7', ['E', 'G', 'B', 'D']],
+  ['III7', 'E7', ['E', 'G#', 'B', 'D']],
+  ['IVmaj7', 'Fmaj7', ['F', 'A', 'C', 'E']],
+  ['IVmaj7#11', 'Fmaj7#11', ['F', 'A', 'C', 'E', 'B']],
+  ['iv', 'Fm', ['F', 'Ab', 'C']],
+  ['V7', 'G7', ['G', 'B', 'D', 'F']],
+  ['Vsus4', 'Gsus4', ['G', 'C', 'D']],
+  ['Vaug', 'Gaug', ['G', 'B', 'D#']],
+  ['V9', 'G9', ['G', 'B', 'D', 'F', 'A']],
+  ['vi7', 'Am7', ['A', 'C', 'E', 'G']],
+  ['VI7', 'A7', ['A', 'C#', 'E', 'G']],
+  ['viim7b5', 'Bm7b5', ['B', 'D', 'F', 'A']],
+  ['vii°7', 'Bdim7', ['B', 'D', 'F', 'Ab']],
+];
+
+const A_MINOR_IDEAS: ReadonlyArray<readonly [string, string, readonly string[]]> = [
+  ['im7', 'Am7', ['A', 'C', 'E', 'G']],
+  ['im6', 'Am6', ['A', 'C', 'E', 'F#']],
+  ['iim7b5', 'Bm7b5', ['B', 'D', 'F', 'A']],
+  ['IIImaj7', 'Cmaj7', ['C', 'E', 'G', 'B']],
+  ['III7', 'C7', ['C', 'E', 'G', 'Bb']],
+  ['ivm7', 'Dm7', ['D', 'F', 'A', 'C']],
+  ['IV7', 'D7', ['D', 'F#', 'A', 'C']],
+  ['V7', 'E7', ['E', 'G#', 'B', 'D']],
+  ['vm7', 'Em7', ['E', 'G', 'B', 'D']],
+  ['VImaj7', 'Fmaj7', ['F', 'A', 'C', 'E']],
+  ['VII7', 'G7', ['G', 'B', 'D', 'F']],
+  ['#vii°7', 'G#dim7', ['G#', 'B', 'D', 'F']],
+];
+
+const ideaRows = (position: number, mode: KeyMode) =>
+  getDegrees(position, mode)
+    .flatMap((d) => d.ideas)
+    .map((idea) => [idea.label, idea.name, idea.tones.map((t) => t.note)]);
+
+describe('ideas', () => {
+  it('produces the expected chords for C major', () => {
+    expect(ideaRows(0, 'major')).toEqual(C_MAJOR_IDEAS);
+  });
+
+  it('produces the expected chords for A minor', () => {
+    expect(ideaRows(0, 'minor')).toEqual(A_MINOR_IDEAS);
+  });
+
+  it('has the planned number of ideas per degree', () => {
+    expect(getDegrees(0, 'major').map((d) => d.ideas.length)).toEqual([4, 2, 2, 3, 4, 2, 2]);
+    expect(getDegrees(0, 'minor').map((d) => d.ideas.length)).toEqual([2, 1, 2, 2, 2, 1, 2]);
+  });
+
+  it('gives every idea a reason, and a unique id', () => {
+    const ids = new Set<string>();
+    for (const mode of MODES) {
+      for (const d of getDegrees(0, mode)) {
+        for (const idea of d.ideas) {
+          expect(idea.why.length).toBeGreaterThan(20);
+          expect(ids.has(idea.id)).toBe(false);
+          ids.add(idea.id);
+        }
+      }
+    }
+  });
+
+  it('keeps the planned "tends to" for the dominant ideas', () => {
+    const v = getDegrees(0, 'major')[4]?.ideas;
+    expect(v?.map((i) => i.tendsTo)).toEqual(['I', 'V', 'I', 'I']);
+    expect(getDegrees(0, 'major')[0]?.ideas.map((i) => i.tendsTo)).toEqual([null, null, 'IV', 'ii']);
+  });
+
+  it.each(CIRCLE_POSITIONS)('position %i: every idea is spelled consistently', (position) => {
+    for (const mode of MODES) {
+      for (const d of getDegrees(position, mode)) {
+        for (const idea of d.ideas) {
+          expect(idea.tones.length).toBeGreaterThanOrEqual(3);
+          expect(idea.tones[0]).toMatchObject({ note: idea.root, degree: '1', interval: 'J1' });
+          expect(idea.name.startsWith(idea.root)).toBe(true);
+          expect(new Set(idea.tones.map((t) => t.pitchClass)).size).toBe(idea.tones.length);
+          for (const tone of idea.tones) expect(parseNote(tone.note)).toBe(tone.pitchClass);
+        }
+      }
+    }
+  });
+
+  it('falls back to a plain root when a raised root would need a double sharp', () => {
+    const fSharpMajor = getDegrees(6, 'major')[0]?.ideas.find((i) => i.label === '#I°7');
+    expect(fSharpMajor?.name).toBe('Gdim7');
+    const dSharpMinor = getDegrees(6, 'minor')[6]?.ideas.find((i) => i.label === '#vii°7');
+    expect(dSharpMinor?.name).toBe('Ddim7');
+  });
+
+  it('leaves chord detection untouched', () => {
+    expect(CHORD_TEMPLATES).toHaveLength(16);
+    expect(CHORD_TEMPLATES.map((t) => t.id)).not.toContain('maj7#11');
+  });
+});
+
+describe('explanationFor', () => {
+  it('explains the dominant, the subdominant and the neighbours', () => {
+    const major = explanationFor('major');
+    expect(major.dominant).toContain('leading tone');
+    expect(major.subdominant).toContain('plagal');
+    expect(major.neighbours).toContain('six of the seven notes');
+    expect(major.minorAddition).toBeNull();
+  });
+
+  it('adds the minor-key note only for minor keys', () => {
+    expect(explanationFor('minor').minorAddition).toContain('natural minor');
   });
 });
