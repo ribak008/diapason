@@ -37,7 +37,7 @@ const KNOWN_CHORDS: ReadonlyArray<readonly [string, Voicing, string]> = [
   ['Caug', [X, 3, 2, 1, 1, 0], 'Caug'],
   ['Cdim7', [X, 3, 4, 2, 4, X], 'Cdim7'],
   ['Am6 shape (F#m7b5 reading excluded)', [X, 0, 2, 2, 1, 2], 'Am6'],
-  ['C6', [X, 3, 2, 2, 1, 0], 'C6'],
+  ['Am/C (first inversion of Am)', [X, 3, 2, 2, 1, 0], 'Am/C'],
   ['Cadd9', [X, 3, 2, 0, 3, 0], 'Cadd9'],
   ['Dm7b5 (Bm7b5-like voicing on D)', [X, X, 0, 1, 1, 1], 'Dm7b5'],
   ['C9', [X, 3, 2, 3, 3, 3], 'C9'],
@@ -78,10 +78,16 @@ describe('detectChord: candidate fields', () => {
       expect((result[i - 1]?.score ?? 0) >= (result[i]?.score ?? 0)).toBe(true);
     }
   });
-  it('offers alternative readings (C6 vs Am/C)', () => {
+  it('offers alternative readings (Am/C vs C6)', () => {
     const names = detectChord([X, 3, 2, 2, 1, 0]).map((c) => c.name);
-    expect(names[0]).toBe('C6');
-    expect(names).toContain('Am/C');
+    expect(names[0]).toBe('Am/C');
+    expect(names).toContain('C6');
+  });
+  it('ranks a complete inversion above an extended chord that omits its fifth', () => {
+    const result = detectChord([X, 3, 2, 2, 1, 0]);
+    expect(result.slice(0, 2).map((c) => c.name)).toEqual(['Am/C', 'C6']);
+    expect(result[0]?.score).toBe(80);
+    expect(result[1]?.score).toBe(75);
   });
   it('offers alternative readings (Csus4 vs Fsus2/C)', () => {
     const names = detectChord([X, 3, 3, 0, 1, 1]).map((c) => c.name);

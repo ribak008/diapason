@@ -47,7 +47,7 @@ export const CHORD_TEMPLATES: readonly ChordTemplate[] = [
 
 const BASE_SCORE = 100;
 const SLASH_PENALTY = 20;
-const MISSING_FIFTH_PENALTY = 15;
+const MISSING_FIFTH_PENALTY = 25;
 
 function validate(voicing: Voicing, tuning: Tuning): void {
   if (voicing.length !== tuning.strings.length) {
