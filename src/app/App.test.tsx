@@ -121,4 +121,47 @@ describe('App', () => {
       ),
     ).toBeTruthy();
   });
+
+  it('opens the Key explorer and marks the seven notes of G major', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
+    fireEvent.click(getByLabelText('G major, 1 sharp'));
+    const labels = new Set(
+      [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
+    );
+    expect(labels).toEqual(new Set(['G', 'A', 'B', 'C', 'D', 'E', 'F#']));
+    const roots = new Set(
+      [...container.querySelectorAll('.note-dot.root text')].map((t) => t.textContent),
+    );
+    expect(roots).toEqual(new Set(['G']));
+  });
+
+  it('selects E minor from the inner ring and shows G major as its relative', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
+    fireEvent.click(getByLabelText('E minor, 1 sharp'));
+    expect(container.querySelector('.key-name')?.textContent).toBe('E minor');
+    expect(container.querySelector('.key-relative')?.textContent).toBe('G major');
+  });
+
+  it('keeps the explorer selection when switching tabs', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
+    fireEvent.click(getByLabelText('G major, 1 sharp'));
+    fireEvent.click(getByRole('tab', { name: 'Notes & scales' }));
+    fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
+    expect(container.querySelector('.key-name')?.textContent).toBe('G major');
+  });
+
+  it('shares the label mode with the explorer tab', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Key explorer' }));
+    fireEvent.change(getByLabelText('Labels'), { target: { value: 'degrees' } });
+    const labels = new Set(
+      [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
+    );
+    expect(labels).toEqual(new Set(['1', '2', '3', '4', '5', '6', '7']));
+    fireEvent.click(getByRole('tab', { name: 'Notes & scales' }));
+    expect((getByLabelText('Labels') as HTMLSelectElement).value).toBe('degrees');
+  });
 });

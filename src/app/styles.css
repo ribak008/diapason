@@ -70,3 +70,26 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .chord-alt { margin: 8px 0; }
 .chord-alt summary { cursor: pointer; }
 .chord-empty { color: var(--muted); }
+
+.key-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-bottom: 16px; }
+.circle-of-fifths { width: min(100%, 420px); height: auto; background: var(--panel); border-radius: 8px; }
+.circle-key { cursor: pointer; }
+.circle-key circle { fill: var(--bg); stroke: var(--line); stroke-width: 2; }
+.circle-key text {
+  fill: var(--text); font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: central;
+}
+.circle-key .circle-alt { font-size: 9px; font-weight: 400; fill: var(--muted); }
+.circle-key.relative circle { stroke: var(--accent); stroke-width: 3; }
+.circle-key.dominant circle, .circle-key.subdominant circle { stroke: var(--dot); stroke-width: 3; }
+.circle-key.selected circle { fill: var(--root); stroke: var(--root); }
+.circle-key.selected text, .circle-key.selected .circle-alt { fill: #0b1220; }
+.circle-key:hover circle { stroke: var(--accent); }
+.circle-key:focus-visible { outline: none; }
+.circle-key:focus-visible circle { stroke: var(--accent); stroke-width: 4; }
+
+.key-info { flex: 1 1 260px; padding: 16px; background: var(--panel); border-radius: 8px; }
+.key-name { margin: 0 0 4px; font-size: 1.8rem; }
+.key-also { margin: 0 0 12px; color: var(--muted); }
+.key-info dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.key-info dt { color: var(--muted); }
+.key-info dd { margin: 0; font-weight: 600; }

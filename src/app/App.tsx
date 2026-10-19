@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { detectChord, voicingPitches } from '../core/chords';
 import { pitchClassOf } from '../core/notes';
 import { getScale } from '../core/scales';
+import { CircleSelection } from '../ui/CircleOfFifths';
 import { ChordPanel } from '../ui/ChordPanel';
-import { FretCountControl, TheoryControls } from '../ui/Controls';
+import { FretCountControl, LabelModeControl, TheoryControls } from '../ui/Controls';
 import { Fretboard } from '../ui/Fretboard';
 import { computeHighlights, DisplayMode } from '../ui/highlights';
+import { KeyExplorer } from '../ui/KeyExplorer';
 import {
   cycleOpenString,
   EMPTY_VOICING_STATE,
@@ -16,7 +18,7 @@ import {
   VoicingState,
 } from '../ui/voicingState';
 
-type Tab = 'notes' | 'chords';
+type Tab = 'notes' | 'chords' | 'key';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
@@ -25,6 +27,7 @@ export function App() {
   const [scaleId, setScaleId] = useState('');
   const [mode, setMode] = useState<DisplayMode>('names');
   const [voicing, setVoicing] = useState<VoicingState>(EMPTY_VOICING_STATE);
+  const [keySelection, setKeySelection] = useState<CircleSelection>({ position: 0, mode: 'major' });
 
   const highlights = useMemo(
     () => computeHighlights(root, scaleId === '' ? null : getScale(scaleId), mode, fretCount),
@@ -77,6 +80,14 @@ export function App() {
         >
           Chord detector
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'key'}
+          onClick={() => setTab('key')}
+        >
+          Key explorer
+        </button>
       </div>
 
       <div className="controls">
@@ -90,12 +101,22 @@ export function App() {
             onModeChange={setMode}
           />
         )}
+        {tab === 'key' && <LabelModeControl mode={mode} onModeChange={setMode} />}
         <FretCountControl fretCount={fretCount} onFretCountChange={changeFretCount} />
       </div>
 
-      {tab === 'notes' ? (
-        <Fretboard fretCount={fretCount} highlights={highlights} />
-      ) : (
+      {tab === 'notes' && <Fretboard fretCount={fretCount} highlights={highlights} />}
+
+      {tab === 'key' && (
+        <KeyExplorer
+          selection={keySelection}
+          onSelect={setKeySelection}
+          labelMode={mode}
+          fretCount={fretCount}
+        />
+      )}
+
+      {tab === 'chords' && (
         <>
           <p className="hint">
             Click a fret to set one note per string. Click left of the nut to cycle open,
