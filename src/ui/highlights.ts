@@ -1,6 +1,6 @@
 import { positions } from '../core/fretboard';
 import { intervalFromDegree, intervalName } from '../core/intervals';
-import { PitchClass, pitchClassOf, preferredNoteName } from '../core/notes';
+import { PitchClass, parseNote, pitchClassOf, preferredNoteName } from '../core/notes';
 import { Scale, scaleNotes } from '../core/scales';
 
 export type DisplayMode = 'names' | 'degrees' | 'intervals';
@@ -14,22 +14,20 @@ export interface HighlightedPosition {
   readonly role: HighlightRole;
 }
 
-/** Label for each pitch class that is part of the selection. */
+/** Label for each pitch class that is part of the selection. A string root fixes the note spelling. */
 export function buildLabelMap(
-  root: PitchClass,
+  root: PitchClass | string,
   scale: Scale | null,
   mode: DisplayMode,
 ): Map<PitchClass, string> {
-  const rootPc = pitchClassOf(root);
+  const rootPc = typeof root === 'string' ? parseNote(root) : pitchClassOf(root);
   const labels = new Map<PitchClass, string>();
   if (!scale) {
-    labels.set(
-      rootPc,
-      mode === 'names' ? preferredNoteName(rootPc) : mode === 'degrees' ? '1' : intervalName(0),
-    );
+    const rootName = typeof root === 'string' ? root : preferredNoteName(rootPc);
+    labels.set(rootPc, mode === 'names' ? rootName : mode === 'degrees' ? '1' : intervalName(0));
     return labels;
   }
-  const names = scaleNotes(rootPc, scale);
+  const names = scaleNotes(typeof root === 'string' ? root : rootPc, scale);
   scale.semitones.forEach((semitones, i) => {
     const label =
       mode === 'names'
@@ -44,14 +42,14 @@ export function buildLabelMap(
 
 /** Every fretboard position to highlight for the selection, root distinguished. */
 export function computeHighlights(
-  root: PitchClass,
+  root: PitchClass | string,
   scale: Scale | null,
   mode: DisplayMode,
   fretCount: 12 | 24,
 ): HighlightedPosition[] {
-  const rootPc = pitchClassOf(root);
+  const rootPc = typeof root === 'string' ? parseNote(root) : pitchClassOf(root);
   const result: HighlightedPosition[] = [];
-  for (const [pc, label] of buildLabelMap(rootPc, scale, mode)) {
+  for (const [pc, label] of buildLabelMap(root, scale, mode)) {
     const role: HighlightRole = pc === rootPc ? 'root' : 'other';
     for (const { string, fret } of positions(pc, fretCount)) {
       result.push({ string, fret, label, role });

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { TheoryControls } from './Controls';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LabelModeControl, TheoryControls } from './Controls';
 
 afterEach(cleanup);
 
@@ -24,5 +24,35 @@ describe('TheoryControls root options', () => {
     expect(byValue('2')).toBe('D');
     expect(byValue('9')).toBe('A');
     expect(byValue('1')).toBe('Db');
+  });
+});
+
+describe('LabelModeControl', () => {
+  it('offers the three label modes and reports changes', () => {
+    const onModeChange = vi.fn();
+    const { getByLabelText } = render(<LabelModeControl mode="names" onModeChange={onModeChange} />);
+    const select = getByLabelText('Labels') as HTMLSelectElement;
+    expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual([
+      'names',
+      'degrees',
+      'intervals',
+    ]);
+    expect(select.value).toBe('names');
+    fireEvent.change(select, { target: { value: 'degrees' } });
+    expect(onModeChange).toHaveBeenCalledWith('degrees');
+  });
+
+  it('is still part of TheoryControls', () => {
+    const { getByLabelText } = render(
+      <TheoryControls
+        root={0}
+        onRootChange={() => {}}
+        scaleId=""
+        onScaleChange={() => {}}
+        mode="intervals"
+        onModeChange={() => {}}
+      />,
+    );
+    expect((getByLabelText('Labels') as HTMLSelectElement).value).toBe('intervals');
   });
 });

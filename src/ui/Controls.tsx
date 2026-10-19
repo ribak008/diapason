@@ -52,19 +52,30 @@ export function TheoryControls({
           ))}
         </select>
       </div>
-      <div className="control">
-        <label htmlFor="labels-select">Labels</label>
-        <select
-          id="labels-select"
-          value={mode}
-          onChange={(event) => onModeChange(event.target.value as DisplayMode)}
-        >
-          <option value="names">Note names</option>
-          <option value="degrees">Scale degrees</option>
-          <option value="intervals">Intervals</option>
-        </select>
-      </div>
+      <LabelModeControl mode={mode} onModeChange={onModeChange} />
     </>
+  );
+}
+
+export interface LabelModeControlProps {
+  mode: DisplayMode;
+  onModeChange: (mode: DisplayMode) => void;
+}
+
+export function LabelModeControl({ mode, onModeChange }: LabelModeControlProps) {
+  return (
+    <div className="control">
+      <label htmlFor="labels-select">Labels</label>
+      <select
+        id="labels-select"
+        value={mode}
+        onChange={(event) => onModeChange(event.target.value as DisplayMode)}
+      >
+        <option value="names">Note names</option>
+        <option value="degrees">Scale degrees</option>
+        <option value="intervals">Intervals</option>
+      </select>
+    </div>
   );
 }
 

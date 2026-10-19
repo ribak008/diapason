@@ -71,3 +71,33 @@ describe('buildLabelMap: tritone spelling in intervals mode', () => {
     expect(buildLabelMap(0, getScale('locrian'), 'intervals').get(6)).toBe('dis5');
   });
 });
+
+describe('spelled string roots', () => {
+  it('keeps the spelling of a string root (D# minor, not Eb minor)', () => {
+    const labels = buildLabelMap('D#', getScale('natural-minor'), 'names');
+    expect([...labels.values()]).toEqual(['D#', 'E#', 'F#', 'G#', 'A#', 'B', 'C#']);
+  });
+
+  it('lets a numeric root pick its own spelling (a tie goes to the first candidate)', () => {
+    expect(buildLabelMap(3, getScale('natural-minor'), 'names').get(3)).toBe('Eb');
+  });
+
+  it('labels the dots of computeHighlights with the string spelling, root distinguished', () => {
+    const dots = computeHighlights('D#', getScale('natural-minor'), 'names', 12);
+    expect(new Set(dots.map((d) => d.label))).toEqual(
+      new Set(['D#', 'E#', 'F#', 'G#', 'A#', 'B', 'C#']),
+    );
+    const roots = dots.filter((d) => d.role === 'root');
+    expect(roots.length).toBeGreaterThan(0);
+    expect(roots.every((d) => d.label === 'D#')).toBe(true);
+  });
+
+  it('shows the string root itself when no scale is chosen', () => {
+    expect(buildLabelMap('Gb', null, 'names').get(6)).toBe('Gb');
+  });
+
+  it('does not change degrees and intervals modes for string roots', () => {
+    const degrees = buildLabelMap('F#', getScale('major'), 'degrees');
+    expect([...degrees.values()]).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  });
+});
