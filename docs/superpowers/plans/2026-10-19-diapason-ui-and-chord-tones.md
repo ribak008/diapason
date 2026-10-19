@@ -21,7 +21,7 @@
 - Interval notation (owner decision, 2026-10-19): perfect = `J`, major = `M`, minor = `m`, augmented = prefix `aug`, diminished = prefix `dis`.
 - Chord ranking (owner decision, 2026-10-19): slash-chord format (`Am/C`); a complete inversion ranks above an extended chord missing its fifth.
 - No external fonts, CDNs or network calls. Native `button` / `select` for keyboard access.
-- The project is **not a git repository**. Skip every "commit" step until the owner decides to run `git init`. Never add Co-Authored-By or AI attribution anywhere.
+- The project is a git repository (private remote `https://github.com/ribak008/diapason`). Work only on branch `feat/ui-and-chord-tones`; never commit to `main`. **Every task ends with exactly one commit** made in its final "Record progress" step, using a conventional-commit subject (for example `feat(core): ...`, `feat(ui): ...`) and staging only the files that task lists. Never push (the controller pushes). Never add Co-Authored-By or AI attribution anywhere.
 - Persistent memory is **not** Engram. Do not call `mem_save`. Record status and problems in the **Progress log** at the bottom of this file.
 - Current baseline (verified 2026-10-19): `npx vitest run` -> 9 files, 154 tests pass. The three `.tsx` test files are not run yet because `vite.config.ts` includes only `*.test.ts`.
 - `npx tsc --noEmit` reports "cannot find module" errors for `./Fretboard`, `./ChordPanel` (and later `./Controls`) until Tasks 4-6 create them. That is expected; any other type error is a bug.
@@ -202,7 +202,7 @@ import { intervalFromDegree, intervalName } from '../core/intervals';
 Run: `npx vitest run`
 Expected: PASS for all files (the three `.tsx` files still do not run). Report the real counts.
 
-- [ ] **Step 5: Record progress** in the Progress log (no commit: not a git repo).
+- [ ] **Step 5: Record progress** in the Progress log, then make this task's single commit.
 
 ---
 
@@ -1251,7 +1251,7 @@ Expected: PASS for the whole suite (core, helpers, Fretboard, ChordPanel, App). 
 
 - **Tauri desktop shell and Windows installer.** Blocked until the owner installs Rust (rustup) and Visual Studio Build Tools with "Desktop development with C++". Needs its own small plan.
 - **Triad explorer** (pick a triad and string set, show the three inversions on the neck). Not in the approved spec; the owner has not yet decided v1 or v2.
-- **`git init`.** Owner decision pending; the commit steps above are skipped until then.
+- ~~`git init`~~ Done 2026-10-19: repository created and pushed; see Global Constraints.
 
 ## Progress log
 
