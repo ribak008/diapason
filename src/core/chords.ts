@@ -1,6 +1,6 @@
 import { noteAt } from './fretboard';
 import { intervalFromDegree } from './intervals';
-import { PitchClass, pitchClassOf, preferredNoteName } from './notes';
+import { PitchClass, pitchClassOf, preferredNoteName, spellOnLetter } from './notes';
 import { STANDARD_GUITAR, Tuning } from './tuning';
 
 /**
@@ -123,8 +123,9 @@ function buildTones(
   return ordered.map((pitchClass) => {
     const index = template.intervals.indexOf(pitchClassOf(pitchClass - root));
     const degree = template.degrees[index] as string;
+    const steps = Number(degree.replace(/\D/g, '')) - 1;
     return {
-      note: preferredNoteName(pitchClass),
+      note: spellOnLetter(preferredNoteName(root), steps, pitchClass) ?? preferredNoteName(pitchClass),
       pitchClass,
       degree,
       interval: intervalFromDegree(degree),

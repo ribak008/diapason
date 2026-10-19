@@ -1,12 +1,11 @@
 import { degreeToSemitones } from './intervals';
 import {
-  NATURAL_LETTERS,
-  NATURAL_PITCH_CLASSES,
   PitchClass,
   noteName,
   parseNote,
   pitchClassOf,
   preferredNoteName,
+  spellOnLetter,
 } from './notes';
 
 export interface Scale {
@@ -47,16 +46,13 @@ export function getScale(id: string): Scale {
 
 /** Spells each degree on its own letter (1->root letter, 2->next letter...). Null if a double accidental is needed. */
 function spellByLetters(rootName: string, scaleDef: Scale): string[] | null {
-  const rootLetter = NATURAL_LETTERS.indexOf(rootName[0] as (typeof NATURAL_LETTERS)[number]);
   const rootPc = parseNote(rootName);
   const result: string[] = [];
   for (let i = 0; i < scaleDef.degrees.length; i++) {
     const step = Number((scaleDef.degrees[i] as string).replace(/\D/g, '')) - 1;
-    const letterIndex = (rootLetter + step) % 7;
-    const targetPc = pitchClassOf(rootPc + (scaleDef.semitones[i] as number));
-    const diff = pitchClassOf(targetPc - (NATURAL_PITCH_CLASSES[letterIndex] as number) + 6) - 6;
-    if (diff < -1 || diff > 1) return null;
-    result.push((NATURAL_LETTERS[letterIndex] as string) + (diff === 1 ? '#' : diff === -1 ? 'b' : ''));
+    const spelled = spellOnLetter(rootName, step, pitchClassOf(rootPc + (scaleDef.semitones[i] as number)));
+    if (spelled === null) return null;
+    result.push(spelled);
   }
   return result;
 }

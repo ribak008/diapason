@@ -1,4 +1,4 @@
-import { noteName } from '../core/notes';
+import { preferredNoteName } from '../core/notes';
 import { SCALES } from '../core/scales';
 import { DisplayMode } from './highlights';
 
@@ -32,7 +32,7 @@ export function TheoryControls({
         >
           {ROOTS.map((pc) => (
             <option key={pc} value={pc}>
-              {noteName(pc, 'sharp')}
+              {preferredNoteName(pc)}
             </option>
           ))}
         </select>

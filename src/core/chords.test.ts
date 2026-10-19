@@ -209,3 +209,32 @@ describe('detectChord: tones and inversion', () => {
     }
   });
 });
+
+describe('detectChord: tone spelling', () => {
+  const notes = (voicing: Voicing) => detectChord(voicing)[0]?.tones.map((t) => t.note);
+
+  it('spells open E major with G#, not Ab', () => {
+    expect(notes([0, 2, 2, 1, 0, 0])).toEqual(['E', 'B', 'G#']);
+  });
+  it('spells open A major with C#', () => {
+    expect(notes([X, 0, 2, 2, 2, 0])).toEqual(['A', 'E', 'C#']);
+  });
+  it('spells Db major with flats', () => {
+    const best = detectChord([X, 4, 3, 1, 2, 1])[0];
+    expect(best?.name).toBe('Db');
+    expect(best?.tones.map((t) => t.note)).toEqual(['Db', 'F', 'Ab']);
+  });
+  it('spells the augmented fifth as a sharp', () => {
+    expect(notes([X, 3, 2, 1, 1, 0])).toEqual(['C', 'E', 'G#']);
+  });
+  it('falls back to the default name when a double accidental would be needed', () => {
+    expect(notes([X, 3, 4, 2, 4, X])).toEqual(['C', 'Gb', 'A', 'Eb']);
+  });
+  it('keeps Am/C spelled C E A', () => {
+    expect(notes([X, 3, 2, 2, 1, 0])).toEqual(['C', 'E', 'A']);
+  });
+  it('reports "other" when the bass is neither a triad tone nor a seventh', () => {
+    const c6 = detectChord([X, 0, 2, 0, 1, 0]).find((c) => c.name === 'C6/A');
+    expect(c6?.inversion).toBe('other');
+  });
+});

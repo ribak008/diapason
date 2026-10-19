@@ -96,4 +96,13 @@ describe('voicingHighlights', () => {
   it('skips muted and unset strings', () => {
     expect(voicingHighlights(['x', null, null, null, null, null], null)).toEqual([]);
   });
+
+  it('uses the supplied labels and falls back to the default names', () => {
+    // D string fret 2 = E (pc 4); G string fret 1 = Ab (pc 8).
+    const labels = new Map([[4, 'Fb']]);
+    const result = voicingHighlights([null, null, 2, 1, null, null], null, labels);
+    expect(result.find((h) => h.string === 2)?.label).toBe('Fb');
+    expect(result.find((h) => h.string === 3)?.label).toBe('Ab');
+    expect(voicingHighlights([null, null, 2, null, null, null], null)[0]?.label).toBe('E');
+  });
 });

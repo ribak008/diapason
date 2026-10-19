@@ -36,3 +36,15 @@ const PREFERRED_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', '
 export function preferredNoteName(pitchClass: PitchClass): string {
   return PREFERRED_NAMES[pitchClassOf(pitchClass)] as string;
 }
+
+/**
+ * Spells `targetPc` on the letter `steps` letters above the root letter
+ * (0 = same letter, 1 = next letter...). Null if a double accidental would be needed.
+ */
+export function spellOnLetter(rootName: string, steps: number, targetPc: PitchClass): string | null {
+  const rootLetter = NATURAL_LETTERS.indexOf(rootName[0] as (typeof NATURAL_LETTERS)[number]);
+  const letterIndex = (rootLetter + steps) % 7;
+  const diff = pitchClassOf(targetPc - (NATURAL_PITCH_CLASSES[letterIndex] as number) + 6) - 6;
+  if (diff < -1 || diff > 1) return null;
+  return (NATURAL_LETTERS[letterIndex] as string) + (diff === 1 ? '#' : diff === -1 ? 'b' : '');
+}

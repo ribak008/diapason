@@ -2,6 +2,8 @@ import { ChordCandidate, Inversion } from '../core/chords';
 
 export interface ChordPanelProps {
   candidates: readonly ChordCandidate[];
+  /** Distinct sounding pitch classes; picks the wording of the empty state. */
+  soundingCount?: number;
   canClear: boolean;
   onClear: () => void;
 }
@@ -28,7 +30,7 @@ function Tones({ candidate }: { candidate: ChordCandidate }) {
   );
 }
 
-export function ChordPanel({ candidates, canClear, onClear }: ChordPanelProps) {
+export function ChordPanel({ candidates, soundingCount = 0, canClear, onClear }: ChordPanelProps) {
   const [best, ...alternatives] = candidates;
   return (
     <section className="chord-panel" aria-label="Detected chord">
@@ -46,7 +48,11 @@ export function ChordPanel({ candidates, canClear, onClear }: ChordPanelProps) {
           ))}
         </>
       ) : (
-        <p className="chord-empty">No chord detected. Set at least two different notes.</p>
+        <p className="chord-empty">
+          {soundingCount >= 2
+            ? 'No chord detected. These notes do not match a known chord.'
+            : 'No chord detected. Set at least two different notes.'}
+        </p>
       )}
       <button type="button" onClick={onClear} disabled={!canClear}>
         Clear voicing

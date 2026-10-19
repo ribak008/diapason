@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { detectChord } from '../core/chords';
+import { detectChord, voicingPitches } from '../core/chords';
+import { pitchClassOf } from '../core/notes';
 import { getScale } from '../core/scales';
 import { ChordPanel } from '../ui/ChordPanel';
 import { FretCountControl, TheoryControls } from '../ui/Controls';
@@ -30,9 +31,17 @@ export function App() {
     [root, scaleId, mode, fretCount],
   );
   const candidates = useMemo(() => detectChord(toVoicing(voicing)), [voicing]);
+  const soundingCount = useMemo(
+    () => new Set(voicingPitches(toVoicing(voicing)).map(pitchClassOf)).size,
+    [voicing],
+  );
   // Open strings are drawn as rings in the open column, so only fretted notes get labeled dots.
   const chordHighlights = useMemo(
-    () => voicingHighlights(voicing, candidates[0]?.root ?? null).filter((h) => h.fret > 0),
+    () => {
+      const best = candidates[0];
+      const labels = new Map(best?.tones.map((t) => [t.pitchClass, t.note] as const));
+      return voicingHighlights(voicing, best?.root ?? null, labels).filter((h) => h.fret > 0);
+    },
     [voicing, candidates],
   );
 
@@ -89,8 +98,8 @@ export function App() {
       ) : (
         <>
           <p className="hint">
-            Click a fret to set one note per string. Click the circle left of the nut to cycle
-            open, muted and unset.
+            Click a fret to set one note per string. Click left of the nut to cycle open,
+            muted and unset.
           </p>
           <Fretboard
             fretCount={fretCount}
@@ -100,6 +109,7 @@ export function App() {
           />
           <ChordPanel
             candidates={candidates}
+            soundingCount={soundingCount}
             canClear={voicing.some((s) => s !== null)}
             onClear={() => setVoicing(EMPTY_VOICING_STATE)}
           />

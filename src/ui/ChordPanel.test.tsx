@@ -69,4 +69,18 @@ describe('ChordPanel', () => {
     const rows = [...container.querySelectorAll('.chord-tone')].map((row) => row.textContent);
     expect(rows).toEqual(['Cb3m3', 'E5J5', 'A1J1']);
   });
+
+  it('asks for more notes when fewer than two different notes sound', () => {
+    const { getByText } = render(
+      <ChordPanel candidates={[]} soundingCount={1} canClear={false} onClear={() => {}} />,
+    );
+    expect(getByText('No chord detected. Set at least two different notes.')).toBeTruthy();
+  });
+
+  it('says the notes do not match when two or more different notes sound', () => {
+    const { getByText } = render(
+      <ChordPanel candidates={[]} soundingCount={3} canClear onClear={() => {}} />,
+    );
+    expect(getByText('No chord detected. These notes do not match a known chord.')).toBeTruthy();
+  });
 });

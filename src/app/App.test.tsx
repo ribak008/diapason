@@ -78,4 +78,47 @@ describe('App', () => {
     expect(container.querySelector('.chord-best')).toBeNull();
     expect(getByText(/No chord detected/)).toBeTruthy();
   });
+
+  it('names the third of open E major G#, on the board and in the panel', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Chord detector' }));
+    fireEvent.click(getByLabelText('String 1 (E), open string')); // low E
+    fireEvent.click(getByLabelText('String 2 (A), fret 2')); // B
+    fireEvent.click(getByLabelText('String 3 (D), fret 2')); // E
+    fireEvent.click(getByLabelText('String 4 (G), fret 1')); // G#
+    fireEvent.click(getByLabelText('String 5 (B), open string'));
+    fireEvent.click(getByLabelText('String 6 (E), open string'));
+    expect(container.querySelector('.chord-best')?.textContent).toBe('E');
+    const labels = [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent);
+    expect(labels).toContain('G#');
+    expect(labels).not.toContain('Ab');
+    expect(
+      [...container.querySelectorAll('.tone-note')].map((n) => n.textContent),
+    ).toEqual(['E', 'B', 'G#']);
+  });
+
+  it('says the notes do not match when several notes sound but no chord fits', () => {
+    const { container, getByRole, getByLabelText, getByText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Chord detector' }));
+    [
+      'String 1 (E)',
+      'String 2 (A)',
+      'String 3 (D)',
+      'String 4 (G)',
+      'String 5 (B)',
+      'String 6 (E)',
+    ].forEach((s) => fireEvent.click(getByLabelText(`${s}, open string`)));
+    expect(container.querySelector('.chord-best')).toBeNull();
+    expect(getByText('No chord detected. These notes do not match a known chord.')).toBeTruthy();
+  });
+
+  it('explains how to use the open-string column in the chord detector', () => {
+    const { getByRole, getByText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Chord detector' }));
+    expect(
+      getByText(
+        'Click a fret to set one note per string. Click left of the nut to cycle open, muted and unset.',
+      ),
+    ).toBeTruthy();
+  });
 });

@@ -38,10 +38,14 @@ export function openMarks(state: VoicingState): OpenMark[] {
   return state.map((s) => (s === 0 ? 'open' : s === 'x' ? 'muted' : 'unset'));
 }
 
-/** Dots to draw for a voicing; notes matching `rootPc` (the detected root) get the root role. */
+/**
+ * Dots to draw for a voicing; notes matching `rootPc` (the detected root) get the root role.
+ * `labels` overrides the default note names, e.g. with the detected chord's spelling.
+ */
 export function voicingHighlights(
   state: VoicingState,
   rootPc: PitchClass | null,
+  labels?: ReadonlyMap<PitchClass, string>,
 ): HighlightedPosition[] {
   const result: HighlightedPosition[] = [];
   state.forEach((value, string) => {
@@ -50,7 +54,7 @@ export function voicingHighlights(
     result.push({
       string,
       fret: value,
-      label: preferredNoteName(pitchClass),
+      label: labels?.get(pitchClass) ?? preferredNoteName(pitchClass),
       role: rootPc !== null && pitchClass === rootPc ? 'root' : 'other',
     });
   });
