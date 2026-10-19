@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHORD_TEMPLATES } from './chords';
 import { buildChord, explanationFor, getDegrees } from './harmony';
 import { CIRCLE_POSITIONS, KeyMode, getKey } from './keys';
-import { parseNote } from './notes';
+import { parseNote, pitchClassOf } from './notes';
 
 const MODES: readonly KeyMode[] = ['major', 'minor'];
 
@@ -223,6 +223,8 @@ describe('ideas', () => {
     for (const mode of MODES) {
       for (const d of getDegrees(position, mode)) {
         for (const idea of d.ideas) {
+          const shift = idea.label.startsWith('#') ? 1 : 0;
+          expect(idea.rootPitchClass).toBe(pitchClassOf(parseNote(d.note) + shift));
           expect(idea.tones.length).toBeGreaterThanOrEqual(3);
           expect(idea.tones[0]).toMatchObject({ note: idea.root, degree: '1', interval: 'J1' });
           expect(idea.name.startsWith(idea.root)).toBe(true);
@@ -247,15 +249,32 @@ describe('ideas', () => {
 });
 
 describe('explanationFor', () => {
-  it('explains the dominant, the subdominant and the neighbours', () => {
+  it('explains the dominant with the leading tone, in both modes', () => {
     const major = explanationFor('major');
+    const minor = explanationFor('minor');
     expect(major.dominant).toContain('leading tone');
-    expect(major.subdominant).toContain('plagal');
-    expect(major.neighbours).toContain('six of the seven notes');
-    expect(major.minorAddition).toBeNull();
+    expect(minor.dominant).toContain('leading tone');
+    expect(minor.dominant).toContain('raised 7th');
+    expect(major.dominant).toBe(minor.dominant);
+  });
+
+  it('explains the subdominant', () => {
+    expect(explanationFor('major').subdominant).toContain('plagal');
+  });
+
+  it('states which note each neighbour changes, per mode', () => {
+    const major = explanationFor('major').neighbours;
+    expect(major).toContain('six of the seven notes');
+    expect(major).toContain('raises the 4th');
+    expect(major).toContain('lowers the 7th');
+    const minor = explanationFor('minor').neighbours;
+    expect(minor).toContain('six of the seven notes');
+    expect(minor).toContain('raises the 6th');
+    expect(minor).toContain('lowers the 2nd');
   });
 
   it('adds the minor-key note only for minor keys', () => {
+    expect(explanationFor('major').minorAddition).toBeNull();
     expect(explanationFor('minor').minorAddition).toContain('natural minor');
   });
 });

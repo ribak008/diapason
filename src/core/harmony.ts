@@ -219,18 +219,27 @@ export interface KeyExplanation {
   readonly minorAddition: string | null;
 }
 
-const EXPLANATION: Omit<KeyExplanation, 'minorAddition'> = {
+const SHARED_EXPLANATION: Pick<KeyExplanation, 'dominant' | 'subdominant'> = {
   dominant:
-    'Creates tension. It contains the leading tone (the 7th of the key) and, as V7, a tritone; both want to resolve to I. V -> I is usually the strongest, most final movement.',
+    'Creates tension. It contains the leading tone (the 7th of the key; in minor, the raised 7th) and, as V7, a tritone; both want to resolve to I. V -> I is usually the strongest, most final movement.',
   subdominant:
     "Moves away from home gently, without the urgency of V. IV -> I (the plagal, or 'amen', cadence) feels like a soft return; IV -> V builds toward the dominant.",
-  neighbours:
+};
+
+const NEIGHBOURS: Readonly<Record<KeyMode, string>> = {
+  major:
     'Each neighbour on the circle shares six of the seven notes with the key and changes only one. V raises the 4th a semitone; IV lowers the 7th. That is why moving to them sounds natural, and why so many songs live on I, IV and V.',
+  minor:
+    'Each neighbour on the circle shares six of the seven notes with the key and changes only one. v raises the 6th a semitone; iv lowers the 2nd. That is why moving to them sounds natural, and why so many songs live on i, iv and v.',
 };
 
 const MINOR_ADDITION =
   'In natural minor the v chord is minor and has no leading tone, so its pull to i is weak (the same goes for VII). Raising the 7th to make a major V or V7 restores the strong resolution.';
 
 export function explanationFor(mode: KeyMode): KeyExplanation {
-  return { ...EXPLANATION, minorAddition: mode === 'minor' ? MINOR_ADDITION : null };
+  return {
+    ...SHARED_EXPLANATION,
+    neighbours: NEIGHBOURS[mode],
+    minorAddition: mode === 'minor' ? MINOR_ADDITION : null,
+  };
 }
