@@ -9,7 +9,7 @@ describe('buildLabelMap', () => {
   it('labels a single note by name, degree and interval', () => {
     expect(buildLabelMap(2, null, 'names').get(2)).toBe('D');
     expect(buildLabelMap(2, null, 'degrees').get(2)).toBe('1');
-    expect(buildLabelMap(2, null, 'intervals').get(2)).toBe('P1');
+    expect(buildLabelMap(2, null, 'intervals').get(2)).toBe('J1');
     expect(buildLabelMap(2, null, 'names').size).toBe(1);
   });
 
@@ -33,8 +33,8 @@ describe('buildLabelMap', () => {
   it('uses intervals from the root', () => {
     const labels = buildLabelMap(0, major, 'intervals');
     expect(labels.get(4)).toBe('M3');
-    expect(labels.get(7)).toBe('P5');
-    expect(labels.get(0)).toBe('P1');
+    expect(labels.get(7)).toBe('J5');
+    expect(labels.get(0)).toBe('J1');
   });
 });
 
@@ -62,5 +62,12 @@ describe('computeHighlights', () => {
     const twentyFour = computeHighlights(0, major, 'names', 24);
     expect(Math.max(...twelve.map((h) => h.fret))).toBeLessThanOrEqual(12);
     expect(twentyFour.length).toBeGreaterThan(twelve.length);
+  });
+});
+
+describe('buildLabelMap: tritone spelling in intervals mode', () => {
+  it('uses aug4 in Lydian and dis5 in Locrian', () => {
+    expect(buildLabelMap(0, getScale('lydian'), 'intervals').get(6)).toBe('aug4');
+    expect(buildLabelMap(0, getScale('locrian'), 'intervals').get(6)).toBe('dis5');
   });
 });

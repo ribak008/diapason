@@ -1,5 +1,5 @@
 import { positions } from '../core/fretboard';
-import { intervalName } from '../core/intervals';
+import { intervalFromDegree, intervalName } from '../core/intervals';
 import { PitchClass, pitchClassOf, preferredNoteName } from '../core/notes';
 import { Scale, scaleNotes } from '../core/scales';
 
@@ -36,7 +36,7 @@ export function buildLabelMap(
         ? (names[i] as string)
         : mode === 'degrees'
           ? (scale.degrees[i] as string)
-          : intervalName(semitones);
+          : intervalFromDegree(scale.degrees[i] as string);
     labels.set(pitchClassOf(rootPc + semitones), label);
   });
   return labels;

@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { degreeLabel, degreeToSemitones, intervalName } from './intervals';
+import { degreeLabel, degreeToSemitones, intervalFromDegree, intervalName } from './intervals';
+import { SCALES } from './scales';
 
 describe('intervalName', () => {
   it('names all intervals within an octave', () => {
-    const names = ['P1', 'm2', 'M2', 'm3', 'M3', 'P4', 'TT', 'P5', 'm6', 'M6', 'm7', 'M7', 'P8'];
+    const names = ['J1', 'm2', 'M2', 'm3', 'M3', 'J4', 'dis5', 'J5', 'm6', 'M6', 'm7', 'M7', 'J8'];
     names.forEach((name, semitones) => expect(intervalName(semitones)).toBe(name));
   });
   it('folds larger distances modulo the octave', () => {
     expect(intervalName(14)).toBe('M2');
-    expect(intervalName(24)).toBe('P1');
+    expect(intervalName(24)).toBe('J1');
   });
   it('treats negative distances as ascending modulo the octave', () => {
-    expect(intervalName(-5)).toBe('P5');
+    expect(intervalName(-5)).toBe('J5');
   });
 });
 
@@ -38,5 +39,40 @@ describe('degreeToSemitones', () => {
   it('rejects invalid labels', () => {
     expect(() => degreeToSemitones('8')).toThrow();
     expect(() => degreeToSemitones('x')).toThrow();
+  });
+});
+
+describe('intervalFromDegree', () => {
+  it.each([
+    ['1', 'J1'],
+    ['b2', 'm2'],
+    ['2', 'M2'],
+    ['b3', 'm3'],
+    ['3', 'M3'],
+    ['4', 'J4'],
+    ['#4', 'aug4'],
+    ['b5', 'dis5'],
+    ['5', 'J5'],
+    ['#5', 'aug5'],
+    ['b6', 'm6'],
+    ['6', 'M6'],
+    ['bb7', 'dis7'],
+    ['b7', 'm7'],
+    ['7', 'M7'],
+    ['9', 'M9'],
+  ])('%s -> %s', (degree, expected) => {
+    expect(intervalFromDegree(degree)).toBe(expected);
+  });
+
+  it('throws on an unknown degree label', () => {
+    expect(() => intervalFromDegree('8')).toThrow();
+  });
+
+  it('maps every degree used by a built-in scale', () => {
+    for (const scale of SCALES) {
+      for (const degree of scale.degrees) {
+        expect(() => intervalFromDegree(degree)).not.toThrow();
+      }
+    }
   });
 });
