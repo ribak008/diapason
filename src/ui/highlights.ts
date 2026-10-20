@@ -2,6 +2,7 @@ import { ChordTone } from '../core/chords';
 import { positions } from '../core/fretboard';
 import { intervalFromDegree, intervalName } from '../core/intervals';
 import { PitchClass, parseNote, pitchClassOf, preferredNoteName } from '../core/notes';
+import { TriadShape } from '../core/practice';
 import { Scale, scaleNotes } from '../core/scales';
 
 export type DisplayMode = 'names' | 'degrees' | 'intervals';
@@ -61,6 +62,11 @@ export function computeHighlights(
   return result;
 }
 
+/** Name, degree or interval of a chord tone; degree and interval are relative to the chord root. */
+function toneLabel(tone: ChordTone, mode: DisplayMode): string {
+  return mode === 'names' ? tone.note : mode === 'degrees' ? tone.degree : tone.interval;
+}
+
 /** Every position of each chord tone; the chord root (degree 1) distinguished. Degree and interval labels are relative to the chord root. */
 export function computeChordHighlights(
   tones: readonly ChordTone[],
@@ -69,11 +75,21 @@ export function computeChordHighlights(
 ): HighlightedPosition[] {
   const result: HighlightedPosition[] = [];
   for (const tone of tones) {
-    const label = mode === 'names' ? tone.note : mode === 'degrees' ? tone.degree : tone.interval;
+    const label = toneLabel(tone, mode);
     const role: HighlightRole = tone.degree === '1' ? 'root' : 'other';
     for (const { string, fret } of positions(tone.pitchClass, fretCount)) {
       result.push({ string, fret, label, role });
     }
   }
   return result;
+}
+
+/** Only the notes of the given triad shapes, one dot per position; the chord root (degree 1) distinguished. */
+export function shapeHighlights(shapes: readonly TriadShape[], mode: DisplayMode): HighlightedPosition[] {
+  return shapes.flatMap((shape) =>
+    shape.positions.map(({ string, fret }, slot): HighlightedPosition => {
+      const tone = shape.tones[slot] as ChordTone;
+      return { string, fret, label: toneLabel(tone, mode), role: tone.degree === '1' ? 'root' : 'other' };
+    }),
+  );
 }

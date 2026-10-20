@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { buildPrompt, answerFor } from '../core/practice';
-import { INVERSION_NAMES, QUALITY_NAMES, capitalize, markLegend, promptBody, promptTitle } from './practiceText';
+import {
+  INVERSION_NAMES,
+  QUALITY_NAMES,
+  capitalize,
+  emptyShapeText,
+  markLegend,
+  promptBody,
+  promptTitle,
+  stringSetLabel,
+} from './practiceText';
 
 describe('practice wording', () => {
   it('names the chord types and inversions in Spanish', () => {
@@ -48,5 +57,30 @@ describe('markLegend', () => {
   it('names the three strings of the marked triad, lowest string first', () => {
     expect(markLegend([3, 2, 1])).toBe('Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).');
     expect(markLegend([6, 5, 4])).toBe('Círculo rosa: la tríada pedida (cuerdas 6, 5 y 4).');
+  });
+});
+
+describe('stringSetLabel', () => {
+  it('names the three strings of each set in guitarist numbering, lowest string first', () => {
+    expect([0, 1, 2, 3].map(stringSetLabel)).toEqual([
+      'Cuerdas 6-5-4',
+      'Cuerdas 5-4-3',
+      'Cuerdas 4-3-2',
+      'Cuerdas 3-2-1',
+    ]);
+  });
+});
+
+describe('emptyShapeText', () => {
+  it('names the inversion that has no shape, in lower case', () => {
+    expect(emptyShapeText('first')).toBe(
+      'Sin forma de hasta 5 trastes para la primera inversión en este grupo de cuerdas.',
+    );
+    expect(emptyShapeText('root')).toBe(
+      'Sin forma de hasta 5 trastes para la posición fundamental en este grupo de cuerdas.',
+    );
+    expect(emptyShapeText('second')).toBe(
+      'Sin forma de hasta 5 trastes para la segunda inversión en este grupo de cuerdas.',
+    );
   });
 });

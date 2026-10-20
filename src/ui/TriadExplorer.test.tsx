@@ -1,0 +1,126 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { TriadExplorer } from './TriadExplorer';
+
+afterEach(cleanup);
+
+type Mode = 'names' | 'degrees' | 'intervals';
+
+const renderExplorer = (labelMode: Mode = 'names', fretCount: 12 | 24 = 12) =>
+  render(<TriadExplorer labelMode={labelMode} fretCount={fretCount} />);
+
+const texts = (container: HTMLElement, selector: string) =>
+  [...container.querySelectorAll(selector)].map((node) => node.textContent);
+const dotLabels = (container: HTMLElement, selector = '.note-dot text') => new Set(texts(container, selector));
+const optionTexts = (select: HTMLElement) => [...select.querySelectorAll('option')].map((option) => option.textContent);
+const emptyLines = (container: HTMLElement) => texts(container, '.triad-empty');
+
+describe('TriadExplorer', () => {
+  it('starts with C major on strings 6-5-4 and shows its three inversions, each with an outline and a tag', () => {
+    const { container, getByLabelText } = renderExplorer();
+    expect((getByLabelText('Raíz') as HTMLSelectElement).value).toBe('0');
+    expect((getByLabelText('Tipo de acorde') as HTMLSelectElement).value).toBe('maj');
+    expect((getByLabelText('Grupo de cuerdas') as HTMLSelectElement).value).toBe('0');
+    expect(texts(container, '.shape-tag')).toEqual(['Posición fundamental', 'Primera inversión', 'Segunda inversión']);
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(3);
+    expect(container.querySelectorAll('.note-dot')).toHaveLength(9);
+    expect(emptyLines(container)).toEqual([]);
+  });
+
+  it('draws only the notes of the shapes, with the chord root in the root colour', () => {
+    const { container } = renderExplorer();
+    expect(dotLabels(container)).toEqual(new Set(['C', 'E', 'G']));
+    expect(texts(container, '.note-dot.root text')).toEqual(['C', 'C', 'C']);
+    expect(container.querySelectorAll('.note-ring')).toHaveLength(0);
+  });
+
+  it('redraws when the root, the chord type and the string set change', () => {
+    const { container, getByLabelText } = renderExplorer();
+    const firstOutline = container.querySelector('.shape-outline')?.getAttribute('d');
+    fireEvent.change(getByLabelText('Raíz'), { target: { value: '2' } });
+    fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: 'min' } });
+    fireEvent.change(getByLabelText('Grupo de cuerdas'), { target: { value: '1' } });
+    expect(dotLabels(container)).toEqual(new Set(['D', 'F', 'A']));
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(3);
+    expect(container.querySelector('.shape-outline')?.getAttribute('d')).not.toBe(firstOutline);
+    fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: 'dim' } });
+    expect(dotLabels(container)).toEqual(new Set(['D', 'F', 'Ab']));
+    fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: 'majb5' } });
+    expect(dotLabels(container)).toEqual(new Set(['D', 'F#', 'Ab']));
+  });
+
+  it('spells the root options with the Practice spelling of the chosen type and keeps the pitch class', () => {
+    const { container, getByLabelText } = renderExplorer();
+    const root = getByLabelText('Raíz') as HTMLSelectElement;
+    expect([...root.options].map((option) => option.value)).toEqual(Array.from({ length: 12 }, (_, pc) => String(pc)));
+    expect(optionTexts(root)).toEqual(['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']);
+    fireEvent.change(root, { target: { value: '1' } });
+    expect(dotLabels(container)).toEqual(new Set(['Db', 'F', 'Ab']));
+    fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: 'min' } });
+    expect(root.value).toBe('1');
+    expect(optionTexts(root)).toEqual(['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B']);
+    expect(dotLabels(container)).toEqual(new Set(['C#', 'E', 'G#']));
+  });
+
+  it('offers the chord types and the string sets in Spanish', () => {
+    const { getByLabelText } = renderExplorer();
+    expect(optionTexts(getByLabelText('Tipo de acorde'))).toEqual([
+      'Mayor',
+      'Menor',
+      'Disminuido',
+      'Aumentado',
+      'Mayor con 5.ª bemol',
+    ]);
+    expect(optionTexts(getByLabelText('Grupo de cuerdas'))).toEqual([
+      'Cuerdas 6-5-4',
+      'Cuerdas 5-4-3',
+      'Cuerdas 4-3-2',
+      'Cuerdas 3-2-1',
+    ]);
+  });
+
+  it('labels the dots by degree or interval of the chord', () => {
+    const degrees = renderExplorer('degrees');
+    expect(dotLabels(degrees.container)).toEqual(new Set(['1', '3', '5']));
+    cleanup();
+    const intervals = renderExplorer('intervals');
+    expect(dotLabels(intervals.container)).toEqual(new Set(['J1', 'M3', 'J5']));
+    expect(texts(intervals.container, '.note-dot.root text')).toEqual(['J1', 'J1', 'J1']);
+  });
+
+  it('says which inversion has no shape in the visible frets', () => {
+    const { container, getByLabelText } = renderExplorer();
+    fireEvent.change(getByLabelText('Raíz'), { target: { value: '5' } }); // F major on strings 6-5-4
+    expect(texts(container, '.shape-tag')).toEqual(['Primera inversión', 'Segunda inversión']);
+    expect(container.querySelectorAll('.note-dot')).toHaveLength(6);
+    expect(emptyLines(container)).toEqual([
+      'Sin forma de hasta 5 trastes para la posición fundamental en este grupo de cuerdas.',
+    ]);
+    fireEvent.change(getByLabelText('Raíz'), { target: { value: '2' } });
+    fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: 'aug' } });
+    fireEvent.change(getByLabelText('Grupo de cuerdas'), { target: { value: '1' } }); // D augmented on strings 5-4-3
+    expect(emptyLines(container)).toEqual([
+      'Sin forma de hasta 5 trastes para la segunda inversión en este grupo de cuerdas.',
+    ]);
+    fireEvent.change(getByLabelText('Raíz'), { target: { value: '9' } });
+    fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: 'maj' } });
+    fireEvent.change(getByLabelText('Grupo de cuerdas'), { target: { value: '0' } });
+    expect(emptyLines(container)).toEqual([]);
+  });
+
+  it('shows more shapes on 24 frets than on 12, and finds an inversion that is missing on 12', () => {
+    const { container, getByLabelText, rerender } = renderExplorer('names', 12);
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(3);
+    expect(container.querySelectorAll('.fret-number')).toHaveLength(12);
+    rerender(<TriadExplorer labelMode="names" fretCount={24} />);
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(6);
+    expect(container.querySelectorAll('.note-dot')).toHaveLength(18);
+    expect(container.querySelectorAll('.fret-number')).toHaveLength(24);
+    fireEvent.change(getByLabelText('Raíz'), { target: { value: '5' } }); // F major: root position starts at fret 12
+    expect(emptyLines(container)).toEqual([]);
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(5);
+    rerender(<TriadExplorer labelMode="names" fretCount={12} />);
+    expect(emptyLines(container)).toHaveLength(1);
+  });
+});

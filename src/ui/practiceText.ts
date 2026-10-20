@@ -1,5 +1,8 @@
 import { ChordTone } from '../core/chords';
-import { PracticeInversion, PracticePrompt, PracticeQuality } from '../core/practice';
+import { MAX_TRIAD_SPAN, PracticeInversion, PracticePrompt, PracticeQuality } from '../core/practice';
+import { STANDARD_GUITAR } from '../core/tuning';
+
+const STRING_COUNT = STANDARD_GUITAR.strings.length;
 
 export const QUALITY_NAMES: Readonly<Record<PracticeQuality, string>> = {
   maj: 'mayor',
@@ -44,4 +47,15 @@ export function markLegend(stringNumbers: readonly number[]): string {
   const head = stringNumbers.slice(0, -1).join(', ');
   const last = stringNumbers[stringNumbers.length - 1];
   return `Círculo rosa: la tríada pedida (cuerdas ${head} y ${last}).`;
+}
+
+/** "Cuerdas 6-5-4": the three strings of an adjacent-string set (core index of its lowest string), guitarist numbering, lowest string first. */
+export function stringSetLabel(lowestString: number): string {
+  const numbers = [0, 1, 2].map((slot) => STRING_COUNT - lowestString - slot);
+  return `Cuerdas ${numbers.join('-')}`;
+}
+
+/** "Sin forma de hasta 5 trastes para la primera inversión en este grupo de cuerdas." */
+export function emptyShapeText(inversion: PracticeInversion): string {
+  return `Sin forma de hasta ${MAX_TRIAD_SPAN + 1} trastes para la ${INVERSION_NAMES[inversion]} en este grupo de cuerdas.`;
 }

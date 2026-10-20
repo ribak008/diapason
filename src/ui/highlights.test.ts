@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { noteAt } from '../core/fretboard';
 import { buildChord } from '../core/harmony';
+import { triadShapes } from '../core/practice';
 import { getScale } from '../core/scales';
-import { buildLabelMap, computeChordHighlights, computeHighlights } from './highlights';
+import { buildLabelMap, computeChordHighlights, computeHighlights, shapeHighlights } from './highlights';
 
 const major = getScale('major');
 const minorPentatonic = getScale('minor-pentatonic');
@@ -136,5 +137,46 @@ describe('computeChordHighlights', () => {
     const twentyFour = computeChordHighlights(gAug, 'names', 24);
     expect(twentyFour.length).toBeGreaterThan(twelve.length);
     expect(twelve.every((d) => d.fret <= 12)).toBe(true);
+  });
+});
+
+describe('shapeHighlights', () => {
+  // C major on strings 6-5-4: root 8/7/5, first 12/10/10, second 3/3/2.
+  const shapes = triadShapes(0, 'maj', 0, 12);
+
+  it('draws one dot per position of every shape, in shape order, lowest string first', () => {
+    const dots = shapeHighlights(shapes, 'names');
+    expect(dots.map(({ string, fret }) => `${string}:${fret}`)).toEqual([
+      '0:8', '1:7', '2:5',
+      '0:12', '1:10', '2:10',
+      '0:3', '1:3', '2:2',
+    ]);
+  });
+
+  it('labels the dots by note name, degree or interval of the chord tone', () => {
+    expect(shapeHighlights(shapes, 'names').map((d) => d.label)).toEqual(['C', 'E', 'G', 'E', 'G', 'C', 'G', 'C', 'E']);
+    expect(shapeHighlights(shapes, 'degrees').map((d) => d.label)).toEqual(['1', '3', '5', '3', '5', '1', '5', '1', '3']);
+    expect(shapeHighlights(shapes, 'intervals').map((d) => d.label)).toEqual([
+      'J1', 'M3', 'J5', 'M3', 'J5', 'J1', 'J5', 'J1', 'M3',
+    ]);
+  });
+
+  it('marks as root only the chord root, in every mode', () => {
+    for (const mode of ['names', 'degrees', 'intervals'] as const) {
+      const roots = shapeHighlights(shapes, mode).filter((d) => d.role === 'root');
+      expect(roots.map(({ string, fret }) => `${string}:${fret}`), mode).toEqual(['0:8', '2:10', '1:3']);
+    }
+  });
+
+  it('uses the Practice spelling and leaves out every other chord note and every ring', () => {
+    const dots = shapeHighlights(triadShapes(1, 'maj', 3, 12), 'names');
+    expect(new Set(dots.map((d) => d.label))).toEqual(new Set(['Db', 'F', 'Ab']));
+    expect(dots).toHaveLength(9);
+    expect(dots.some((d) => d.marked)).toBe(false);
+    expect(computeChordHighlights(buildChord('C', 'maj').tones, 'names', 12).length).toBeGreaterThan(9);
+  });
+
+  it('is empty without shapes', () => {
+    expect(shapeHighlights([], 'names')).toEqual([]);
   });
 });
