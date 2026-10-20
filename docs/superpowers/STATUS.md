@@ -1,13 +1,15 @@
-# Diapason: status and handoff
+# Diappason: status and handoff
 
 Written: 2026-10-19; updated 2026-10-20 on branch `feat/practice-clicks` (the top of the branch stack, so it contains everything built).
 Purpose: let a fresh session (or the owner) continue without any chat history. Read this first, then the spec and plan of whatever you work on.
 
-## 1. What Diapason is
+## 1. What Diappason is
 
 A personal (not distributed) study app for guitar: fretboard notes, scales and intervals, chord detection, the circle of fifths with key harmony, and a practice module. Owner: studies guitar with a video course (triads on adjacent strings and their inversions). Stack: Vite + React + TypeScript + Vitest; desktop shell with Tauri is planned but blocked (Rust and Visual Studio Build Tools with the C++ workload are not installed). The interface is in neutral Spanish; code, identifiers, comments, test titles, commit messages and these docs are in English.
 
 Repository: `<project-root>`, GitHub `ribak008/diapason` (private).
+
+The app was renamed to Diappason on 2026-10-20; the folder and the GitHub repository keep the old name.
 
 ## 2. How to run and verify
 
