@@ -93,3 +93,15 @@ UI:
 1. Root names follow the Practice spelling (fewest accidentals: `Db`, `Gb`). Do you prefer the other spelling for some roots?
 2. Are the tags readable when two shapes sit close together on the neck?
 3. Do you want the interval list of the triad (for example `R, 3, 5`) as text under the board?
+
+## 9. Amendments made while planning (2026-10-20)
+
+Found while writing `docs/superpowers/plans/2026-10-20-triad-explorer.md` and checked by running the algorithm on the real code. None changes a rule of section 2 or 4.
+
+- **Outline.** Drawn as a translucent rounded band 30 units wide (`stroke` only, `--accent` at 35% opacity, `fill="none"`) along the path through the three dot centres, under the dots. It is a stroke, as section 5 asks; it is a band rather than a hairline so that a shape reads as one group.
+- **Tags.** Placed above the highest string of the set (24 units above its centre), centred on the mean x of the three dots and pulled inside the drawing. On 12 frets they never touch. On 24 frets 235 of the 240 (root, type, string set) combinations have tags that would touch on one row (the board is compressed above fret 12), so a tag that would touch the one before it goes on a second row 16 units higher (`layoutTags`, `src/ui/tagLayout.ts`). `Fretboard` reserves the extra room above the board only when `shapes` is passed, so the other tabs keep their exact size.
+- **Single source for copy.** `stringSetLabel` and `emptyShapeText` live in `practiceText.ts`; `shapeHighlights` lives in `highlights.ts`; `TriadExplorer` only composes them.
+- **Shape ordering tie-break.** Within an inversion shapes are ordered by lowest fret, then highest fret, then the frets of the lowest and the middle string (a total order, so the output never depends on enumeration order).
+- **Measured on the real code.** Every one of the 623 Práctica voicings is among `triadShapes` for the same root, type and string set. Over the 720 (root, type, string set, inversion) combinations: 58 have no shape within 12 frets (all of them have one within 24), none has no shape within 24, 2 have two shapes within 12 (an all-open shape and its octave: E minor first inversion on strings 3-2-1, G major second inversion on strings 4-3-2) and 662 have two or more within 24 (2 have three).
+- **Empty-state line.** The wording of section 6 is unchanged. It appears whenever the visible frets hold no shape of that inversion, so on a 12-fret board it can appear for an inversion that exists higher on the neck (owner question 24 in `STATUS.md`).
+- **State.** The three selectors are local state of `TriadExplorer`, so they reset when the tab is left (like Práctica).

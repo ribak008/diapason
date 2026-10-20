@@ -2068,6 +2068,11 @@ git commit -m "docs: record triad explorer state and owner checks"
 | Date | Item | Status | Notes |
 |---|---|---|---|
 | 2026-10-20 | Plan | written | Baseline on feat/triad-explorer: 25 test files, 650 tests passing |
+| 2026-10-20 | Task 1 | done (9912cf2) | shared enumeration, triadShapes, TRIAD_STRING_SETS; suite 25 files / 667 tests |
+| 2026-10-20 | Task 2 | done (ee66a55) | tag layout and Fretboard shapes (outline, tags); suite 26 / 681 |
+| 2026-10-20 | Task 3 | done (39c78fc) | shapeHighlights, Spanish copy helpers, TriadExplorer; suite 27 / 696 |
+| 2026-10-20 | Task 4 | done (ff3da84) | fifth tab "Tríadas", Spanish guard; suite 27 / 714 |
+| 2026-10-20 | Task 5 | done (this commit) | STATUS.md, spec amendments; owner acceptance pending |
 
 ### Rulings made during planning
 
