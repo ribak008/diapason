@@ -1,5 +1,5 @@
 import { ChordTone } from './chords';
-import { noteAt } from './fretboard';
+import { FretPosition, noteAt } from './fretboard';
 import { HarmonyChord, buildChord } from './harmony';
 import { PitchClass, noteName, pitchClassOf, preferredNoteName } from './notes';
 import { STANDARD_GUITAR } from './tuning';
@@ -23,7 +23,7 @@ export const DEFAULT_SETTINGS: PracticeSettings = {
 /** The root is within the first octave of the neck: 12 distinct frets (0-11), so no note repeats on a string. */
 export const MAX_PRACTICE_FRET = 11;
 
-/** Highest fret considered when looking for the bass tone. */
+/** Highest fret considered for any note of a voicing. */
 export const MAX_BASS_FRET = 12;
 
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
@@ -101,26 +101,79 @@ function draw(settings: PracticeSettings, random: () => number): PracticePrompt 
   return buildPrompt(stringIndex, fret, quality, inversion);
 }
 
-/**
- * A prompt is playable when, for an inversion, the bass tone can sound LOWER than the prompted root
- * on another string (frets 0-12). Root position is always playable (a lower doubled root can be added).
- */
-export function isPlayable(prompt: PracticePrompt): boolean {
-  if (prompt.inversion === 'root') return true;
-  const rootPitch = noteAt(prompt.stringIndex, prompt.fret).pitch;
-  const bassPitchClass = answerFor(prompt).bass.pitchClass;
-  for (let string = 0; string < STRING_COUNT; string++) {
-    if (string === prompt.stringIndex) continue;
-    for (let fret = 0; fret <= MAX_BASS_FRET; fret++) {
-      const note = noteAt(string, fret);
-      if (note.pitchClass === bassPitchClass && note.pitch < rootPitch) return true;
-    }
-  }
-  return false;
+/** Widest hand position accepted for a triad: the highest fret minus the lowest (an open string counts as fret 0), i.e. 5 frets counted inclusively. */
+export const MAX_TRIAD_SPAN = 4;
+
+/** Tone indexes (into `chord.tones` = [root, third, fifth]) from the lowest string to the highest, per inversion. */
+const VOICING_ORDER: Readonly<Record<PracticeInversion, readonly number[]>> = {
+  root: [0, 1, 2],
+  first: [1, 2, 0],
+  second: [2, 0, 1],
+};
+
+interface VoicingCandidate {
+  readonly frets: readonly number[];
+  readonly span: number;
+  readonly highest: number;
+  readonly lowest: number;
+}
+
+/** Smaller span wins; ties go to the lower highest fret, then the lower lowest fret. */
+function isBetter(candidate: VoicingCandidate, best: VoicingCandidate): boolean {
+  if (candidate.span !== best.span) return candidate.span < best.span;
+  if (candidate.highest !== best.highest) return candidate.highest < best.highest;
+  return candidate.lowest < best.lowest;
 }
 
 /**
- * A random prompt from the enabled pools that can be played and differs from `previous`. It redraws a
+ * The closed triad on three adjacent strings that matches the prompt: the prompted root stays where it is and
+ * the other two tones go on the neighbouring strings so that the bass tone of the inversion is the lowest note.
+ * A combination is valid when the pitch rises from string to string and its span is at most MAX_TRIAD_SPAN.
+ * Positions are ordered from the lowest string to the highest. `undefined` when the string set does not fit on
+ * the neck or no combination within frets 0-12 is valid.
+ */
+export function triadVoicing(prompt: PracticePrompt): readonly FretPosition[] | undefined {
+  const order = VOICING_ORDER[prompt.inversion];
+  const tones = answerFor(prompt).chord.tones;
+  const rootSlot = order.indexOf(0);
+  const lowestString = prompt.stringIndex - rootSlot;
+  if (lowestString < 0 || lowestString + order.length > STRING_COUNT) return undefined;
+
+  const fretsPerSlot = order.map((toneIndex, slot): number[] => {
+    if (slot === rootSlot) return [prompt.fret];
+    const pitchClass = (tones[toneIndex] as ChordTone).pitchClass;
+    const frets: number[] = [];
+    for (let fret = 0; fret <= MAX_BASS_FRET; fret++) {
+      if (noteAt(lowestString + slot, fret).pitchClass === pitchClass) frets.push(fret);
+    }
+    return frets;
+  });
+
+  let best: VoicingCandidate | undefined;
+  for (const low of fretsPerSlot[0] as number[]) {
+    for (const middle of fretsPerSlot[1] as number[]) {
+      for (const high of fretsPerSlot[2] as number[]) {
+        const frets = [low, middle, high];
+        const pitches = frets.map((fret, slot) => noteAt(lowestString + slot, fret).pitch);
+        if (!pitches.every((pitch, slot) => slot === 0 || pitch > (pitches[slot - 1] as number))) continue;
+        const highest = Math.max(...frets);
+        const lowest = Math.min(...frets);
+        if (highest - lowest > MAX_TRIAD_SPAN) continue;
+        const candidate = { frets, span: highest - lowest, highest, lowest };
+        if (!best || isBetter(candidate, best)) best = candidate;
+      }
+    }
+  }
+  return best?.frets.map((fret, slot) => ({ string: lowestString + slot, fret }));
+}
+
+/** A prompt is playable when a closed triad on three adjacent strings matches it (see `triadVoicing`). */
+export function isPlayable(prompt: PracticePrompt): boolean {
+  return triadVoicing(prompt) !== undefined;
+}
+
+/**
+ * A random prompt from the enabled pools that has a triad voicing and differs from `previous`. It redraws a
  * bounded number of times, then scans the positions deterministically (keeping the drawn quality and
  * inversion), so even a constant random source yields an acceptable prompt.
  */

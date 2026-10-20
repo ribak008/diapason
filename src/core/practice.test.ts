@@ -5,6 +5,7 @@ import {
   DEFAULT_SETTINGS,
   MAX_BASS_FRET,
   MAX_PRACTICE_FRET,
+  MAX_TRIAD_SPAN,
   PRACTICE_INVERSIONS,
   PRACTICE_QUALITIES,
   PracticeInversion,
@@ -14,6 +15,7 @@ import {
   generatePrompt,
   isPlayable,
   rootNameFor,
+  triadVoicing,
 } from './practice';
 
 /** A random source that returns the given values in a loop. */
@@ -60,12 +62,14 @@ describe('generatePrompt', () => {
   });
 
   it('stays inside strings 1-6 and frets 0-11 even for random values near 1', () => {
-    const prompt = generatePrompt(DEFAULT_SETTINGS, sequence([0.9999999, 0.9999999, 0.9999999, 0.9999999]));
+    // Only first inversion keeps the highest string playable: a second inversion rooted there has no voicing.
+    const settings = { qualities: PRACTICE_QUALITIES, inversions: ['first'] } as const;
+    const prompt = generatePrompt(settings, sequence([0.9999999, 0.9999999, 0.9999999, 0.9999999]));
     expect(prompt.stringNumber).toBe(1);
     expect(prompt.fret).toBe(MAX_PRACTICE_FRET);
     expect(MAX_PRACTICE_FRET).toBe(11);
     expect(prompt.quality).toBe('majb5');
-    expect(prompt.inversion).toBe('second');
+    expect(prompt.inversion).toBe('first');
   });
 
   it('never repeats the previous prompt, even with a constant random source', () => {
@@ -211,19 +215,39 @@ describe('answerFor', () => {
 
 describe('isPlayable', () => {
   it.each([
-    [0, 5, 'maj', 'first', false], // root A2, bass C# cannot sound lower
-    [1, 0, 'maj', 'first', false],
-    [1, 0, 'maj', 'second', true], // bass E2 on the low E string
-    [4, 3, 'dim', 'first', true], // root D4, bass F can be F2
+    [0, 5, 'maj', 'first', false], // first inversion needs two higher strings AND one lower: the set would start below string 6
+    [1, 0, 'maj', 'first', false], // same reason, rooted on string 5
+    [1, 5, 'maj', 'second', true], // bass A on string 6, root D on string 5, F# on string 4
+    [1, 0, 'maj', 'second', false], // the only rising voicing spans 11 frets, over the cap
+    [0, 0, 'maj', 'root', false], // E major from the open low E needs frets 0, 11, 9
+    [4, 3, 'dim', 'first', true], // set F, Ab, D on strings 4, 3 and 2
+    [5, 0, 'maj', 'root', false], // root position needs two higher strings
+    [4, 2, 'min', 'root', false],
+    [5, 7, 'aug', 'second', false], // second inversion needs one higher string
+    [0, 0, 'maj', 'second', false], // second inversion needs one lower string
+    [3, 6, 'maj', 'root', true], // the worked example of the spec
   ] as const)('buildPrompt(%i, %i, %s, %s) -> %s', (string, fret, quality, inversion, expected) => {
     expect(isPlayable(buildPrompt(string, fret, quality, inversion))).toBe(expected);
   });
 
-  it('is always true for root position', () => {
+  it('equals "a voicing exists" for every string, fret, quality and inversion', () => {
     for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
       for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
         for (const quality of PRACTICE_QUALITIES) {
-          expect(isPlayable(buildPrompt(stringIndex, fret, quality, 'root'))).toBe(true);
+          for (const inversion of PRACTICE_INVERSIONS) {
+            const prompt = buildPrompt(stringIndex, fret, quality, inversion);
+            expect(isPlayable(prompt)).toBe(triadVoicing(prompt) !== undefined);
+          }
+        }
+      }
+    }
+  });
+
+  it('never accepts root position with the root on strings 2 and 1 (indexes 4 and 5)', () => {
+    for (let stringIndex = 4; stringIndex < 6; stringIndex++) {
+      for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+        for (const quality of PRACTICE_QUALITIES) {
+          expect(isPlayable(buildPrompt(stringIndex, fret, quality, 'root')), `${quality} ${stringIndex} ${fret}`).toBe(false);
         }
       }
     }
@@ -260,5 +284,160 @@ describe('rootNameFor', () => {
     expect(rootNameFor(pc, 'maj')).toBe(preferredNoteName(pc));
     expect(rootNameFor(pc, 'min')).toBe(preferredNoteName(pc));
     expect([noteName(pc, 'sharp'), noteName(pc, 'flat')]).toContain(rootNameFor(pc, 'maj'));
+  });
+});
+
+describe('triadVoicing', () => {
+  // Tone indexes (into chord.tones = [root, third, fifth]) from the lowest string to the highest.
+  const TONE_ORDER: Record<PracticeInversion, readonly number[]> = {
+    root: [0, 1, 2],
+    first: [1, 2, 0],
+    second: [2, 0, 1],
+  };
+  const pos = (string: number, fret: number) => ({ string, fret });
+
+  it('finds the spec example: root position with the root on string 3 (index 3) fret 6', () => {
+    // That pitch class is C#/Db; the app spells the root Db, which does not change the positions.
+    expect(triadVoicing(buildPrompt(3, 6, 'maj', 'root'))).toEqual([pos(3, 6), pos(4, 6), pos(5, 4)]);
+  });
+
+  it.each([
+    ['maj', 'root', [pos(1, 5), pos(2, 4), pos(3, 2)]], // D F# A
+    ['maj', 'second', [pos(0, 5), pos(1, 5), pos(2, 4)]], // A D F#
+    ['min', 'root', [pos(1, 5), pos(2, 3), pos(3, 2)]], // D F A
+    ['min', 'second', [pos(0, 5), pos(1, 5), pos(2, 3)]], // A D F
+    ['dim', 'root', [pos(1, 5), pos(2, 3), pos(3, 1)]], // D F Ab
+    ['dim', 'second', [pos(0, 4), pos(1, 5), pos(2, 3)]], // Ab D F
+    ['aug', 'root', [pos(1, 5), pos(2, 4), pos(3, 3)]], // D F# A#
+    ['aug', 'second', [pos(0, 6), pos(1, 5), pos(2, 4)]], // A# D F#
+    ['majb5', 'root', [pos(1, 5), pos(2, 4), pos(3, 1)]], // D F# Ab
+    ['majb5', 'second', [pos(0, 4), pos(1, 5), pos(2, 4)]], // Ab D F#
+  ] as const)('voices D %s (%s) with the root on string 5, fret 5', (quality, inversion, expected) => {
+    expect(triadVoicing(buildPrompt(1, 5, quality, inversion))).toEqual(expected);
+  });
+
+  it.each([
+    ['maj', [pos(1, 9), pos(2, 7), pos(3, 7)]], // F# A D
+    ['min', [pos(1, 8), pos(2, 7), pos(3, 7)]], // F A D
+    ['dim', [pos(1, 8), pos(2, 6), pos(3, 7)]], // F Ab D
+    ['aug', [pos(1, 9), pos(2, 8), pos(3, 7)]], // F# A# D
+    ['majb5', [pos(1, 9), pos(2, 6), pos(3, 7)]], // F# Ab D
+  ] as const)('voices D %s in first inversion with the root on string 3, fret 7', (quality, expected) => {
+    expect(triadVoicing(buildPrompt(3, 7, quality, 'first'))).toEqual(expected);
+  });
+
+  it('matches tones by pitch class, so a double-accidental spelling (E# in C#(b5)) still resolves', () => {
+    const prompt = buildPrompt(1, 4, 'majb5', 'second'); // C#(b5): C# E# G, G in the bass
+    expect(answerFor(prompt).chord.tones.map((t) => t.note)).toEqual(['C#', 'E#', 'G']);
+    expect(triadVoicing(prompt)).toEqual([pos(0, 3), pos(1, 4), pos(2, 3)]); // G, C#, E# (sounds as F)
+  });
+
+  it('counts an open string as fret 0 when it keeps the span small (G major open shape)', () => {
+    expect(triadVoicing(buildPrompt(0, 3, 'maj', 'root'))).toEqual([pos(0, 3), pos(1, 2), pos(2, 0)]);
+  });
+
+  it('considers fret 12 for the non-root strings', () => {
+    // The third on the low E string is fret 0 (span 10) or fret 12 (span 2).
+    expect(triadVoicing(buildPrompt(2, 10, 'maj', 'first'))).toEqual([pos(0, 12), pos(1, 10), pos(2, 10)]);
+  });
+
+  it('caps the span at four frets (five counted inclusively)', () => {
+    expect(MAX_TRIAD_SPAN).toBe(4);
+    // D diminished and D(b5) root position span exactly 4 (frets 5, 3, 1) and are kept.
+    expect(triadVoicing(buildPrompt(1, 5, 'dim', 'root'))).toEqual([pos(1, 5), pos(2, 3), pos(3, 1)]);
+    expect(triadVoicing(buildPrompt(1, 5, 'majb5', 'root'))).toEqual([pos(1, 5), pos(2, 4), pos(3, 1)]);
+  });
+
+  it.each([
+    [0, 0, 'maj', 'root'], // E major from the open low E: 0 / 11 / 9
+    [2, 1, 'maj', 'root'], // 1 / 0 / 11
+    [1, 0, 'maj', 'second'], // 0 / 0 / 11
+  ] as const)('rejects the wide voicing of buildPrompt(%i, %i, %s, %s)', (string, fret, quality, inversion) => {
+    expect(triadVoicing(buildPrompt(string, fret, quality, inversion))).toBeUndefined();
+  });
+
+  it('returns undefined when the string set does not fit on the neck', () => {
+    const noVoicing = (stringNumber: number, fret: number, quality: PracticeQuality, inversion: PracticeInversion) =>
+      triadVoicing(buildPrompt(6 - stringNumber, fret, quality, inversion));
+    for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+      for (const quality of PRACTICE_QUALITIES) {
+        for (const stringNumber of [1, 2]) expect(noVoicing(stringNumber, fret, quality, 'root')).toBeUndefined();
+        for (const stringNumber of [5, 6]) expect(noVoicing(stringNumber, fret, quality, 'first')).toBeUndefined();
+        for (const stringNumber of [1, 6]) expect(noVoicing(stringNumber, fret, quality, 'second')).toBeUndefined();
+      }
+    }
+  });
+
+  it('returns a closed triad whenever one exists: adjacent strings, rising pitch, right tones, root in place, span within the cap', () => {
+    for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+      for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+        for (const quality of PRACTICE_QUALITIES) {
+          for (const inversion of PRACTICE_INVERSIONS) {
+            const prompt = buildPrompt(stringIndex, fret, quality, inversion);
+            const voicing = triadVoicing(prompt);
+            if (!voicing) continue;
+            const where = `${quality} ${inversion} string index ${stringIndex} fret ${fret}`;
+            const { chord, bass } = answerFor(prompt);
+            expect(voicing, where).toHaveLength(3);
+            const frets = voicing.map((p) => p.fret);
+            expect(Math.max(...frets) - Math.min(...frets), where).toBeLessThanOrEqual(MAX_TRIAD_SPAN);
+            const notes = voicing.map((p) => noteAt(p.string, p.fret));
+            voicing.forEach((p, slot) => {
+              expect(p.fret, where).toBeGreaterThanOrEqual(0);
+              expect(p.fret, where).toBeLessThanOrEqual(MAX_BASS_FRET);
+              const tone = chord.tones[TONE_ORDER[inversion][slot] as number];
+              expect(notes[slot]?.pitchClass, where).toBe(tone?.pitchClass);
+              if (slot > 0) {
+                expect(p.string, where).toBe((voicing[slot - 1]?.string as number) + 1);
+                expect(notes[slot]?.pitch as number, where).toBeGreaterThan(notes[slot - 1]?.pitch as number);
+              }
+            });
+            expect(notes[0]?.pitchClass, where).toBe(bass.pitchClass);
+            expect(voicing.filter((p) => p.string === stringIndex), where).toEqual([{ string: stringIndex, fret }]);
+          }
+        }
+      }
+    }
+  });
+
+  // Pins how many of the 72 prompts per quality and inversion have a voicing, so a rule change is noticed.
+  it.each([
+    ['maj', 38, 45, 45],
+    ['min', 38, 47, 41],
+    ['dim', 34, 43, 41],
+    ['aug', 42, 46, 45],
+    ['majb5', 34, 41, 43],
+  ] as const)('%s has %i / %i / %i playable prompts (root, first, second)', (quality, root, first, second) => {
+    const count = (inversion: PracticeInversion) => {
+      let playable = 0;
+      for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+        for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+          if (isPlayable(buildPrompt(stringIndex, fret, quality, inversion))) playable++;
+        }
+      }
+      return playable;
+    };
+    expect([count('root'), count('first'), count('second')]).toEqual([root, first, second]);
+  });
+});
+
+describe('generatePrompt and voicings', () => {
+  it('never returns a prompt without a voicing, with fixed and constant random sources', () => {
+    for (const r of [0, 0.1, 0.5, 0.9, 0.9999999]) {
+      const prompt = generatePrompt(DEFAULT_SETTINGS, () => r);
+      expect(triadVoicing(prompt), `constant ${r}`).toBeDefined();
+      const other = generatePrompt(DEFAULT_SETTINGS, () => r, prompt);
+      expect(triadVoicing(other), `constant ${r}, second`).toBeDefined();
+    }
+    for (const quality of PRACTICE_QUALITIES) {
+      for (const inversion of PRACTICE_INVERSIONS) {
+        const settings = { qualities: [quality], inversions: [inversion] } as const;
+        for (const r of [0, 0.5, 0.9999999]) {
+          const first = generatePrompt(settings, () => r);
+          expect(triadVoicing(first), `${quality} ${inversion} ${r}`).toBeDefined();
+          expect(triadVoicing(generatePrompt(settings, () => r, first)), `${quality} ${inversion} ${r}, second`).toBeDefined();
+        }
+      }
+    }
   });
 });
