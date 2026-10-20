@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 /** Whole English words that must never appear in what a person reads or hears. */
 const ENGLISH =
-  /\b(chords?|explorer|scales?|notes|frets?|strings?|open|degrees?|triads?|sevenths?|signature|relative|sharps?|flats?|major|minor|tends?|back to|detected|root|labels?|intervals?|circle|harmony|click|stable|clear|voicing|the|and|with|of|for|why|what|are|guitar|fretboard|nut|muted|unset|cycle|single|mode|keys?|information|tones|names?|stays|home|tonic|dominant|subdominant|neighbou?rs?|functions?|inversions?|position|bass|detail|other|ideas on|also|written|fifths?|leading)\b/i;
+  /\b(chords?|explorer|scales?|notes|frets?|strings?|open|degrees?|triads?|sevenths?|signature|relative|sharps?|flats?|major|minor|tends?|back to|detected|root|labels?|intervals?|circle|harmony|click|stable|clear|voicing|the|and|with|of|for|why|what|are|guitar|fretboard|nut|muted|unset|cycle|single|mode|keys?|information|tones|names?|stays|home|tonic|dominant|subdominant|neighbou?rs?|functions?|inversions?|position|bass|detail|other|ideas on|also|written|fifths?|leading|practice|answer|show|next|correct|wrong|score|diminished|augmented)\b/i;
 
 /** Text nodes joined with a space (so sibling elements keep their word edges) plus every aria-label. */
 function readableText(container: HTMLElement): string[] {
@@ -159,6 +159,8 @@ const OLD_ENGLISH = [
   'Harmony of the key', 'What are IV and V for?',
   'Chords', 'Keys', 'Triads', 'Sevenths', 'Inversions', 'Functions', 'Strings', 'Fifths',
   'Label', 'Also written as', 'Leading tone',
+  'Show answer', 'Next', 'Practice', 'Correct', 'Wrong', 'Score: 3 of 5', 'Diminished chord',
+  'Augmented chord',
 ];
 
 const SPANISH = [

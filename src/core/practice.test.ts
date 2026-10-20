@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { noteAt } from './fretboard';
-import { preferredNoteName } from './notes';
+import { PitchClass, noteName, preferredNoteName } from './notes';
 import {
   DEFAULT_SETTINGS,
+  MAX_BASS_FRET,
   MAX_PRACTICE_FRET,
   PRACTICE_INVERSIONS,
   PRACTICE_QUALITIES,
@@ -11,6 +12,8 @@ import {
   answerFor,
   buildPrompt,
   generatePrompt,
+  isPlayable,
+  rootNameFor,
 } from './practice';
 
 /** A random source that returns the given values in a loop. */
@@ -21,7 +24,7 @@ const sequence = (values: readonly number[]) => {
 
 describe('generatePrompt', () => {
   it('turns fixed random values into the expected prompt', () => {
-    // string index floor(0.25*6)=1 (A), fret floor(0.423*13)=5, quality index 0, inversion index 0
+    // string index floor(0.25*6)=1 (A), fret floor(0.423*12)=5, quality index 0, inversion index 0
     const prompt = generatePrompt(DEFAULT_SETTINGS, sequence([0.25, 0.423, 0, 0]));
     expect(prompt).toEqual({
       stringNumber: 5,
@@ -56,10 +59,11 @@ describe('generatePrompt', () => {
     }
   });
 
-  it('stays inside strings 1-6 and frets 0-12 even for random values near 1', () => {
+  it('stays inside strings 1-6 and frets 0-11 even for random values near 1', () => {
     const prompt = generatePrompt(DEFAULT_SETTINGS, sequence([0.9999999, 0.9999999, 0.9999999, 0.9999999]));
     expect(prompt.stringNumber).toBe(1);
     expect(prompt.fret).toBe(MAX_PRACTICE_FRET);
+    expect(MAX_PRACTICE_FRET).toBe(11);
     expect(prompt.quality).toBe('majb5');
     expect(prompt.inversion).toBe('second');
   });
@@ -70,6 +74,42 @@ describe('generatePrompt', () => {
     const second = generatePrompt(DEFAULT_SETTINGS, constant, first);
     expect(second).not.toEqual(first);
     expect(second.note).toBe(preferredNoteName(noteAt(second.stringIndex, second.fret).pitchClass));
+  });
+
+  it('falls back to a playable, different prompt that keeps the drawn quality and inversion', () => {
+    const settings = { qualities: ['maj'], inversions: ['first'] } as const;
+    const first = generatePrompt(settings, () => 0); // draws string index 0, which is never playable
+    expect(isPlayable(first)).toBe(true);
+    expect(first.quality).toBe('maj');
+    expect(first.inversion).toBe('first');
+    const second = generatePrompt(settings, () => 0, first);
+    expect(isPlayable(second)).toBe(true);
+    expect(second.quality).toBe('maj');
+    expect(second.inversion).toBe('first');
+    expect(second).not.toEqual(first);
+  });
+
+  it('only proposes playable prompts and never repeats the text of the previous one', () => {
+    let state = 12345;
+    const lcg = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+    const key = (p: ReturnType<typeof buildPrompt>) => `${p.stringNumber}-${p.note}-${p.quality}-${p.inversion}`;
+    const qualities = new Set<string>();
+    const inversions = new Set<string>();
+    let previous = generatePrompt(DEFAULT_SETTINGS, lcg);
+    for (let i = 0; i < 3000; i++) {
+      const prompt = generatePrompt(DEFAULT_SETTINGS, lcg, previous);
+      expect(isPlayable(prompt)).toBe(true);
+      expect(prompt).not.toEqual(previous);
+      expect(key(prompt)).not.toBe(key(previous));
+      qualities.add(prompt.quality);
+      inversions.add(prompt.inversion);
+      previous = prompt;
+    }
+    expect(qualities.size).toBe(PRACTICE_QUALITIES.length);
+    expect(inversions.size).toBe(PRACTICE_INVERSIONS.length);
   });
 
   it('throws when no quality or no inversion is enabled', () => {
@@ -89,6 +129,17 @@ describe('buildPrompt', () => {
         expect(prompt.openNote).toBe(NOTE_AT_OPEN[stringIndex]);
         expect(prompt.note).toBe(preferredNoteName(noteAt(stringIndex, fret).pitchClass));
       }
+    }
+  });
+
+  it('gives 12 distinct prompt texts per string across frets 0-11', () => {
+    for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+      const keys = new Set<string>();
+      for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+        const prompt = buildPrompt(stringIndex, fret, 'maj', 'root');
+        keys.add(`${prompt.stringNumber}-${prompt.note}`);
+      }
+      expect(keys.size).toBe(12);
     }
   });
 
@@ -130,17 +181,15 @@ describe('answerFor', () => {
   });
 
   it('uses double accidentals when the spelling needs them', () => {
-    expect(answerFor(buildPrompt(5, 2, 'aug', 'root')).chord.tones.map((t) => t.note)).toEqual([
-      'F#',
-      'A#',
-      'C##',
-    ]);
-    expect(answerFor(buildPrompt(1, 4, 'majb5', 'second')).chord.tones.map((t) => t.note)).toEqual([
-      'Db',
-      'F',
-      'Abb',
-    ]);
-    expect(answerFor(buildPrompt(1, 4, 'majb5', 'second')).bass.note).toBe('Abb');
+    const aug = buildPrompt(5, 2, 'aug', 'root'); // high E string, fret 2
+    expect(aug.note).toBe('Gb');
+    expect(answerFor(aug).chord.name).toBe('Gbaug');
+    expect(answerFor(aug).chord.tones.map((t) => t.note)).toEqual(['Gb', 'Bb', 'D']);
+    const flat5 = buildPrompt(1, 4, 'majb5', 'second'); // A string, fret 4
+    expect(flat5.note).toBe('C#');
+    expect(answerFor(flat5).chord.name).toBe('C#(b5)');
+    expect(answerFor(flat5).chord.tones.map((t) => t.note)).toEqual(['C#', 'E#', 'G']);
+    expect(answerFor(flat5).bass.note).toBe('G');
   });
 
   it('answers every string, fret, quality and inversion with a three-note chord rooted on the prompt', () => {
@@ -157,5 +206,59 @@ describe('answerFor', () => {
         }
       }
     }
+  });
+});
+
+describe('isPlayable', () => {
+  it.each([
+    [0, 5, 'maj', 'first', false], // root A2, bass C# cannot sound lower
+    [1, 0, 'maj', 'first', false],
+    [1, 0, 'maj', 'second', true], // bass E2 on the low E string
+    [4, 3, 'dim', 'first', true], // root D4, bass F can be F2
+  ] as const)('buildPrompt(%i, %i, %s, %s) -> %s', (string, fret, quality, inversion, expected) => {
+    expect(isPlayable(buildPrompt(string, fret, quality, inversion))).toBe(expected);
+  });
+
+  it('is always true for root position', () => {
+    for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+      for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+        for (const quality of PRACTICE_QUALITIES) {
+          expect(isPlayable(buildPrompt(stringIndex, fret, quality, 'root'))).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('keeps at least 20 of the 72 positions playable for every quality and inversion', () => {
+    expect(MAX_BASS_FRET).toBe(12);
+    for (const quality of PRACTICE_QUALITIES) {
+      for (const inversion of PRACTICE_INVERSIONS) {
+        let playable = 0;
+        for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+          for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+            if (isPlayable(buildPrompt(stringIndex, fret, quality, inversion))) playable++;
+          }
+        }
+        expect(playable, `${quality} ${inversion}`).toBeGreaterThanOrEqual(20);
+      }
+    }
+  });
+});
+
+describe('rootNameFor', () => {
+  it.each([
+    [1, 'maj', 'Db'], [1, 'min', 'C#'], [1, 'dim', 'C#'], [1, 'aug', 'Db'], [1, 'majb5', 'C#'],
+    [3, 'maj', 'Eb'], [3, 'min', 'Eb'], [3, 'dim', 'D#'], [3, 'aug', 'Eb'],
+    [6, 'maj', 'F#'], [6, 'min', 'F#'], [6, 'dim', 'F#'], [6, 'aug', 'Gb'], [6, 'majb5', 'F#'],
+    [8, 'maj', 'Ab'], [8, 'min', 'G#'], [8, 'dim', 'G#'], [8, 'aug', 'Ab'],
+    [10, 'maj', 'Bb'], [10, 'min', 'Bb'], [10, 'dim', 'A#'], [10, 'aug', 'Bb'],
+  ] as const)('spells pitch class %i as a %s root: %s', (pitchClass, quality, expected) => {
+    expect(rootNameFor(pitchClass, quality)).toBe(expected);
+  });
+
+  it.each([0, 2, 4, 5, 7, 9, 11])('keeps the natural name for pitch class %i (major and minor)', (pc: PitchClass) => {
+    expect(rootNameFor(pc, 'maj')).toBe(preferredNoteName(pc));
+    expect(rootNameFor(pc, 'min')).toBe(preferredNoteName(pc));
+    expect([noteName(pc, 'sharp'), noteName(pc, 'flat')]).toContain(rootNameFor(pc, 'maj'));
   });
 });
