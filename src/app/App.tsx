@@ -9,6 +9,7 @@ import { Fretboard } from '../ui/Fretboard';
 import { computeHighlights, DisplayMode } from '../ui/highlights';
 import { KeyExplorer } from '../ui/KeyExplorer';
 import { PracticePanel } from '../ui/PracticePanel';
+import { TriadExplorer } from '../ui/TriadExplorer';
 import {
   cycleOpenString,
   EMPTY_VOICING_STATE,
@@ -19,7 +20,7 @@ import {
   VoicingState,
 } from '../ui/voicingState';
 
-type Tab = 'notes' | 'chords' | 'key' | 'practice';
+type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'triads';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
@@ -97,6 +98,14 @@ export function App() {
         >
           Práctica
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'triads'}
+          onClick={() => setTab('triads')}
+        >
+          Tríadas
+        </button>
       </div>
 
       <div className="controls">
@@ -110,7 +119,7 @@ export function App() {
             onModeChange={setMode}
           />
         )}
-        {(tab === 'key' || tab === 'practice') && (
+        {(tab === 'key' || tab === 'practice' || tab === 'triads') && (
           <LabelModeControl mode={mode} onModeChange={setMode} />
         )}
         <FretCountControl fretCount={fretCount} onFretCountChange={changeFretCount} />
@@ -128,6 +137,8 @@ export function App() {
       )}
 
       {tab === 'practice' && <PracticePanel labelMode={mode} fretCount={fretCount} />}
+
+      {tab === 'triads' && <TriadExplorer labelMode={mode} fretCount={fretCount} />}
 
       {tab === 'chords' && (
         <>

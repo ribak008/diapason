@@ -201,3 +201,60 @@ describe('App', () => {
     }
   });
 });
+
+describe('App triad explorer', () => {
+  it('adds "Tríadas" as the fifth tab, after the four that already existed', () => {
+    const { getAllByRole } = render(<App />);
+    expect(getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Notas y escalas',
+      'Detector de acordes',
+      'Explorador de tonalidad',
+      'Práctica',
+      'Tríadas',
+    ]);
+  });
+
+  it('opens the explorer with the three inversions of C major and the shared label and fret controls', () => {
+    const { container, getByRole, getByLabelText, queryByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
+    expect(getByRole('tab', { name: 'Tríadas' }).getAttribute('aria-selected')).toBe('true');
+    expect(
+      [...container.querySelectorAll('.shape-tag')].map((tag) => tag.textContent),
+    ).toEqual(['Posición fundamental', 'Primera inversión', 'Segunda inversión']);
+    expect(container.querySelectorAll('.note-dot')).toHaveLength(9);
+    expect(getByLabelText('Raíz')).toBeTruthy();
+    expect(getByLabelText('Tipo de acorde')).toBeTruthy();
+    expect(getByLabelText('Grupo de cuerdas')).toBeTruthy();
+    expect(getByLabelText('Etiquetas')).toBeTruthy();
+    expect(getByLabelText('Trastes')).toBeTruthy();
+    expect(queryByLabelText('Nota raíz')).toBeNull();
+    expect(container.querySelectorAll('.fretboard .hit')).toHaveLength(0);
+  });
+
+  it('follows the label mode and the fret count chosen in the app', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
+    fireEvent.change(getByLabelText('Etiquetas'), { target: { value: 'degrees' } });
+    expect(
+      new Set([...container.querySelectorAll('.note-dot text')].map((t) => t.textContent)),
+    ).toEqual(new Set(['1', '3', '5']));
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(3);
+    fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(6);
+    expect(container.querySelectorAll('.fret-number')).toHaveLength(24);
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    expect((getByLabelText('Etiquetas') as HTMLSelectElement).value).toBe('degrees');
+    expect((getByLabelText('Trastes') as HTMLSelectElement).value).toBe('24');
+  });
+
+  it('leaves the other tabs as they were', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
+    fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
+    expect(container.querySelectorAll('.shape-tag, .shape-outline, .triad-explorer')).toHaveLength(0);
+    expect(getByLabelText('Cuerda 5 (A), traste 3')).toBeTruthy();
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    expect(getByLabelText('Nota raíz')).toBeTruthy();
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(0);
+  });
+});

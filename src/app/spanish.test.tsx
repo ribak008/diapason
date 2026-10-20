@@ -150,6 +150,35 @@ describe('the practice tab is in Spanish', () => {
   });
 });
 
+describe('the triad explorer tab is in Spanish', () => {
+  it('has no English words in the tab, for every chord type, string set, label mode and fret count', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
+    expectNoEnglish(container, 'triad tab (default)');
+    for (const fretCount of ['12', '24']) {
+      fireEvent.change(getByLabelText('Trastes'), { target: { value: fretCount } });
+      for (const mode of ['names', 'degrees', 'intervals']) {
+        fireEvent.change(getByLabelText('Etiquetas'), { target: { value: mode } });
+        for (const quality of ['maj', 'min', 'dim', 'aug', 'majb5']) {
+          fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: quality } });
+          for (const set of ['0', '1', '2', '3']) {
+            fireEvent.change(getByLabelText('Grupo de cuerdas'), { target: { value: set } });
+            expectNoEnglish(container, `triad tab, ${fretCount} frets, ${mode}, ${quality}, set ${set}`);
+          }
+        }
+      }
+    }
+  });
+
+  it('has no English words in the empty-state line of an inversion without a shape', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
+    fireEvent.change(getByLabelText('Raíz'), { target: { value: '5' } }); // F major on strings 6-5-4 has no root position on 12 frets
+    expect(container.querySelectorAll('.triad-empty')).toHaveLength(1);
+    expectNoEnglish(container, 'triad tab (empty state)');
+  });
+});
+
 const OLD_ENGLISH = [
   'Guitar fretboard', 'Mode', 'Key information', 'Interval', 'Function', 'Tonic', 'Dominant',
   'Subdominant', 'Note names', '1st inversion', 'Other bass note', 'Ideas on V',
@@ -161,6 +190,8 @@ const OLD_ENGLISH = [
   'Label', 'Also written as', 'Leading tone',
   'Show answer', 'Next', 'Practice', 'Correct', 'Wrong', 'Score: 3 of 5', 'Diminished chord',
   'Augmented chord',
+  'Triad explorer', 'Chord type', 'String set', 'Strings 6-5-4',
+  'No shape within 5 frets for the first inversion on this string set.',
 ];
 
 const SPANISH = [
@@ -179,6 +210,8 @@ const SPANISH = [
   'Inversiones', 'Respuesta', 'Nota en el bajo: D', 'Aciertos: 3 de 5', 'Cuerda 5 (A), nota D',
   'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
   'Ejercicio de práctica', 'Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).',
+  'Raíz', 'Tipo de acorde', 'Grupo de cuerdas', 'Cuerdas 6-5-4', 'Explorador de tríadas', 'Mayor con 5.ª bemol',
+  'Sin forma de hasta 5 trastes para la primera inversión en este grupo de cuerdas.',
 ];
 
 function definitionList(term: string): HTMLElement {
