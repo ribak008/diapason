@@ -13,6 +13,19 @@ describe('Fretboard', () => {
     expect(container.querySelectorAll('.fret-number')).toHaveLength(12);
   });
 
+  it('places fret numbers below the pink ring of the lowest string and inside the viewBox', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} />);
+    const boardHeight = 150;
+    const numberY = Number(container.querySelector('.fret-number')!.getAttribute('y'));
+    expect(numberY).toBe(boardHeight + 26);
+    const [, minY = 0, , height = 0] = container
+      .querySelector('svg')!
+      .getAttribute('viewBox')!
+      .split(' ')
+      .map(Number);
+    expect(minY + height).toBeGreaterThanOrEqual(numberY + 4);
+  });
+
   it('draws one marker label per highlighted position', () => {
     const { container, getByText } = render(
       <Fretboard

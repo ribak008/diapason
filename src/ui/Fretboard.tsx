@@ -17,6 +17,8 @@ const PAD_LEFT = 50;
 const PAD_RIGHT = 20;
 const PAD_TOP = 24;
 const PAD_BOTTOM = 36;
+// Clears the pink ring on the lowest string (reaches about +15.25 below the board).
+const FRET_NUMBER_Y_OFFSET = 26;
 const DOT_RADIUS = 12;
 const RING_RADIUS = DOT_RADIUS + 2;
 const HIT_HEIGHT = 24;
@@ -117,7 +119,7 @@ export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }:
       ))}
 
       {fretLabelFrets(fretCount).map((fret) => (
-        <text key={`num-${fret}`} className="fret-number" x={centerX(fret)} y={BOARD_HEIGHT + 22}>
+        <text key={`num-${fret}`} className="fret-number" x={centerX(fret)} y={BOARD_HEIGHT + FRET_NUMBER_Y_OFFSET}>
           {fret}
         </text>
       ))}
