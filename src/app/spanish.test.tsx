@@ -185,7 +185,7 @@ describe('the practice tab is in Spanish', () => {
     const { container, getByRole, getByLabelText } = render(
       <PracticePanel labelMode="names" fretCount={12} random={() => 0.25} />,
     );
-    expect(container.querySelector('.practice-title')?.textContent).toBe('Cuerda 5 (A), nota C');
+    expect(container.querySelector('.practice-title')?.textContent).toBe('Cuerda 5, nota C');
     for (const name of ['Cuerda 5 (A), traste 3', 'Cuerda 4 (D), traste 1', 'Cuerda 3 (G), al aire']) {
       fireEvent.click(getByLabelText(name));
     }
@@ -294,7 +294,7 @@ const SPANISH = [
   'Práctica', 'Mostrar respuesta', 'Comprobar', 'Correcto.', 'Siguiente', 'Tipos de acorde',
   'Incorrecto. Corrige las notas y vuelve a comprobar, o pulsa «Mostrar respuesta».',
   'Marca en el diapasón las tres notas de la tríada y pulsa «Comprobar».',
-  'Inversiones', 'Respuesta', 'Nota en el bajo: D', 'Aciertos: 3 de 5', 'Cuerda 5 (A), nota D',
+  'Inversiones', 'Respuesta', 'Nota en el bajo: D', 'Aciertos: 3 de 5', 'Cuerda 5, nota D',
   'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
   'Ejercicio de práctica', 'Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).',
   'Raíz', 'Tipo de acorde', 'Grupo de cuerdas', 'Cuerdas 6-5-4', 'Explorador de tríadas', 'Mayor con 5.ª bemol',

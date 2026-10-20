@@ -10,6 +10,8 @@
   --root: #ffb347;
   --dot: #8ee0a1;
   --mark: #ff6fb5;
+  --hl-note: var(--gold);
+  --hl-quality: var(--accent);
 }
 
 * { box-sizing: border-box; }
@@ -135,6 +137,8 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .practice-prompt { padding: 16px; background: var(--panel); border-radius: 8px; }
 .practice-title { margin: 0; font-size: 2rem; font-weight: 700; }
 .practice-body { margin: 4px 0 0; font-size: 1.2rem; color: var(--muted); }
+.hl-note { color: var(--hl-note); }
+.hl-quality { color: var(--hl-quality); font-weight: 700; }
 .practice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .practice-actions button {
   background: var(--panel); color: var(--text); border: 1px solid var(--line);

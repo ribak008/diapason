@@ -190,7 +190,7 @@ describe('App', () => {
     try {
       const { container, getByRole, getByLabelText } = render(<App />);
       fireEvent.click(getByRole('tab', { name: 'Práctica' }));
-      expect(container.querySelector('.practice-title')?.textContent).toBe('Cuerda 5 (A), nota D');
+      expect(container.querySelector('.practice-title')?.textContent).toBe('Cuerda 5, nota D');
       expect(container.querySelector('.practice-body')?.textContent).toBe(
         'Acorde mayor, posición fundamental',
       );

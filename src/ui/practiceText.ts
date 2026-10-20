@@ -29,17 +29,35 @@ const BASS_DESCRIPTIONS: Readonly<Record<string, string>> = {
 
 export const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** "Cuerda 5 (A), nota D": the string (guitarist numbering), its open note, and the chord root. */
+/** The title split so the requested note can be highlighted: `{ head: "Cuerda 5, nota ", note: "D" }`. */
+export function promptTitleParts(prompt: PracticePrompt): { head: string; note: string } {
+  return { head: `Cuerda ${prompt.stringNumber}, nota `, note: prompt.note };
+}
+
+/** "Cuerda 5, nota D": the string (guitarist numbering) and the chord root. */
 export function promptTitle(prompt: PracticePrompt): string {
-  return `Cuerda ${prompt.stringNumber} (${prompt.openNote}), nota ${prompt.note}`;
+  const { head, note } = promptTitleParts(prompt);
+  return head + note;
+}
+
+/** The body split so the chord quality can be highlighted: `{ head: "Acorde ", quality: "mayor", tail: ", primera inversión (...)" }`. */
+export function promptBodyParts(
+  prompt: PracticePrompt,
+  bass: ChordTone,
+): { head: string; quality: string; tail: string } {
+  const base = `, ${INVERSION_NAMES[prompt.inversion]}`;
+  const description = prompt.inversion === 'root' ? undefined : BASS_DESCRIPTIONS[bass.degree];
+  return {
+    head: 'Acorde ',
+    quality: QUALITY_NAMES[prompt.quality],
+    tail: description ? `${base} (${description} en el bajo)` : base,
+  };
 }
 
 /** "Acorde mayor, primera inversión (la 3.ª mayor en el bajo)"; the hint appears only for inversions. */
 export function promptBody(prompt: PracticePrompt, bass: ChordTone): string {
-  const base = `Acorde ${QUALITY_NAMES[prompt.quality]}, ${INVERSION_NAMES[prompt.inversion]}`;
-  if (prompt.inversion === 'root') return base;
-  const description = BASS_DESCRIPTIONS[bass.degree];
-  return description ? `${base} (${description} en el bajo)` : base;
+  const { head, quality, tail } = promptBodyParts(prompt, bass);
+  return head + quality + tail;
 }
 
 /** "Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1)."; string numbers in guitarist numbering, lowest string first. */

@@ -10,7 +10,9 @@ import {
   emptyShapeText,
   markLegend,
   promptBody,
+  promptBodyParts,
   promptTitle,
+  promptTitleParts,
   stringSetLabel,
 } from './practiceText';
 
@@ -34,9 +36,26 @@ describe('practice wording', () => {
     expect(capitalize('mayor con 5.ª bemol')).toBe('Mayor con 5.ª bemol');
   });
 
-  it('writes the title with the string number, its open note and the root', () => {
-    expect(promptTitle(buildPrompt(1, 5, 'maj', 'root'))).toBe('Cuerda 5 (A), nota D');
-    expect(promptTitle(buildPrompt(4, 3, 'maj', 'root'))).toBe('Cuerda 2 (B), nota D');
+  it('writes the title with the string number and the root, without the open note', () => {
+    expect(promptTitle(buildPrompt(1, 5, 'maj', 'root'))).toBe('Cuerda 5, nota D');
+    expect(promptTitle(buildPrompt(4, 3, 'maj', 'root'))).toBe('Cuerda 2, nota D');
+  });
+
+  it('splits the title into a head and the requested note', () => {
+    expect(promptTitleParts(buildPrompt(1, 5, 'maj', 'root'))).toEqual({ head: 'Cuerda 5, nota ', note: 'D' });
+  });
+
+  it('splits the body so the chord quality can be highlighted', () => {
+    const prompt = buildPrompt(1, 5, 'maj', 'first');
+    const bass = answerFor(prompt).bass;
+    const parts = promptBodyParts(prompt, bass);
+    expect(parts).toEqual({ head: 'Acorde ', quality: 'mayor', tail: ', primera inversión (la 3.ª mayor en el bajo)' });
+    expect(parts.head + parts.quality + parts.tail).toBe(promptBody(prompt, bass));
+  });
+
+  it('highlights a multi-word quality as one piece', () => {
+    const prompt = buildPrompt(1, 5, 'majb5', 'root');
+    expect(promptBodyParts(prompt, answerFor(prompt).bass).quality).toBe('mayor con 5.ª bemol');
   });
 
   it('writes the body, with the bass hint only for inversions', () => {

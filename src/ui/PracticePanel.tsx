@@ -23,8 +23,8 @@ import {
   QUALITY_NAMES,
   capitalize,
   markLegend,
-  promptBody,
-  promptTitle,
+  promptBodyParts,
+  promptTitleParts,
   stringSetLabel,
 } from './practiceText';
 import { ToneList } from './ToneList';
@@ -134,11 +134,21 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
     setCounted(false);
   };
 
+  const titleParts = promptTitleParts(prompt);
+  const bodyParts = promptBodyParts(prompt, answer.bass);
+
   return (
     <section className="practice" aria-label="Ejercicio de práctica">
       <div className="practice-prompt">
-        <p className="practice-title">{promptTitle(prompt)}</p>
-        <p className="practice-body">{promptBody(prompt, answer.bass)}</p>
+        <p className="practice-title">
+          {titleParts.head}
+          <span className="hl-note">{titleParts.note}</span>
+        </p>
+        <p className="practice-body">
+          {bodyParts.head}
+          <span className="hl-quality">{bodyParts.quality}</span>
+          {bodyParts.tail}
+        </p>
       </div>
 
       <div className="practice-actions">

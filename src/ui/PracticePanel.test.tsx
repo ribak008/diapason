@@ -39,9 +39,16 @@ const dotLabels = (container: HTMLElement, selector = '.note-dot text') =>
 describe('PracticePanel', () => {
   it('shows the prompt', () => {
     const { container } = renderPanel();
-    expect(text(container, '.practice-title')).toBe('Cuerda 5 (A), nota D');
+    expect(text(container, '.practice-title')).toBe('Cuerda 5, nota D');
     expect(text(container, '.practice-body')).toBe('Acorde mayor, posición fundamental');
     expect(text(container, '.practice-score')).toBe('Aciertos: 0 de 0');
+  });
+
+  it('wraps the requested note and the chord quality in highlight spans', () => {
+    const { container } = renderPanel();
+    expect(text(container, '.practice-title .hl-note')).toBe('D');
+    expect(text(container, '.practice-body .hl-quality')).toBe('mayor');
+    expect(text(container, '.practice-title')).toBe('Cuerda 5, nota D');
   });
 
   it('hides the answer and the fretboard notes until revealed', () => {
@@ -76,7 +83,7 @@ describe('PracticePanel', () => {
     const { container, getByRole } = renderPanel();
     fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
     fireEvent.click(getByRole('button', { name: 'Siguiente' }));
-    expect(text(container, '.practice-title')).toBe('Cuerda 2 (B), nota D');
+    expect(text(container, '.practice-title')).toBe('Cuerda 2, nota D');
     expect(text(container, '.practice-body')).toBe(
       'Acorde disminuido, primera inversión (la 3.ª menor en el bajo)',
     );
@@ -149,9 +156,9 @@ describe('PracticePanel', () => {
     const values = [0.25, 0.423, 0, 0, 0.75, 0.269, 0.5, 0.4, 0.5, 0.5, 0, 0];
     const { container, getByLabelText, getByRole } = renderPanel(values);
     for (const name of ['Cuerdas 6-5-4', 'Cuerdas 5-4-3', 'Cuerdas 4-3-2']) fireEvent.click(getByLabelText(name));
-    expect(text(container, '.practice-title')).toBe('Cuerda 5 (A), nota D');
+    expect(text(container, '.practice-title')).toBe('Cuerda 5, nota D');
     fireEvent.click(getByRole('button', { name: 'Siguiente' }));
-    expect(text(container, '.practice-title')).toBe('Cuerda 3 (G), nota Db');
+    expect(text(container, '.practice-title')).toBe('Cuerda 3, nota Db');
     expect(text(container, '.practice-body')).toBe('Acorde mayor, posición fundamental');
   });
 });
@@ -345,7 +352,7 @@ describe('PracticePanel click answers', () => {
     press(panel, 'Comprobar');
     expect(score(panel)).toBe('Aciertos: 0 de 1');
     press(panel, 'Siguiente');
-    expect(text(panel.container, '.practice-title')).toBe('Cuerda 2 (B), nota D');
+    expect(text(panel.container, '.practice-title')).toBe('Cuerda 2, nota D');
     click(panel, SECOND_TRIAD);
     press(panel, 'Comprobar');
     expect(score(panel)).toBe('Aciertos: 1 de 2');
@@ -407,7 +414,7 @@ describe('PracticePanel click answers', () => {
   it('accepts an open string clicked in the open column', () => {
     // String 6 (E), fret 3 = G, major, root position: G B D with the D string open.
     const panel = renderPanel([0, 0.25, 0, 0]);
-    expect(text(panel.container, '.practice-title')).toBe('Cuerda 6 (E), nota G');
+    expect(text(panel.container, '.practice-title')).toBe('Cuerda 6, nota G');
     click(panel, [
       { string: 0, fret: 3 },
       { string: 1, fret: 2 },
