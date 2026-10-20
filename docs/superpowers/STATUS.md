@@ -1,6 +1,6 @@
 # Diappason: status and handoff
 
-Written: 2026-10-19; updated 2026-10-20 on branch `feat/practice-clicks` (the top of the branch stack, so it contains everything built).
+Written: 2026-10-19; updated 2026-10-20 on branch `feat/rename-diappason` (the top of the branch stack, so it contains everything built). Released as `v0.1.0` and merged to `main` on 2026-10-20.
 Purpose: let a fresh session (or the owner) continue without any chat history. Read this first, then the spec and plan of whatever you work on.
 
 Documentation map: [README.md](../../README.md) (what the app is, quick start, conventions), [CHANGELOG.md](../../CHANGELOG.md) (what changed per version) and [docs/MAINTENANCE.md](../MAINTENANCE.md) (how to verify, extend, upgrade and release).
@@ -22,11 +22,11 @@ npx tsc --noEmit
 npm run build
 ```
 
-Current state on `feat/practice-clicks`: 29 test files, 876 tests pass (`feat/chord-builder` had 823, `feat/aug-dim-ideas` had 746, `feat/triad-explorer` had 720, `feat/practice-triad-marking` had 650); `tsc` clean; build ok. Nobody has looked at the app in a browser yet (agents cannot); owner acceptance is pending.
+Current state on `main` (`v0.1.0`): 29 test files, 881 tests pass (`feat/practice-clicks` had 880, `feat/chord-builder` had 823, `feat/aug-dim-ideas` had 746, `feat/triad-explorer` had 720, `feat/practice-triad-marking` had 650); `tsc` clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
 
-## 3. The branch stack (nothing is merged to `main`)
+## 3. The branch stack (all merged to `main` in `v0.1.0`)
 
-`main` only holds the first design spec and plan (`ce38d5b`). Each branch below is built on the previous one, and every one is pushed to `origin`.
+Before the `v0.1.0` release `main` held only the Vite scaffold, the early core and the first design spec and plan (`ce38d5b`); the stack below was merged into it by fast-forward on 2026-10-20, so `main` now equals the top branch. Each branch below was built on the previous one, and every one is pushed to `origin`. Branch names are kept for history; new work starts from `main`.
 
 | Order | Branch | Tip when written | What it adds | Tests |
 |---|---|---|---|---|
@@ -163,7 +163,7 @@ Content and wording (all are taste or teaching choices, not errors):
 
 ## 10. How to resume in a new session
 
-1. `git switch feat/practice-clicks` and `git pull`; run `npm test` to confirm the baseline (29 files / 876 tests).
+1. `git switch main` and `git pull`; run `npm test` to confirm the baseline (29 files / 881 tests).
 2. Read this file, then the Progress log at the end of the relevant plan.
 3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.4 (progreso guardado de la práctica)", or give the owner's answers to section 9.
 4. Follow the process in section 6. New work starts with a spec, not with code.

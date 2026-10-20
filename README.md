@@ -75,4 +75,4 @@ Tests sit next to the file they test (`foo.ts` and `foo.test.ts`). Tests that ne
 
 ## Current status
 
-Version 0.1.0. All six tabs are built and tested. The work lives on a stack of feature branches that has not been merged to `main` yet; the top branch contains everything. The owner has not yet reviewed the app in a browser, and the Tauri desktop app is blocked on installing Rust and the Visual Studio Build Tools. See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
+Version 0.1.0 (tag `v0.1.0`, on `main`). All six tabs are built and tested. The feature branches that built it are kept on `origin` for history. The owner has tried the app in a browser, but the acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9), and the Tauri desktop app is blocked on installing Rust and the Visual Studio Build Tools. See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.

@@ -6,10 +6,9 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 Pending work, as listed in `docs/superpowers/STATUS.md`:
 
-- Merge the stack of feature branches into `main` (nothing is merged yet; this is done together with the 0.1.0 release).
 - Saved progress in Práctica (score and history kept between sessions).
 - Tauri desktop app and Windows installer. Blocked until Rust (rustup) and the Visual Studio Build Tools (C++ workload) are installed.
-- Owner acceptance: the owner has not yet reviewed the app in a browser. The open questions are numbered 1-37 in `docs/superpowers/STATUS.md`, section 9.
+- Owner acceptance: the owner has tried the app in a browser, but the open questions (numbered 1-37 in `docs/superpowers/STATUS.md`, section 9) still wait for answers.
 
 ## [0.1.0] - 2026-10-20
 
