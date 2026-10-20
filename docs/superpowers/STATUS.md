@@ -10,7 +10,7 @@ Documentation map: [README.md](../../README.md) (what the app is, quick start, c
 Everything built so far is recorded in this file, in `CHANGELOG.md` and in the plans' Progress logs. To resume without chat history:
 
 - `main` holds `v0.1.0` (six tabs, 881 tests), pushed to `origin` with its tag.
-- `feat/desktop-app` (31 test files, 894 tests) adds the Tauri desktop shell and the Windows installer. It is committed locally and **not merged to `main` and not pushed to `origin`** unless a later note below says so. The owner installed the installer on 2026-10-20.
+- `feat/desktop-app` (31 test files, 894 tests) adds the Tauri desktop shell and the Windows installer. It is pushed to `origin` (2026-10-20) but **not merged to `main`**, and it has no release tag yet. The owner installed the installer on 2026-10-20.
 - Next steps, in order: (1) the owner finishes the acceptance checks (A.11) and answers the open questions (section 9); (2) merge `feat/desktop-app` into `main`, update the version in `package.json` and `CHANGELOG.md`, tag it (see `docs/MAINTENANCE.md`, release section) and push; (3) saved progress in Práctica (B.4); (4) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
 - Pushing to `origin`, merging into `main` and creating tags need the owner's explicit permission each time (the auto-mode classifier blocked them once until the owner said yes).
 - Rules for the next session: Superpowers flow (one question at a time, spec, approval, plan, subagent-driven execution), neutral Spanish with tú in the UI and in chat (never voseo), code and docs in English, no AI attribution in commits.
