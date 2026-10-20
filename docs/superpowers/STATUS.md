@@ -18,7 +18,7 @@ npx tsc --noEmit
 npm run build
 ```
 
-Current state on `feat/practice-triad-marking`: 25 test files, 649 tests pass (`feat/practice` had 599); `tsc` clean; build ok. Nobody has looked at the app in a browser yet (agents cannot); owner acceptance is pending.
+Current state on `feat/practice-triad-marking`: 25 test files, 650 tests pass (`feat/practice` had 599); `tsc` clean; build ok. Nobody has looked at the app in a browser yet (agents cannot); owner acceptance is pending.
 
 ## 3. The branch stack (nothing is merged to `main`)
 
@@ -32,7 +32,7 @@ Current state on `feat/practice-triad-marking`: 25 test files, 649 tests pass (`
 | 4 | `feat/spanish-ui` | `c69aa30` | Whole interface in Spanish, plural-aware wording, `lang="es"`, no-English guard test | 22 / 504 |
 | 5 | `feat/more-ideas` | `20423de` | **Spec only** (9 more augmented/diminished ideas); not implemented | (no code) |
 | 6 | `feat/practice` | `fe67f6c` | Guitarist string numbering, practice core and screen, fourth tab "Práctica", `majb5` chord quality | 25 / 599 |
-| 7 | `feat/practice-triad-marking` | (this branch) | Práctica answer marks, with a pink ring, the one closed triad on three adjacent strings that matches the prompt, plus a legend line; prompts with no such triad are no longer generated | 25 / 649 |
+| 7 | `feat/practice-triad-marking` | (this branch) | Práctica answer marks, with a pink ring, the one closed triad on three adjacent strings that matches the prompt, plus a legend line; prompts with no such triad are no longer generated; default fret count is now 12 | 25 / 650 |
 
 Integration is undecided. Suggested: merge in stack order (1 -> 7) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` has no code yet; if it is implemented later it will touch `src/core/harmony.ts` and tests that list ideas.
 
@@ -126,11 +126,11 @@ Content and wording (all are taste or teaching choices, not errors):
 16. Triad marking: is the pink ring readable on the real screen? If not, change `--mark` in `src/app/styles.css`.
 17. Triad marking: should the legend also list the frets (for example "traste 6, 6 y 4")?
 18. Follow-up, not adopted: voicings are capped at a span of 4 frets (5 counted inclusively), which removed 73 wide shapes such as E major root position from the open low E (`0 / 11 / 9`). Excluding open strings from the span (a real player uses them freely) would keep 26 more prompts (649 instead of 623). Adopt it?
-19. Triad marking: the pink ring on string 6 touches the fret numbers drawn below the board. Acceptable, or move the numbers down a few units?
+19. Resolved: the pink ring on string 6 touching the fret numbers was fixed by moving the numbers down (`FRET_NUMBER_Y_OFFSET = 26`). No decision needed.
 
 ## 10. How to resume in a new session
 
-1. `git switch feat/practice-triad-marking` and `git pull`; run `npm test` to confirm the baseline (25 files / 649 tests).
+1. `git switch feat/practice-triad-marking` and `git pull`; run `npm test` to confirm the baseline (25 files / 650 tests).
 2. Read this file, then the Progress log at the end of the relevant plan.
 3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.1 (ideas aumentadas/disminuidas)", or give the owner's answers to section 9.
 4. Follow the process in section 6. New work starts with a spec, not with code.
