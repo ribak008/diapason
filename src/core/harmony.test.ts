@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHORD_TEMPLATES } from './chords';
-import { HarmonyChord, buildChord, explanationFor, getDegrees } from './harmony';
+import { DegreeInfo, HarmonyChord, buildChord, explanationFor, getDegrees } from './harmony';
 import { CIRCLE_POSITIONS, KeyMode, getKey } from './keys';
 import { parseNote, pitchClassOf } from './notes';
 
@@ -160,6 +160,25 @@ const DOUBLE_ACCIDENTAL_CASES: readonly DoubleAccidentalCase[] = [
   [6, 'minor', 'V7', 'A#7', ['A#', 'C##', 'E#', 'G#'], null, null],
   [7, 'major', 'iv', 'Gbm', ['Gb', 'Bbb', 'Db'], null, null],
   [7, 'major', 'vii°7', 'Cdim7', ['C', 'Eb', 'Gb', 'Bbb'], null, null],
+  // The augmented and diminished ideas of the "more ideas" spec: single sharps, then fallbacks to a plain root.
+  [5, 'major', 'Iaug', 'Baug', ['B', 'D#', 'F##'], ['1', '3', '#5'], ['J1', 'M3', 'aug5']],
+  [6, 'major', 'Iaug', 'F#aug', ['F#', 'A#', 'C##'], null, null],
+  [2, 'major', '#II°7', 'E#dim7', ['E#', 'G#', 'B', 'D'], ['1', 'b3', 'b5', 'bb7'], ['J1', 'm3', 'dis5', 'dis7']],
+  [3, 'major', '#II°7', 'B#dim7', ['B#', 'D#', 'F#', 'A'], null, null],
+  [4, 'major', '#II°7', 'Gdim7', ['G', 'Bb', 'Db', 'Fb'], null, null],
+  [6, 'major', '#II°7', 'Adim7', ['A', 'C', 'Eb', 'Gb'], null, null],
+  [8, 'major', '#IV°7', 'Ddim7', ['D', 'F', 'Ab', 'Cb'], null, null],
+  [5, 'major', '#V°7', 'Gdim7', ['G', 'Bb', 'Db', 'Fb'], null, null],
+  [6, 'major', '#V°7', 'Ddim7', ['D', 'F', 'Ab', 'Cb'], null, null],
+  [5, 'minor', 'IIIaug', 'Baug', ['B', 'D#', 'F##'], null, null],
+  [6, 'minor', 'IIIaug', 'F#aug', ['F#', 'A#', 'C##'], null, null],
+  [4, 'minor', '#i°7', 'Ddim7', ['D', 'F', 'Ab', 'Cb'], null, null],
+  [5, 'minor', '#i°7', 'Adim7', ['A', 'C', 'Eb', 'Gb'], null, null],
+  [6, 'minor', '#i°7', 'Edim7', ['E', 'G', 'Bb', 'Db'], null, null],
+  [6, 'minor', '#III°7', 'Gdim7', ['G', 'Bb', 'Db', 'Fb'], null, null],
+  [4, 'minor', '#iv°7', 'Gdim7', ['G', 'Bb', 'Db', 'Fb'], null, null],
+  [5, 'minor', '#iv°7', 'Ddim7', ['D', 'F', 'Ab', 'Cb'], null, null],
+  [6, 'minor', '#iv°7', 'Adim7', ['A', 'C', 'Eb', 'Gb'], null, null],
 ];
 
 describe('getDegrees: all 24 keys', () => {
@@ -198,17 +217,21 @@ const C_MAJOR_IDEAS: ReadonlyArray<readonly [string, string, readonly string[]]>
   ['I6', 'C6', ['C', 'E', 'G', 'A']],
   ['I7', 'C7', ['C', 'E', 'G', 'Bb']],
   ['#I°7', 'C#dim7', ['C#', 'E', 'G', 'Bb']],
+  ['Iaug', 'Caug', ['C', 'E', 'G#']],
   ['ii7', 'Dm7', ['D', 'F', 'A', 'C']],
   ['II7', 'D7', ['D', 'F#', 'A', 'C']],
+  ['#II°7', 'D#dim7', ['D#', 'F#', 'A', 'C']],
   ['iii7', 'Em7', ['E', 'G', 'B', 'D']],
   ['III7', 'E7', ['E', 'G#', 'B', 'D']],
   ['IVmaj7', 'Fmaj7', ['F', 'A', 'C', 'E']],
   ['IVmaj7#11', 'Fmaj7#11', ['F', 'A', 'C', 'E', 'B']],
   ['iv', 'Fm', ['F', 'Ab', 'C']],
+  ['#IV°7', 'F#dim7', ['F#', 'A', 'C', 'Eb']],
   ['V7', 'G7', ['G', 'B', 'D', 'F']],
   ['Vsus4', 'Gsus4', ['G', 'C', 'D']],
   ['Vaug', 'Gaug', ['G', 'B', 'D#']],
   ['V9', 'G9', ['G', 'B', 'D', 'F', 'A']],
+  ['#V°7', 'G#dim7', ['G#', 'B', 'D', 'F']],
   ['vi7', 'Am7', ['A', 'C', 'E', 'G']],
   ['VI7', 'A7', ['A', 'C#', 'E', 'G']],
   ['viim7b5', 'Bm7b5', ['B', 'D', 'F', 'A']],
@@ -218,16 +241,34 @@ const C_MAJOR_IDEAS: ReadonlyArray<readonly [string, string, readonly string[]]>
 const A_MINOR_IDEAS: ReadonlyArray<readonly [string, string, readonly string[]]> = [
   ['im7', 'Am7', ['A', 'C', 'E', 'G']],
   ['im6', 'Am6', ['A', 'C', 'E', 'F#']],
+  ['#i°7', 'A#dim7', ['A#', 'C#', 'E', 'G']],
   ['iim7b5', 'Bm7b5', ['B', 'D', 'F', 'A']],
   ['IIImaj7', 'Cmaj7', ['C', 'E', 'G', 'B']],
   ['III7', 'C7', ['C', 'E', 'G', 'Bb']],
+  ['IIIaug', 'Caug', ['C', 'E', 'G#']],
+  ['#III°7', 'C#dim7', ['C#', 'E', 'G', 'Bb']],
   ['ivm7', 'Dm7', ['D', 'F', 'A', 'C']],
   ['IV7', 'D7', ['D', 'F#', 'A', 'C']],
+  ['#iv°7', 'D#dim7', ['D#', 'F#', 'A', 'C']],
   ['V7', 'E7', ['E', 'G#', 'B', 'D']],
   ['vm7', 'Em7', ['E', 'G', 'B', 'D']],
   ['VImaj7', 'Fmaj7', ['F', 'A', 'C', 'E']],
+  ['#VI°7', 'F#dim7', ['F#', 'A', 'C', 'Eb']],
   ['VII7', 'G7', ['G', 'B', 'D', 'F']],
   ['#vii°7', 'G#dim7', ['G#', 'B', 'D', 'F']],
+];
+
+/** The nine ideas added by the "more ideas" spec: mode, id, degree, label, where the chord tends to go. */
+const AUG_DIM_IDEAS: ReadonlyArray<readonly [KeyMode, string, number, string, string]> = [
+  ['major', 'major-1-aug', 1, 'Iaug', 'IV'],
+  ['major', 'major-2-passing-dim7', 2, '#II°7', 'iii'],
+  ['major', 'major-4-passing-dim7', 4, '#IV°7', 'V'],
+  ['major', 'major-5-passing-dim7', 5, '#V°7', 'vi'],
+  ['minor', 'minor-1-passing-dim7', 1, '#i°7', 'ii°'],
+  ['minor', 'minor-3-aug', 3, 'IIIaug', 'i'],
+  ['minor', 'minor-3-passing-dim7', 3, '#III°7', 'iv'],
+  ['minor', 'minor-4-passing-dim7', 4, '#iv°7', 'v'],
+  ['minor', 'minor-6-passing-dim7', 6, '#VI°7', 'VII'],
 ];
 
 const ideaRows = (position: number, mode: KeyMode) =>
@@ -244,9 +285,11 @@ describe('ideas', () => {
     expect(ideaRows(0, 'minor')).toEqual(A_MINOR_IDEAS);
   });
 
-  it('has the planned number of ideas per degree', () => {
-    expect(getDegrees(0, 'major').map((d) => d.ideas.length)).toEqual([4, 2, 2, 3, 4, 2, 2]);
-    expect(getDegrees(0, 'minor').map((d) => d.ideas.length)).toEqual([2, 1, 2, 2, 2, 1, 2]);
+  it('has the planned number of ideas per degree, in every key', () => {
+    for (const position of CIRCLE_POSITIONS) {
+      expect(getDegrees(position, 'major').map((d) => d.ideas.length), `major ${position}`).toEqual([5, 3, 2, 4, 5, 2, 2]);
+      expect(getDegrees(position, 'minor').map((d) => d.ideas.length), `minor ${position}`).toEqual([3, 1, 4, 3, 2, 2, 2]);
+    }
   });
 
   it('gives every idea a reason, and a unique id', () => {
@@ -264,8 +307,61 @@ describe('ideas', () => {
 
   it('keeps the planned "tends to" for the dominant ideas', () => {
     const v = getDegrees(0, 'major')[4]?.ideas;
-    expect(v?.map((i) => i.tendsTo)).toEqual(['I', 'V', 'I', 'I']);
-    expect(getDegrees(0, 'major')[0]?.ideas.map((i) => i.tendsTo)).toEqual([null, null, 'IV', 'ii']);
+    expect(v?.map((i) => i.tendsTo)).toEqual(['I', 'V', 'I', 'I', 'vi']);
+    expect(getDegrees(0, 'major')[0]?.ideas.map((i) => i.tendsTo)).toEqual([null, null, 'IV', 'ii', 'IV']);
+  });
+
+  it('adds the nine augmented and diminished ideas under their degree, each leading to a numeral of its key', () => {
+    for (const position of CIRCLE_POSITIONS) {
+      for (const [mode, id, degree, label, tendsTo] of AUG_DIM_IDEAS) {
+        const degrees = getDegrees(position, mode);
+        const where = `${getKey(position, mode).name} ${id}`;
+        const idea = (degrees[degree - 1] as DegreeInfo).ideas.find((i) => i.id === id);
+        expect(idea?.label, where).toBe(label);
+        expect(idea?.tendsTo, where).toBe(tendsTo);
+        const target = degrees.findIndex((d) => d.numeral === tendsTo);
+        expect(target, `${where}: "${tendsTo}" is not a numeral of the key`).toBeGreaterThanOrEqual(0);
+        if (label.includes('°7')) expect(target, where).toBe(degree);
+      }
+    }
+  });
+
+  it('writes a passing diminished chord a semitone below the chord it leads to, every note moving by step', () => {
+    for (const position of CIRCLE_POSITIONS) {
+      for (const [mode, id, degree, label] of AUG_DIM_IDEAS) {
+        if (!label.includes('°7')) continue;
+        const degrees = getDegrees(position, mode);
+        const where = `${getKey(position, mode).name} ${id}`;
+        const idea = (degrees[degree - 1] as DegreeInfo).ideas.find((i) => i.id === id) as HarmonyChord;
+        const next = degrees[degree] as DegreeInfo;
+        expect(pitchClassOf(idea.rootPitchClass + 1), where).toBe(next.triad.rootPitchClass);
+        const targetPitchClasses = next.triad.tones.map((t) => t.pitchClass);
+        for (const tone of idea.tones) {
+          const nearest = Math.min(
+            ...targetPitchClasses.map((pc) => {
+              const distance = pitchClassOf(pc - tone.pitchClass);
+              return Math.min(distance, 12 - distance);
+            }),
+          );
+          expect(nearest, `${where}: ${tone.note} is more than a whole step from ${next.triad.name}`).toBeLessThanOrEqual(2);
+        }
+      }
+    }
+  });
+
+  it('raises the fifth of the new augmented ideas a semitone into the chord they lead to', () => {
+    for (const position of CIRCLE_POSITIONS) {
+      for (const [mode, id, degree, label, tendsTo] of AUG_DIM_IDEAS) {
+        if (!label.includes('aug')) continue;
+        const degrees = getDegrees(position, mode);
+        const where = `${getKey(position, mode).name} ${id}`;
+        const idea = (degrees[degree - 1] as DegreeInfo).ideas.find((i) => i.id === id) as HarmonyChord;
+        const fifth = idea.tones[2];
+        expect(fifth?.degree, where).toBe('#5');
+        const target = degrees.find((d) => d.numeral === tendsTo) as DegreeInfo;
+        expect(target.triad.tones.map((t) => t.pitchClass), where).toContain(pitchClassOf((fifth?.pitchClass ?? 0) + 1));
+      }
+    }
   });
 
   it.each(CIRCLE_POSITIONS)('position %i: every idea is spelled consistently', (position) => {
@@ -349,6 +445,15 @@ const WHY_ES: ReadonlyArray<readonly [string, string]> = [
   ['major-5-aug', 'Sube la 5.ª un semitono, y esta sube hacia la 3.ª de I: una dominante tensa y algo misteriosa.'],
   ['minor-5-7', 'Sube la 7.ª un semitono (menor armónica): la nueva sensible sube hacia la tónica.'],
   ['minor-7-leading-dim7', 'Séptima disminuida de la sensible: contiene la 7.ª elevada, con una fuerte atracción hacia i.'],
+  ['major-1-aug', 'Sube la 5.ª de la tríada de tónica un semitono, y esta sube hacia la 3.ª de IV: una tónica inquieta que empuja hacia IV.'],
+  ['major-2-passing-dim7', 'Acorde disminuido de paso entre ii y iii: sus notas avanzan por grados conjuntos hacia iii.'],
+  ['major-4-passing-dim7', 'Acorde disminuido de paso entre IV y V: sus notas avanzan por grados conjuntos hacia V.'],
+  ['major-5-passing-dim7', 'Acorde disminuido de paso entre V y vi: sus notas avanzan por grados conjuntos hacia vi.'],
+  ['minor-1-passing-dim7', 'Acorde disminuido de paso entre i y ii°: sus notas avanzan por grados conjuntos hacia ii°.'],
+  ['minor-3-aug', 'Del menor armónico: su 5.ª aumentada es la sensible, que sube a la tónica de i, y todo el acorde conduce hacia i.'],
+  ['minor-3-passing-dim7', 'Acorde disminuido de paso entre III y iv: sus notas avanzan por grados conjuntos hacia iv.'],
+  ['minor-4-passing-dim7', 'Acorde disminuido de paso entre iv y v: sus notas avanzan por grados conjuntos hacia v.'],
+  ['minor-6-passing-dim7', 'Acorde disminuido de paso entre VI y VII: sus notas avanzan por grados conjuntos hacia VII.'],
 ];
 
 describe('ideas in Spanish', () => {

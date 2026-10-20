@@ -159,8 +159,8 @@ describe('KeyExplorer harmony', () => {
     const { container, getByLabelText } = renderExplorer();
     fireEvent.click(getByLabelText('Grado V'));
     const names = [...container.querySelectorAll('.idea-name')].map((n) => n.textContent);
-    expect(names).toEqual(['G7', 'Gsus4', 'Gaug', 'G9']);
-    expect(container.querySelectorAll('.idea-why')).toHaveLength(4);
+    expect(names).toEqual(['G7', 'Gsus4', 'Gaug', 'G9', 'G#dim7']);
+    expect(container.querySelectorAll('.idea-why')).toHaveLength(5);
     expect(container.querySelector('.idea-tends')?.textContent).toBe('Tiende a: I');
   });
 
@@ -168,6 +168,54 @@ describe('KeyExplorer harmony', () => {
     const { container, getByLabelText } = renderExplorer();
     fireEvent.click(getByLabelText('Grado I'));
     expect(container.querySelector('.idea-tends')?.textContent).toBe('Tiende a: estable, no necesita resolver');
+  });
+
+  it('ends the ideas of degree I with the augmented tonic, which tends to IV', () => {
+    const { container, getByLabelText } = renderExplorer();
+    fireEvent.click(getByLabelText('Grado I'));
+    const names = [...container.querySelectorAll('.idea-name')].map((n) => n.textContent);
+    expect(names).toEqual(['Cmaj7', 'C6', 'C7', 'C#dim7', 'Caug']);
+    const tends = [...container.querySelectorAll('.idea-tends')].map((n) => n.textContent);
+    expect(tends[4]).toBe('Tiende a: IV');
+  });
+
+  it('puts a passing diminished chord last under ii, IV and V of C major, leading to the next degree', () => {
+    const { container, getByLabelText } = renderExplorer();
+    for (const [grade, name, tends] of [
+      ['ii', 'D#dim7', 'iii'],
+      ['IV', 'F#dim7', 'V'],
+      ['V', 'G#dim7', 'vi'],
+    ] as const) {
+      fireEvent.click(getByLabelText(`Grado ${grade}`));
+      const items = [...container.querySelectorAll('.degree-ideas li')];
+      const last = items[items.length - 1];
+      expect(last?.querySelector('.idea-name')?.textContent, grade).toBe(name);
+      expect(last?.querySelector('.idea-tends')?.textContent, grade).toBe(`Tiende a: ${tends}`);
+      expect(last?.querySelector('.idea-why')?.textContent, grade).toContain('de paso');
+    }
+  });
+
+  it('lists the new ideas of A minor under their degrees and draws the augmented III', () => {
+    const { container, getByLabelText, getByRole } = renderExplorer(A_MINOR);
+    const namesAt = (grade: string) => {
+      fireEvent.click(getByLabelText(`Grado ${grade}`));
+      return [...container.querySelectorAll('.idea-name')].map((n) => n.textContent);
+    };
+    expect(namesAt('i')).toEqual(['Am7', 'Am6', 'A#dim7']);
+    expect(namesAt('iv')).toEqual(['Dm7', 'D7', 'D#dim7']);
+    expect(namesAt('VI')).toEqual(['Fmaj7', 'F#dim7']);
+    expect(namesAt('III')).toEqual(['Cmaj7', 'C7', 'Caug', 'C#dim7']);
+    fireEvent.click(getByRole('button', { name: 'IIIaug Caug' }));
+    expect(dotLabels(container)).toEqual(new Set(['C', 'E', 'G#']));
+    expect(dotLabels(container, '.note-dot.root text')).toEqual(new Set(['C']));
+  });
+
+  it('keeps a plain root for a passing diminished chord that would need a double sharp (F# major, ii)', () => {
+    const { container, getByLabelText, getByRole } = renderExplorer({ position: 6, mode: 'major' });
+    fireEvent.click(getByLabelText('Grado ii'));
+    fireEvent.click(getByRole('button', { name: '#II°7 Adim7' }));
+    expect(text(container, '.detail-name')).toBe('Adim7');
+    expect(dotLabels(container)).toEqual(new Set(['A', 'C', 'Eb', 'Gb']));
   });
 
   it('draws a chosen idea on the fretboard with only its root distinct', () => {

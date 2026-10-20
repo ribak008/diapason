@@ -98,7 +98,7 @@ describe('the interface is in Spanish', () => {
       'Grado vi',
       'Grado vii°',
     ]);
-    expect(clicked).toBe(19);
+    expect(clicked).toBe(23);
   });
 
   it('has no English words in any degree or idea of A minor', () => {
@@ -114,7 +114,34 @@ describe('the interface is in Spanish', () => {
       'Grado VI',
       'Grado VII',
     ]);
-    expect(clicked).toBe(12);
+    expect(clicked).toBe(17);
+  });
+
+  it('has no English words in any idea of F# major and D# minor, where raised roots fall back to plain names', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByLabelText('F# mayor, 6 sostenidos (también Gb mayor)'));
+    const major = sweepDegrees(container, getByLabelText, [
+      'Grado I',
+      'Grado ii',
+      'Grado iii',
+      'Grado IV',
+      'Grado V',
+      'Grado vi',
+      'Grado vii°',
+    ]);
+    expect(major).toBe(23);
+    fireEvent.click(getByLabelText('D# menor, 6 sostenidos (también Eb menor)'));
+    const minor = sweepDegrees(container, getByLabelText, [
+      'Grado i',
+      'Grado ii°',
+      'Grado III',
+      'Grado iv',
+      'Grado v',
+      'Grado VI',
+      'Grado VII',
+    ]);
+    expect(minor).toBe(17);
   });
 });
 
