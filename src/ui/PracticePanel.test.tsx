@@ -131,6 +131,35 @@ describe('PracticePanel', () => {
       'Acorde aumentado, segunda inversión (la 5.ª aumentada en el bajo)',
     );
   });
+
+  it('starts with the four string sets enabled', () => {
+    const { getByLabelText } = renderPanel();
+    for (const name of ['Cuerdas 6-5-4', 'Cuerdas 5-4-3', 'Cuerdas 4-3-2', 'Cuerdas 3-2-1']) {
+      expect((getByLabelText(name) as HTMLInputElement).checked, name).toBe(true);
+    }
+  });
+
+  it('never lets the string set group become empty', () => {
+    const { getByLabelText } = renderPanel();
+    const names = ['Cuerdas 6-5-4', 'Cuerdas 5-4-3', 'Cuerdas 4-3-2', 'Cuerdas 3-2-1'];
+    for (const name of names) fireEvent.click(getByLabelText(name));
+    const checked = names.filter((name) => (getByLabelText(name) as HTMLInputElement).checked);
+    expect(checked).toEqual(['Cuerdas 3-2-1']);
+    fireEvent.click(getByLabelText('Cuerdas 5-4-3'));
+    expect((getByLabelText('Cuerdas 5-4-3') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('applies a changed string set to the NEXT prompt and skips prompts on the disabled sets', () => {
+    // Prompt 1: D major on strings 5-4-3. Without a restriction, prompt 2 would be D diminished (string 2 (B), strings 4-3-2);
+    // with only strings 3-2-1 enabled that draw is rejected and the next one is used: G string, fret 6, root position.
+    const values = [0.25, 0.423, 0, 0, 0.75, 0.269, 0.5, 0.4, 0.5, 0.5, 0, 0];
+    const { container, getByLabelText, getByRole } = renderPanel(values);
+    for (const name of ['Cuerdas 6-5-4', 'Cuerdas 5-4-3', 'Cuerdas 4-3-2']) fireEvent.click(getByLabelText(name));
+    expect(text(container, '.practice-title')).toBe('Cuerda 5 (A), nota D');
+    fireEvent.click(getByRole('button', { name: 'Siguiente' }));
+    expect(text(container, '.practice-title')).toBe('Cuerda 3 (G), nota Db');
+    expect(text(container, '.practice-body')).toBe('Acorde mayor, posición fundamental');
+  });
 });
 
 describe('PracticePanel triad marking', () => {

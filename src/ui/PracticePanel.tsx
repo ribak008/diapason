@@ -5,6 +5,7 @@ import {
   PRACTICE_QUALITIES,
   PracticePrompt,
   PracticeSettings,
+  TRIAD_STRING_SETS,
   answerFor,
   generatePrompt,
   triadVoicing,
@@ -12,7 +13,15 @@ import {
 import { STANDARD_GUITAR } from '../core/tuning';
 import { Fretboard } from './Fretboard';
 import { DisplayMode, computeChordHighlights } from './highlights';
-import { INVERSION_NAMES, QUALITY_NAMES, capitalize, markLegend, promptBody, promptTitle } from './practiceText';
+import {
+  INVERSION_NAMES,
+  QUALITY_NAMES,
+  capitalize,
+  markLegend,
+  promptBody,
+  promptTitle,
+  stringSetLabel,
+} from './practiceText';
 import { ToneList } from './ToneList';
 
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
@@ -133,6 +142,24 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
               }
             />
             {capitalize(INVERSION_NAMES[inversion])}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="practice-settings">
+        <legend>Grupo de cuerdas</legend>
+        {TRIAD_STRING_SETS.map((stringSet) => (
+          <label key={stringSet}>
+            <input
+              type="checkbox"
+              checked={settings.stringSets.includes(stringSet)}
+              onChange={() =>
+                setSettings((s) => ({
+                  ...s,
+                  stringSets: toggle(TRIAD_STRING_SETS, s.stringSets, stringSet),
+                }))
+              }
+            />
+            {stringSetLabel(stringSet)}
           </label>
         ))}
       </fieldset>
