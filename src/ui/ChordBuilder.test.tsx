@@ -30,7 +30,7 @@ describe('ChordBuilder', () => {
     pick(getByLabelText, 'Oncena', 'natural');
     const status = container.querySelectorAll('[role="status"]');
     expect(status).toHaveLength(1);
-    expect(status[0].classList.contains('builder-warning')).toBe(true);
+    expect(status[0]?.classList.contains('builder-warning')).toBe(true);
     pick(getByLabelText, 'Oncena', 'none');
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(0);
   });
