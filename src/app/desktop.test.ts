@@ -1,5 +1,6 @@
 import indexHtml from '../../index.html?raw';
 import packageText from '../../package.json?raw';
+import capabilityText from '../../src-tauri/capabilities/default.json?raw';
 import cargoText from '../../src-tauri/Cargo.toml?raw';
 import tauriText from '../../src-tauri/tauri.conf.json?raw';
 import { describe, expect, it } from 'vitest';
@@ -11,11 +12,17 @@ interface TauriConfig {
   identifier: string;
   build: { frontendDist: string; devUrl: string; beforeDevCommand: string };
   app: { windows: { title: string }[]; security: { csp: string } };
-  bundle: { active: boolean; targets: string[]; windows: { nsis: { installMode: string } } };
+  bundle: {
+    active: boolean;
+    publisher: string;
+    targets: string[];
+    windows: { nsis: { installMode: string; languages: string[] } };
+  };
 }
 
 const pkg = JSON.parse(packageText) as { name: string; version: string };
 const tauri = JSON.parse(tauriText) as TauriConfig;
+const capability = JSON.parse(capabilityText) as { permissions: string[] };
 
 describe('desktop shell configuration', () => {
   it('takes the version from package.json, which holds a semantic version', () => {
@@ -40,7 +47,17 @@ describe('desktop shell configuration', () => {
     expect(tauri.bundle.active).toBe(true);
     expect(tauri.bundle.targets).toEqual(['nsis']);
     expect(tauri.bundle.windows.nsis.installMode).toBe('currentUser');
+    expect(tauri.bundle.windows.nsis.languages).toEqual(['Spanish']);
     expect(tauri.build.frontendDist).toBe('../dist');
+  });
+
+  it('uses a desktop identifier and a publisher distinct from the product name', () => {
+    expect(tauri.identifier).toBe('com.diappason.desktop');
+    expect(tauri.bundle.publisher).toBe('Diappason');
+  });
+
+  it('grants the main window only the core default permissions', () => {
+    expect(capability.permissions).toEqual(['core:default']);
   });
 
   it('keeps the dev server on the fixed port the shell waits for', () => {
