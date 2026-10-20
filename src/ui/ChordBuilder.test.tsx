@@ -24,6 +24,17 @@ const DEFAULT_DOTS_24 = 39;
 const NATURAL_11_WARNING = 'La 11.ª natural choca con la 3.ª mayor del acorde. Prueba con la 11.ª sostenida.';
 
 describe('ChordBuilder', () => {
+  it('announces the clash warning as a status region and renders none without a warning', () => {
+    const { container, getByLabelText } = renderBuilder();
+    expect(container.querySelectorAll('[role="status"]')).toHaveLength(0);
+    pick(getByLabelText, 'Oncena', 'natural');
+    const status = container.querySelectorAll('[role="status"]');
+    expect(status).toHaveLength(1);
+    expect(status[0].classList.contains('builder-warning')).toBe(true);
+    pick(getByLabelText, 'Oncena', 'none');
+    expect(container.querySelectorAll('[role="status"]')).toHaveLength(0);
+  });
+
   it('starts with C major: its name as a heading, three tones, no warning and no extension chosen', () => {
     const { container, getByLabelText, getByRole } = renderBuilder();
     expect((getByLabelText('Raíz') as HTMLSelectElement).value).toBe('0');

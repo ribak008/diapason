@@ -138,7 +138,7 @@ export function ChordBuilder({ labelMode, fretCount }: ChordBuilderProps) {
       <h2 className="builder-name">{chord.name}</h2>
       <ToneList name={chord.name} tones={chord.tones} />
       {warnings.map((warning) => (
-        <p key={warning} className="builder-warning">
+        <p key={warning} className="builder-warning" role="status">
           {WARNING_TEXT[warning]}
         </p>
       ))}
