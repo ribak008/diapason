@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { PracticePanel } from '../ui/PracticePanel';
 import { App } from './App';
 
 afterEach(cleanup);
@@ -117,6 +118,38 @@ describe('the interface is in Spanish', () => {
   });
 });
 
+/** Small deterministic generator (linear congruential) so the scan visits many different prompts. */
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
+describe('the practice tab is in Spanish', () => {
+  it('has no English words in the tab inside the app', () => {
+    const { container, getByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+    expectNoEnglish(container, 'practice tab (hidden answer)');
+    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+    expectNoEnglish(container, 'practice tab (revealed)');
+  });
+
+  it('has no English words across many prompts, hidden and revealed', () => {
+    const { container, getByRole } = render(
+      <PracticePanel labelMode="names" fretCount={12} random={seeded(7)} />,
+    );
+    for (let i = 0; i < 60; i++) {
+      expectNoEnglish(container, `prompt ${i} (hidden)`);
+      fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+      expectNoEnglish(container, `prompt ${i} (revealed)`);
+      fireEvent.click(getByRole('button', { name: 'Acerté' }));
+      fireEvent.click(getByRole('button', { name: 'Siguiente' }));
+    }
+  });
+});
+
 const OLD_ENGLISH = [
   'Guitar fretboard', 'Mode', 'Key information', 'Interval', 'Function', 'Tonic', 'Dominant',
   'Subdominant', 'Note names', '1st inversion', 'Other bass note', 'Ideas on V',
@@ -140,6 +173,10 @@ const SPANISH = [
   'A menor, sin alteraciones',
   'Llave', 'Cuerdas', 'Acordes', 'Tríadas', 'Inversiones', 'Quintas', 'Sensible',
   'También se escribe Gb mayor',
+  'Práctica', 'Mostrar respuesta', 'Acerté', 'Fallé', 'Siguiente', 'Tipos de acorde',
+  'Inversiones', 'Respuesta', 'Nota en el bajo: D', 'Aciertos: 3 de 5', 'Cuerda 5 (A), nota D',
+  'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
+  'Ejercicio de práctica',
 ];
 
 function definitionList(term: string): HTMLElement {

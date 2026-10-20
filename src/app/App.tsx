@@ -8,6 +8,7 @@ import { FretCountControl, LabelModeControl, TheoryControls } from '../ui/Contro
 import { Fretboard } from '../ui/Fretboard';
 import { computeHighlights, DisplayMode } from '../ui/highlights';
 import { KeyExplorer } from '../ui/KeyExplorer';
+import { PracticePanel } from '../ui/PracticePanel';
 import {
   cycleOpenString,
   EMPTY_VOICING_STATE,
@@ -18,7 +19,7 @@ import {
   VoicingState,
 } from '../ui/voicingState';
 
-type Tab = 'notes' | 'chords' | 'key';
+type Tab = 'notes' | 'chords' | 'key' | 'practice';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
@@ -88,6 +89,14 @@ export function App() {
         >
           Explorador de tonalidad
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'practice'}
+          onClick={() => setTab('practice')}
+        >
+          Práctica
+        </button>
       </div>
 
       <div className="controls">
@@ -101,7 +110,9 @@ export function App() {
             onModeChange={setMode}
           />
         )}
-        {tab === 'key' && <LabelModeControl mode={mode} onModeChange={setMode} />}
+        {(tab === 'key' || tab === 'practice') && (
+          <LabelModeControl mode={mode} onModeChange={setMode} />
+        )}
         <FretCountControl fretCount={fretCount} onFretCountChange={changeFretCount} />
       </div>
 
@@ -115,6 +126,8 @@ export function App() {
           fretCount={fretCount}
         />
       )}
+
+      {tab === 'practice' && <PracticePanel labelMode={mode} fretCount={fretCount} />}
 
       {tab === 'chords' && (
         <>

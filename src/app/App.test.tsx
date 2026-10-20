@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
 afterEach(cleanup);
@@ -174,5 +174,28 @@ describe('App', () => {
       [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
     );
     expect(labels).toEqual(new Set(['G', 'B', 'D#']));
+  });
+
+  it('opens the practice tab, shows a prompt and reveals the answer', () => {
+    const values = [0.25, 0.423, 0, 0]; // string 5 (A), fret 5 = D, major, root position
+    let i = 0;
+    const spy = vi.spyOn(Math, 'random').mockImplementation(() => values[i++ % values.length] as number);
+    try {
+      const { container, getByRole, getByLabelText } = render(<App />);
+      fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+      expect(container.querySelector('.practice-title')?.textContent).toBe('Cuerda 5 (A), nota D');
+      expect(container.querySelector('.practice-body')?.textContent).toBe(
+        'Acorde mayor, posición fundamental',
+      );
+      expect(getByLabelText('Etiquetas')).toBeTruthy();
+      expect(getByLabelText('Trastes')).toBeTruthy();
+      fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+      const labels = new Set(
+        [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
+      );
+      expect(labels).toEqual(new Set(['D', 'F#', 'A']));
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
