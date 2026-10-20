@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { noteAt } from './fretboard';
+import { FretPosition, noteAt } from './fretboard';
+import { buildChord } from './harmony';
 import { PitchClass, noteName, preferredNoteName } from './notes';
 import {
   DEFAULT_SETTINGS,
@@ -10,11 +11,14 @@ import {
   PRACTICE_QUALITIES,
   PracticeInversion,
   PracticeQuality,
+  TRIAD_STRING_SETS,
+  TriadShape,
   answerFor,
   buildPrompt,
   generatePrompt,
   isPlayable,
   rootNameFor,
+  triadShapes,
   triadVoicing,
 } from './practice';
 
@@ -439,5 +443,213 @@ describe('generatePrompt and voicings', () => {
         }
       }
     }
+  });
+});
+
+describe('triadVoicing (frozen behaviour)', () => {
+  // A fingerprint of the voicing of all 1080 candidate prompts. It must not change when the enumeration is
+  // refactored: it pins the tie-breaks (smaller span, then lower highest fret, then lower lowest fret).
+  it('keeps the voicing of every candidate prompt exactly as it was', () => {
+    const parts: string[] = [];
+    for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+      for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+        for (const quality of PRACTICE_QUALITIES) {
+          for (const inversion of PRACTICE_INVERSIONS) {
+            const voicing = triadVoicing(buildPrompt(stringIndex, fret, quality, inversion));
+            parts.push(voicing ? voicing.map((p) => `${p.string}:${p.fret}`).join('/') : '-');
+          }
+        }
+      }
+    }
+    expect(parts).toHaveLength(1080);
+    let hash = 0x811c9dc5; // FNV-1a over the joined text
+    for (const char of parts.join(',')) {
+      hash ^= char.charCodeAt(0);
+      hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    expect(hash.toString(16)).toBe('d7691719');
+  });
+});
+
+describe('TRIAD_STRING_SETS', () => {
+  it('lists the lowest core string of the four adjacent-string sets (6-5-4, 5-4-3, 4-3-2, 3-2-1)', () => {
+    expect(TRIAD_STRING_SETS).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('triadShapes', () => {
+  // Tone indexes (into chord.tones = [root, third, fifth]) from the lowest string to the highest.
+  const TONE_ORDER: Record<PracticeInversion, readonly number[]> = {
+    root: [0, 1, 2],
+    first: [1, 2, 0],
+    second: [2, 0, 1],
+  };
+  /** "first 12/10/10 E-G-C": inversion, frets from the lowest string up, note names. */
+  const summary = (shapes: readonly TriadShape[]) =>
+    shapes.map((s) => `${s.inversion} ${s.positions.map((p) => p.fret).join('/')} ${s.tones.map((t) => t.note).join('-')}`);
+  const countOf = (shapes: readonly TriadShape[], inversion: PracticeInversion) =>
+    shapes.filter((s) => s.inversion === inversion).length;
+
+  it('returns the three inversions of C major on strings 6-5-4, in practice order', () => {
+    expect(summary(triadShapes(0, 'maj', 0, 12))).toEqual([
+      'root 8/7/5 C-E-G',
+      'first 12/10/10 E-G-C',
+      'second 3/3/2 G-C-E',
+    ]);
+  });
+
+  it('puts the positions on three adjacent strings, lowest string first', () => {
+    const [root] = triadShapes(0, 'maj', 0, 12);
+    expect(root?.positions).toEqual([
+      { string: 0, fret: 8 },
+      { string: 1, fret: 7 },
+      { string: 2, fret: 5 },
+    ]);
+    const onStringsThreeToOne = triadShapes(0, 'maj', 3, 12);
+    expect(summary(onStringsThreeToOne)).toEqual(['root 5/5/3 C-E-G', 'first 9/8/8 E-G-C', 'second 0/1/0 G-C-E']);
+    expect(onStringsThreeToOne[2]?.positions.map((p) => p.string)).toEqual([3, 4, 5]);
+  });
+
+  it.each([
+    ['maj', ['root 5/4/2 D-F#-A', 'first 9/7/7 F#-A-D', 'second 12/12/11 A-D-F#']],
+    ['min', ['root 5/3/2 D-F-A', 'first 8/7/7 F-A-D', 'second 12/12/10 A-D-F']],
+    ['dim', ['root 5/3/1 D-F-Ab', 'first 8/6/7 F-Ab-D', 'second 11/12/10 Ab-D-F']],
+    ['aug', ['root 5/4/3 D-F#-A#', 'first 9/8/7 F#-A#-D']],
+    ['majb5', ['root 5/4/1 D-F#-Ab', 'first 9/6/7 F#-Ab-D', 'second 11/12/11 Ab-D-F#']],
+  ] as const)('shapes D %s on strings 5-4-3 within 12 frets', (quality, expected) => {
+    expect(summary(triadShapes(2, quality, 1, 12))).toEqual(expected);
+  });
+
+  it('spells the tones like Practice does (fewest accidentals)', () => {
+    expect(triadShapes(1, 'maj', 0, 12)[0]?.tones.map((t) => t.note)).toEqual(['Db', 'F', 'Ab']);
+    expect(triadShapes(1, 'min', 0, 12)[0]?.tones.map((t) => t.note)).toEqual(['C#', 'E', 'G#']);
+    expect(triadShapes(6, 'aug', 0, 12)[0]?.tones.map((t) => t.note)).toEqual(['Gb', 'Bb', 'D']);
+  });
+
+  it('omits an inversion that has no shape within the frets, and finds it higher on 24 frets', () => {
+    // F major on strings 6-5-4: the root position at the nut would be 1/0/10 (span 10).
+    expect(summary(triadShapes(5, 'maj', 0, 12))).toEqual(['first 5/3/3 A-C-F', 'second 8/8/7 C-F-A']);
+    expect(summary(triadShapes(5, 'maj', 0, 24))).toEqual([
+      'root 13/12/10 F-A-C',
+      'first 5/3/3 A-C-F',
+      'first 17/15/15 A-C-F',
+      'second 8/8/7 C-F-A',
+      'second 20/20/19 C-F-A',
+    ]);
+  });
+
+  it('repeats a shape an octave higher on 24 frets, ordered by the lowest fret within each inversion', () => {
+    expect(summary(triadShapes(0, 'maj', 0, 24))).toEqual([
+      'root 8/7/5 C-E-G',
+      'root 20/19/17 C-E-G',
+      'first 12/10/10 E-G-C',
+      'first 24/22/22 E-G-C',
+      'second 3/3/2 G-C-E',
+      'second 15/15/14 G-C-E',
+    ]);
+  });
+
+  it('keeps an all-open shape and its octave copies (E minor on strings 3-2-1, first inversion)', () => {
+    expect(summary(triadShapes(4, 'min', 3, 12))).toEqual([
+      'root 9/8/7 E-G-B',
+      'first 0/0/0 G-B-E',
+      'first 12/12/12 G-B-E',
+      'second 4/5/3 B-E-G',
+    ]);
+    expect(countOf(triadShapes(4, 'min', 3, 24), 'first')).toBe(3);
+  });
+
+  it('returns nothing for a string set outside 0-3', () => {
+    for (const lowestString of [-1, 4, 5, 1.5, Number.NaN]) {
+      expect(triadShapes(0, 'maj', lowestString, 12), `set ${lowestString}`).toEqual([]);
+    }
+  });
+
+  it('returns only valid closed triads: adjacent strings, rising pitch, right tone per slot, span within the cap, frets on the board', () => {
+    for (const fretCount of [12, 24] as const) {
+      for (let pitchClass = 0; pitchClass < 12; pitchClass++) {
+        for (const quality of PRACTICE_QUALITIES) {
+          const chord = buildChord(rootNameFor(pitchClass, quality), quality);
+          for (const set of TRIAD_STRING_SETS) {
+            const where = `${rootNameFor(pitchClass, quality)} ${quality} set ${set} frets ${fretCount}`;
+            const positions = new Set<string>();
+            let previousRank = -1;
+            let previousLowest = -1;
+            for (const shape of triadShapes(pitchClass, quality, set, fretCount)) {
+              expect(shape.positions, where).toHaveLength(3);
+              expect(shape.tones, where).toEqual(TONE_ORDER[shape.inversion].map((index) => chord.tones[index]));
+              const frets = shape.positions.map((p) => p.fret);
+              expect(Math.max(...frets) - Math.min(...frets), where).toBeLessThanOrEqual(MAX_TRIAD_SPAN);
+              shape.positions.forEach((p, slot) => {
+                expect(p.string, where).toBe(set + slot);
+                expect(p.fret, where).toBeGreaterThanOrEqual(0);
+                expect(p.fret, where).toBeLessThanOrEqual(fretCount);
+                expect(noteAt(p.string, p.fret).pitchClass, where).toBe(shape.tones[slot]?.pitchClass);
+                if (slot > 0) {
+                  const below = shape.positions[slot - 1] as FretPosition;
+                  expect(noteAt(p.string, p.fret).pitch, where).toBeGreaterThan(noteAt(below.string, below.fret).pitch);
+                }
+                const key = `${p.string}:${p.fret}`;
+                expect(positions.has(key), `${where}: ${key} listed twice`).toBe(false);
+                positions.add(key);
+              });
+              const rank = PRACTICE_INVERSIONS.indexOf(shape.inversion);
+              const lowest = Math.min(...frets);
+              expect(rank, where).toBeGreaterThanOrEqual(previousRank);
+              if (rank === previousRank) expect(lowest, where).toBeGreaterThanOrEqual(previousLowest);
+              previousRank = rank;
+              previousLowest = lowest;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('contains, for every Practice prompt that has a voicing, that same voicing', () => {
+    let checked = 0;
+    for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+      for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+        for (const quality of PRACTICE_QUALITIES) {
+          for (const inversion of PRACTICE_INVERSIONS) {
+            const voicing = triadVoicing(buildPrompt(stringIndex, fret, quality, inversion));
+            if (!voicing) continue;
+            checked++;
+            const lowestString = (voicing[0] as FretPosition).string;
+            const shapes = triadShapes(noteAt(stringIndex, fret).pitchClass, quality, lowestString, 12);
+            const where = `${quality} ${inversion} string index ${stringIndex} fret ${fret}`;
+            expect(shapes.filter((s) => s.inversion === inversion).map((s) => s.positions), where).toContainEqual(voicing);
+          }
+        }
+      }
+    }
+    expect(checked).toBe(623);
+  });
+
+  // Pins the shape counts of the 720 (root, quality, string set, inversion) combinations, so a rule change is noticed.
+  it('has no shape for 58 combinations on 12 frets, none on 24, and two or more for 662 on 24', () => {
+    const tally = { missing12: 0, missing24: 0, repeated12: 0, repeated24: 0 };
+    for (let pitchClass = 0; pitchClass < 12; pitchClass++) {
+      for (const quality of PRACTICE_QUALITIES) {
+        for (const set of TRIAD_STRING_SETS) {
+          const shapes12 = triadShapes(pitchClass, quality, set, 12);
+          const shapes24 = triadShapes(pitchClass, quality, set, 24);
+          for (const inversion of PRACTICE_INVERSIONS) {
+            if (countOf(shapes12, inversion) === 0) tally.missing12++;
+            if (countOf(shapes24, inversion) === 0) tally.missing24++;
+            if (countOf(shapes12, inversion) >= 2) tally.repeated12++;
+            if (countOf(shapes24, inversion) >= 2) tally.repeated24++;
+          }
+          // Every shape of the 12-fret board is also on the 24-fret board, with its copy one octave higher.
+          const keys24 = new Set(shapes24.map((s) => `${s.inversion} ${s.positions.map((p) => p.fret).join('/')}`));
+          for (const shape of shapes12) {
+            const frets = shape.positions.map((p) => p.fret);
+            expect(keys24.has(`${shape.inversion} ${frets.join('/')}`)).toBe(true);
+            expect(keys24.has(`${shape.inversion} ${frets.map((fret) => fret + 12).join('/')}`)).toBe(true);
+          }
+        }
+      }
+    }
+    expect(tally).toEqual({ missing12: 58, missing24: 0, repeated12: 2, repeated24: 662 });
   });
 });
