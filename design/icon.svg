@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Diappason</title>
+  <!-- Colours are the tokens of src/app/styles.css: bg, line, muted, dot, root and accent. -->
+  <rect width="1024" height="1024" rx="224" fill="#0f1420"/>
+  <!-- Fretboard: six strings and the nut on the left, three fret lines on the right. -->
+  <g stroke="#3a4760" stroke-width="10" stroke-linecap="round">
+    <line x1="130" y1="250" x2="930" y2="250"/>
+    <line x1="130" y1="355" x2="930" y2="355"/>
+    <line x1="130" y1="460" x2="930" y2="460"/>
+    <line x1="130" y1="564" x2="930" y2="564"/>
+    <line x1="130" y1="669" x2="930" y2="669"/>
+    <line x1="130" y1="774" x2="930" y2="774"/>
+    <line x1="690" y1="250" x2="690" y2="774"/>
+    <line x1="800" y1="250" x2="800" y2="774"/>
+    <line x1="910" y1="250" x2="910" y2="774"/>
+  </g>
+  <line x1="130" y1="250" x2="130" y2="774" stroke="#9aa8bd" stroke-width="22" stroke-linecap="round"/>
+  <!-- A triad: two notes in the dot green and the root in the root orange. -->
+  <circle cx="745" cy="355" r="42" fill="#8ee0a1"/>
+  <circle cx="855" cy="564" r="42" fill="#ffb347"/>
+  <circle cx="745" cy="669" r="42" fill="#8ee0a1"/>
+  <!-- The letter D, drawn as a path so the icon does not depend on a font. -->
+  <path fill="#4cc2ff" fill-rule="evenodd" d="M200 230H440C600 230 690 340 690 512C690 684 600 794 440 794H200ZM325 346V678H420C500 678 560 620 560 512C560 404 500 346 420 346Z"/>
+</svg>
