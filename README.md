@@ -83,4 +83,4 @@ Tests sit next to the file they test (`foo.ts` and `foo.test.ts`). Tests that ne
 
 ## Current status
 
-Version 0.1.0 (tag `v0.1.0`, on `main`). All six tabs are built and tested. The feature branches that built it are kept on `origin` for history. The owner has tried the app in a browser, but the acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9), and the Windows installer (branch `feat/desktop-app`) waits for the owner to run it. See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
+Version 0.2.0 (tag `v0.2.0`, on `main`). All seven tabs and the Windows desktop app are built and tested. The owner has tried the app in a browser and the Intervalos tab works; the remaining acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9). See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
