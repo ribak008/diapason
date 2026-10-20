@@ -4,10 +4,19 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
-Pending work, as listed in `docs/superpowers/STATUS.md`:
+### Desktop app (`feat/desktop-app`)
+
+- Windows desktop shell with Tauri 2 in `src-tauri/`: a window titled `Diappason` (1280 x 800, minimum 900 x 600) that shows the production build; `src/core`, `src/ui` and `src/app` are unchanged.
+- `npm run desktop:build` produces a per-user, unsigned NSIS installer (`Diappason_0.1.0_x64-setup.exe`, about 1.9 MiB, Spanish installer language); `npm run desktop:dev` opens the window on the dev server (fixed port 1420).
+- New icon, designed as `design/icon.svg` (a fretboard with a triad and a D) and generated with `tauri icon`.
+- A test keeps the version, product name, window title, bundle target, port, content security policy and icon files consistent (11 new tests; 31 test files, 892 tests).
+
+### Pending work
+
+As listed in `docs/superpowers/STATUS.md`:
 
 - Saved progress in Práctica (score and history kept between sessions).
-- Tauri desktop app and Windows installer. Blocked until Rust (rustup) and the Visual Studio Build Tools (C++ workload) are installed.
+- Desktop app: the owner runs the installer, starts Diappason from the Start menu and uninstalls it (acceptance). Code signing and auto-update are not planned.
 - Owner acceptance: the owner has tried the app in a browser, but the open questions (numbered 1-37 in `docs/superpowers/STATUS.md`, section 9) still wait for answers.
 
 ## [0.1.0] - 2026-10-20

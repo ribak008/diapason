@@ -1,6 +1,6 @@
 # Diappason: maintenance guide
 
-For the owner and for any future Claude session that must fix, extend or upgrade the app with no chat history. Read `docs/superpowers/STATUS.md` first for the current state and open questions; this file says how to work on the code. Everything here was checked against the repository on branch `feat/rename-diappason` (version 0.1.0).
+For the owner and for any future Claude session that must fix, extend or upgrade the app with no chat history. Read `docs/superpowers/STATUS.md` first for the current state and open questions; this file says how to work on the code. Everything here was checked against the repository on branch `feat/desktop-app` (version 0.1.0).
 
 ## 1. Architecture in one page
 
@@ -41,11 +41,11 @@ A clean result today:
 
 | Command | Clean result | Time (this machine) |
 |---|---|---|
-| `npm test` | `Test Files 29 passed (29)`, `Tests 881 passed (881)` | about 13 s |
+| `npm test` | `Test Files 31 passed (31)`, `Tests 892 passed (892)` | about 13 s |
 | `npx tsc --noEmit` | no output at all | about 2 s |
 | `npm run build` | type check, then `vite build` ends with "built in" and writes `dist/` (about 267 kB of JavaScript) | about 2 s |
 
-If the test count differs from 881 after your change, update this file, `README.md` and the status line in `docs/superpowers/STATUS.md`. Vitest may print a hint about `isolate: false`; it is only a speed suggestion, ignore it.
+If the test count differs from 892 after your change, update this file, `README.md` and the status line in `docs/superpowers/STATUS.md`. Vitest may print a hint about `isolate: false`; it is only a speed suggestion, ignore it.
 
 ## 3. Recipes
 
@@ -191,6 +191,8 @@ What typically breaks:
 - Scratch scripts for checks go in the session scratchpad or a temp folder, never inside the project.
 - `VIDEOS/` (the owner's course videos), `.superpowers/` (local ledgers), `node_modules` and `dist` are gitignored. Never commit `VIDEOS/` or `*.mp4`.
 - Do not use bulk `sed` rewrites on test files.
+- `src-tauri/target/` (Rust build output) is 1.2 GB after a release build and 3.3 GB once `tauri dev` has also run; it is git-ignored and Vite does not watch it. `cargo clean --manifest-path src-tauri/Cargo.toml` empties it (the next build then takes a few minutes again).
+- The desktop dev window needs port 1420 free (`--strictPort`); if it is busy, `npm run desktop:dev` stops with an error instead of choosing another port. The web dev server (`npm run dev`) keeps using 5173.
 
 ## 8. The development process used
 
@@ -218,7 +220,7 @@ The project has no tags yet and `main` still holds only the first scaffold, the 
 
 1. Make sure `npm test`, `npx tsc --noEmit` and `npm run build` are clean.
 2. In `CHANGELOG.md` move the finished items from `## [Unreleased]` to a new `## [X.Y.Z] - YYYY-MM-DD` section.
-3. Set `"version": "X.Y.Z"` in `package.json` (and the matching two fields in `package-lock.json`: run `npm install` to refresh it).
+3. Set `"version": "X.Y.Z"` in `package.json` (and the matching two fields in `package-lock.json`: run `npm install` to refresh it) and the same `version` in `src-tauri/Cargo.toml`. The desktop config reads the version from `package.json`; the test `src/app/desktop.test.ts` fails if `Cargo.toml` does not match. Then run `npm run desktop:build` (it refreshes `src-tauri/Cargo.lock`) and commit the lockfile with the release.
 4. Commit: `chore: release X.Y.Z`.
 5. Merge into `main`. Because the branches are stacked, merging the top branch brings everything:
 
@@ -240,23 +242,43 @@ To roll back:
 - Look at an old version: `git checkout vX.Y.Z` (detached; run `git switch -` to come back).
 - Make `main` return to an old version: `git revert` the merge (`git revert -m 1 <merge-commit>`), rather than rewriting history.
 
-## 10. The desktop app plan (not built)
+## 10. The desktop app (Tauri 2)
 
-The original design (`docs/superpowers/specs/2026-10-19-diapason-design.md`, decisions D1 and D7) chose Tauri with the same React + TypeScript front end, added after the web version works. The shell would live in a new folder `src-tauri/`, and `core` and `ui` stay unchanged.
+The original design (`docs/superpowers/specs/2026-10-19-diapason-design.md`, decisions D1 and D7) chose Tauri with the same React + TypeScript front end. It is built on `feat/desktop-app` (spec `2026-10-20-desktop-app-design.md`, plan `2026-10-20-desktop-app.md`). The shell is a window that loads the production build (`dist/`); `src/core`, `src/ui` and `src/app` do not know it exists.
 
-Prerequisites, which the owner must install (neither is installed; STATUS.md item A.6):
+What is where:
 
-1. Rust via rustup.
-2. Visual Studio Build Tools with the "Desktop development with C++" workload.
+| Path | What it is |
+|---|---|
+| `src-tauri/tauri.conf.json` | product name `Diappason`, identifier `com.diappason.app`, version read from `../package.json`, window (1280 x 800, minimum 900 x 600), CSP, bundle target `nsis`, per-user install, installer language Spanish |
+| `src-tauri/src/main.rs`, `src/lib.rs` | the minimal shell: `tauri::Builder::default().run(generate_context!())` |
+| `src-tauri/capabilities/default.json` | permissions of the main window: `core:default` only |
+| `src-tauri/icons/` | generated icon set (committed; the build needs `icon.ico`) |
+| `src-tauri/Cargo.toml`, `Cargo.lock` | Rust package `diappason` (library `diappason_lib`); the lockfile is committed |
+| `design/icon.svg` | the single source of the icon |
+| `src/app/desktop.test.ts`, `desktopIcons.test.ts` | keep the version, names, bundle target, port, CSP and icon files consistent |
 
-What to decide first, then write a spec:
+Prerequisites (installed on the owner's machine on 2026-10-20): Rust stable for MSVC (`stable-x86_64-pc-windows-msvc`, 1.99.1), Visual Studio Build Tools 17.14 with the "Desktop development with C++" workload, Node 24, and WebView2 (part of Windows 11). In the Bash tool Rust is not on the PATH: run `export PATH="$PATH:<project-root>/.cargo/bin"` first.
 
-- Whether a desktop app is still wanted versus using the web app in a browser.
-- Whether progress should be saved (the Práctica saved-progress item) and where (Tauri file storage versus the browser's `localStorage`).
-- The installer format and whether it is signed; the original acceptance check is that `tauri build` produces an installer that launches.
-- Port, window title and icon for Diappason.
+Commands:
 
-Follow the normal flow from section 8: spec, owner approval, plan, execution.
+```
+npm run desktop:dev     # opens the desktop window on the Vite dev server (port 1420, fixed)
+npm run desktop:build   # runs `npm run build`, compiles Rust, writes the installer
+npm run tauri -- info   # prints the detected toolchain, useful when a build fails
+```
+
+- **Installer:** `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe` (the name follows the version). The unpacked program is `src-tauri/target/release/diappason.exe`. Run the installer by hand; it installs for the current user only (no administrator rights), and uninstalling is from Windows "Installed apps".
+- **First build:** about 1.5 to 2 minutes on this machine (cold Rust cache; 1 min 37 s for the whole `desktop:build` command), larger on slower ones; it downloads NSIS once and needs network access. Later builds only recompile what changed.
+- **Unsigned:** Windows SmartScreen shows "Windows protegió su PC" the first time. Choose "Más información" and then "Ejecutar de todas formas". Code signing is out of scope.
+- **Bump the version:** change `version` in `package.json` and in `src-tauri/Cargo.toml` (see section 9); `tauri.conf.json` follows `package.json` by itself. The installer file name changes with it.
+- **Replace the icon:** edit or replace `design/icon.svg` (1024 x 1024), run `npx tauri icon design/icon.svg` (with the Rust PATH), delete the generated `src-tauri/icons/android` and `src-tauri/icons/ios` folders (they are git-ignored anyway), look at `src-tauri/icons/32x32.png`, run `npm test` and commit. A PNG of at least 1024 x 1024 also works as the source.
+- **Changing the identifier** (`com.diappason.app`) makes Windows treat the new build as a different program: it would not upgrade an installed copy. Decide before sharing the installer.
+- **Content security policy:** `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'`. The app makes no network calls. If a future feature needs more, change the policy in `tauri.conf.json` and the test that pins it together.
+- **Checking a build without installing:** launch `diappason.exe`, read the window title with `Get-Process diappason | Select-Object MainWindowTitle`, and stop it. The scripts used for the first check are described in Task 3 of the plan.
+- **Warning at build time:** `The bundle identifier "com.diappason.app" ... ends with ".app"` is a macOS-only warning and can be ignored while macOS is out of scope.
+
+Not built (out of scope in the spec): auto-update, code signing, macOS and Linux builds, Microsoft Store, system tray, native menus, file access, saved progress.
 
 ## 11. Index of specs and plans
 
@@ -274,6 +296,7 @@ Specs in `docs/superpowers/specs/`:
 | `2026-10-20-triad-explorer-design.md` | "Tríadas" tab: three inversions drawn together with outlines and text tags, sharing one enumeration with Práctica. |
 | `2026-10-20-chord-builder-design.md` | "Constructor de acordes": a free chord with 7th, 9th, 11th and 13th switches; letter-faithful spelling; one warning. |
 | `2026-10-20-practice-clicks-design.md` | Práctica stays triads-only; string-set filter; answers by clicking and "Comprobar"; first check scores. |
+| `2026-10-20-desktop-app-design.md` | Tauri 2 shell inside this repository; per-user unsigned NSIS installer; fixed dev port 1420; icon designed as an SVG; web code unchanged. |
 
 Plans in `docs/superpowers/plans/` (each ends with a Progress log):
 
@@ -288,4 +311,5 @@ Plans in `docs/superpowers/plans/` (each ends with a Progress log):
 | `2026-10-20-triad-explorer.md` | `triadShapes`, outlined tags and the Tríadas tab. |
 | `2026-10-20-aug-dim-ideas.md` | Implementation of the nine augmented and diminished ideas (spec is `more-ideas`). |
 | `2026-10-20-chord-builder.md` | `extensions.ts`, the builder component and tab. |
+| `2026-10-20-desktop-app.md` | Tauri scaffold, configuration test, icon, first build and launch check, documentation. |
 | `2026-10-20-practice-clicks.md` | String sets, `checkAnswer` and the clickable answer. |

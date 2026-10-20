@@ -1,6 +1,6 @@
 # Diappason
 
-Diappason is a personal study app for guitar. It draws a horizontal fretboard and uses it to teach notes, scales and intervals, name chords you play, explore the harmony of a key, practise closed triads on adjacent strings, and build chords with extensions. It is a web app (Vite + React + TypeScript) that runs in the browser; a Windows desktop shell with Tauri is planned but not built. The interface is in Spanish; code and documentation are in English. The app was renamed from Diapason on 2026-10-20; the folder and the GitHub repository (`ribak008/diapason`, private) keep the old name.
+Diappason is a personal study app for guitar. It draws a horizontal fretboard and uses it to teach notes, scales and intervals, name chords you play, explore the harmony of a key, practise closed triads on adjacent strings, and build chords with extensions. It is a web app (Vite + React + TypeScript) that runs in the browser and also ships as a Windows desktop app (a Tauri 2 shell in `src-tauri/` with a per-user NSIS installer). The interface is in Spanish; code and documentation are in English. The app was renamed from Diapason on 2026-10-20; the folder and the GitHub repository (`ribak008/diapason`, private) keep the old name.
 
 ## The six tabs
 
@@ -19,9 +19,13 @@ npm run dev          # Vite dev server; if port 5173 is busy, Vite prints anothe
 npm test             # vitest run
 npx tsc --noEmit     # type check
 npm run build        # type check, then production build into dist/
+npm run desktop:dev  # desktop window on the dev server (port 1420); needs Rust
+npm run desktop:build  # Windows installer in src-tauri/target/release/bundle/nsis/
 ```
 
-Expected today: `npm test` reports 29 test files and 881 tests passing; `tsc` prints nothing; the build succeeds.
+Expected today: `npm test` reports 31 test files and 892 tests passing; `tsc` prints nothing; the build succeeds.
+
+The desktop commands need Rust (rustup, stable MSVC toolchain) and the Visual Studio Build Tools with the "Desktop development with C++" workload. The first `desktop:build` takes a few minutes and writes about 1.2 GB into `src-tauri/target/` (ignored by git). The installer is unsigned, so Windows SmartScreen asks for confirmation the first time. See `docs/MAINTENANCE.md`, section 10.
 
 ## Tech stack
 
@@ -38,6 +42,7 @@ Versions are the ranges in `package.json` (the exact installed versions are in `
 | Component tests | `@testing-library/dom` | ^10.4.2 |
 | DOM for tests | `jsdom` | ^30.1.3 |
 | Types | `@types/react`, `@types/react-dom` | ^19.3.0 |
+| Desktop shell | `@tauri-apps/cli` (dev dependency); Rust crates `tauri`, `tauri-build` | ^2.12.3; 2 |
 
 TypeScript runs in strict mode with `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`.
 
@@ -49,6 +54,8 @@ src/core/   pure TypeScript music theory (no React, no DOM): notes, tuning, fret
 src/ui/     React components and pure UI helpers (highlights, geometry, Spanish text helpers)
 src/app/    App.tsx (tabs and shared state), styles.css, tests that span several tabs
 docs/       MAINTENANCE.md and docs/superpowers/ (specs, plans, STATUS.md)
+src-tauri/  Tauri 2 desktop shell: configuration, minimal Rust, generated icons
+design/     icon.svg, the source of the app icon
 ```
 
 Tests sit next to the file they test (`foo.ts` and `foo.test.ts`). Tests that need a DOM start with the line `// @vitest-environment jsdom`; the default test environment is `node`.
@@ -75,4 +82,4 @@ Tests sit next to the file they test (`foo.ts` and `foo.test.ts`). Tests that ne
 
 ## Current status
 
-Version 0.1.0 (tag `v0.1.0`, on `main`). All six tabs are built and tested. The feature branches that built it are kept on `origin` for history. The owner has tried the app in a browser, but the acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9), and the Tauri desktop app is blocked on installing Rust and the Visual Studio Build Tools. See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
+Version 0.1.0 (tag `v0.1.0`, on `main`). All six tabs are built and tested. The feature branches that built it are kept on `origin` for history. The owner has tried the app in a browser, but the acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9), and the Windows installer (branch `feat/desktop-app`) waits for the owner to run it. See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.

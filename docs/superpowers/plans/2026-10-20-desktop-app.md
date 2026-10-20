@@ -1196,6 +1196,10 @@ git commit -m "docs: record the desktop app, its build and the owner checks"
 | Date | Item | Status | Notes |
 |---|---|---|---|
 | 2026-10-20 | Plan | written | Baseline on feat/desktop-app: 29 test files, 881 tests passing. Plan applied to a scratch copy: build 2 min 13 s, installer 1.89 MiB, launch check passed, suite 31 / 892 |
+| 2026-10-20 | Task 1 | done (d196e18) | Tauri scaffold, scripts, ignore rules, Vite watcher, configuration test; suite 30 files / 888 tests |
+| 2026-10-20 | Task 2 | done (1d46437) | design/icon.svg and the generated icon set, icon test; suite 31 / 892 |
+| 2026-10-20 | Task 3 | done (26adbb6) | first build (1 min 30 s, installer 1,984,867 bytes, target 1.2 GB), launch check (title Diappason), tauri dev check (window after about 78 s, target 3.3 GB), Cargo.lock; suite 31 / 892 |
+| 2026-10-20 | Task 4 | done (this commit) | MAINTENANCE, STATUS, CHANGELOG, README, spec status and section 10; owner acceptance pending |
 
 ### Rulings made during planning
 

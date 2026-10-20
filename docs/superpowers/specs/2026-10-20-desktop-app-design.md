@@ -1,6 +1,7 @@
 # Desktop App (Tauri): Design Spec
 
 Date: 2026-10-20. Base branch: `main` (tag `v0.1.0`). Work branch: `feat/desktop-app`.
+Status: Approved by the owner on 2026-10-20. Implemented on `feat/desktop-app` by `docs/superpowers/plans/2026-10-20-desktop-app.md`; section 10 records what planning and the first build found. Sections 1 to 9 were not changed.
 Fulfils decisions D1 and D7 of `2026-10-19-diapason-design.md` (a Windows desktop shell with Tauri, `core` and `ui` unchanged) and the roadmap item in `docs/superpowers/STATUS.md`.
 
 ## 1. Purpose
@@ -72,3 +73,14 @@ The plan must check every key against the current Tauri 2 documentation (the Con
 2. Do you like the icon? It can be replaced at any time.
 3. The installer is unsigned. If you ever share it with others, consider signing.
 4. Should the desktop version number follow the app version (0.1.0 now, 0.2.0 with this change) or stay separate? The plan keeps them identical.
+
+## 10. Findings while planning (2026-10-20)
+
+Found while writing `docs/superpowers/plans/2026-10-20-desktop-app.md` and checked by applying it to a scratch copy of the project, building the installer and launching the built program. No decision of sections 1 to 9 changes.
+
+- **Everything in section 5 works as written.** The keys `productName`, `version` (a path to `package.json`), `identifier`, `build.beforeDevCommand`, `devUrl`, `beforeBuildCommand`, `frontendDist`, `app.windows`, `app.security.csp`, `bundle.targets`, `bundle.icon` and `bundle.windows.nsis.installMode` and `languages` exist in Tauri 2.12 and produced the installer. The CSP does not break the app: the built window shows `http://tauri.localhost/` with the six tabs and no violation. Port 1420 with `--strictPort` works (Vite listens on `[::1]:1420` and the shell reaches `http://localhost:1420`).
+- **Identifier warning.** Tauri warns that `com.diappason.app` ends with `.app`, which conflicts with the macOS application bundle extension. It is a warning only (macOS is out of scope); open item 1 of section 9 is still the owner's to decide.
+- **Build numbers.** First `desktop:build` on a cold Rust cache: 2 min 13 s (the spec guessed 5 to 15 minutes); installer 1,982,260 bytes (1.89 MiB); `src-tauri/target/` 1.2 GB (3.3 GB after `tauri dev` added a debug build). NSIS and one DLL are downloaded on the first build.
+- **Icon set.** `tauri icon` also writes mobile icon folders (`android`, `ios`); they are ignored and removed. `bundle.icon` lists four files; `icon.ico` is the one Windows requires.
+- **Version test.** With `version` set to `../package.json` the config cannot drift; the test also pins `src-tauri/Cargo.toml`, which can.
+- **Not verified.** The installer was not run, so its Spanish wording, its install folder and the SmartScreen text are for the owner's acceptance.
