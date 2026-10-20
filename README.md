@@ -10,7 +10,7 @@ Diappason is a personal study app for guitar. It draws a horizontal fretboard an
 - **Práctica**: a random prompt such as "Cuerda 5 (A), nota D" for a closed triad; you click the three notes on the fretboard and press "Comprobar". You can limit the chord types, inversions and string sets.
 - **Tríadas**: a reference screen that shows the three inversions of a closed triad on a chosen string set, with an outline and a text tag for each (the root position tag has a gold star).
 - **Constructor de acordes**: build a free chord (root, base type, 7th, 9th, 11th, 13th) and see its name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard.
-- **Intervalos**: ear and name training with no fretboard; a random start note and ascending interval are shown and played (Web Audio), with "Repetir" and "Siguiente".
+- **Intervalos**: ear and name training with no fretboard; a random start note and ascending interval are shown and played (Web Audio), with "Repetir" and "Siguiente", plus an optional countdown that moves to the next interval by itself.
 
 ## Quick start
 
@@ -24,7 +24,7 @@ npm run desktop:dev  # desktop window on the dev server (port 1420); needs Rust
 npm run desktop:build  # Windows installer in src-tauri/target/release/bundle/nsis/
 ```
 
-Expected today: `npm test` reports 35 test files and 928 tests passing; `tsc` prints nothing; the build succeeds.
+Expected today: `npm test` reports 35 test files and 940 tests passing; `tsc` prints nothing; the build succeeds.
 
 The desktop commands need Rust (rustup, stable MSVC toolchain) and the Visual Studio Build Tools with the "Desktop development with C++" workload. The first `desktop:build` takes a few minutes and writes about 1.2 GB into `src-tauri/target/` (ignored by git). The installer is unsigned, so Windows SmartScreen asks for confirmation the first time. See `docs/MAINTENANCE.md`, section 10.
 

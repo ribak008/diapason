@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_TIMER,
   INTERVAL_SEMITONES,
+  TIMER_MAX_SECONDS,
+  TIMER_MIN_SECONDS,
   arrivalMidi,
+  clampTimerSeconds,
   generateIntervalPrompt,
   midiToFrequency,
   startPitchClass,
@@ -64,5 +68,18 @@ describe('interval practice', () => {
 
   it('reports the start pitch class', () => {
     expect(startPitchClass({ startMidi: 52, semitones: 3 })).toBe(4);
+  });
+
+  it('starts with the timer off and 10 seconds', () => {
+    expect(DEFAULT_TIMER).toEqual({ enabled: false, seconds: 10 });
+    expect([TIMER_MIN_SECONDS, TIMER_MAX_SECONDS]).toEqual([3, 60]);
+  });
+
+  it('clamps the timer seconds to 3..60, rounds them and falls back to 10 for non-numbers', () => {
+    expect(clampTimerSeconds(1)).toBe(3);
+    expect(clampTimerSeconds(100)).toBe(60);
+    expect(clampTimerSeconds(7.6)).toBe(8);
+    expect(clampTimerSeconds(25)).toBe(25);
+    expect(clampTimerSeconds(Number.NaN)).toBe(10);
   });
 });

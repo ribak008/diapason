@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { detectChord, voicingPitches } from '../core/chords';
+import { DEFAULT_TIMER, IntervalTimerSettings } from '../core/intervalPractice';
 import { pitchClassOf } from '../core/notes';
 import { getScale } from '../core/scales';
 import { CircleSelection } from '../ui/CircleOfFifths';
@@ -27,6 +28,7 @@ type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'triads' | 'builder' | 'int
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
   const [fretCount, setFretCount] = useState<12 | 24>(12);
+  const [intervalTimer, setIntervalTimer] = useState<IntervalTimerSettings>(DEFAULT_TIMER);
   const [root, setRoot] = useState(0);
   const [scaleId, setScaleId] = useState('');
   const [mode, setMode] = useState<DisplayMode>('names');
@@ -162,7 +164,7 @@ export function App() {
 
       {tab === 'builder' && <ChordBuilder labelMode={mode} fretCount={fretCount} />}
 
-      {tab === 'intervals' && <IntervalPractice />}
+      {tab === 'intervals' && <IntervalPractice timer={intervalTimer} onTimerChange={setIntervalTimer} />}
 
       {tab === 'chords' && (
         <>

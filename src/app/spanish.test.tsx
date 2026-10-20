@@ -226,9 +226,11 @@ describe('the triad explorer tab is in Spanish', () => {
 
 describe('the interval practice tab is in Spanish', () => {
   it('has no English words on any of 40 random prompts', () => {
-    const { container, getByRole, getByText } = render(<App />);
+    const { container, getByRole, getByText, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
     expectNoEnglish(container, 'interval tab (first prompt)');
+    fireEvent.click(getByLabelText('Temporizador'));
+    expectNoEnglish(container, 'interval tab (timer on)');
     for (let i = 0; i < 40; i++) {
       fireEvent.click(getByText('Siguiente'));
       expectNoEnglish(container, `interval tab (prompt ${i + 2})`);

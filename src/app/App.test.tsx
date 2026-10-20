@@ -380,4 +380,15 @@ describe('App interval practice', () => {
     fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
     expect(container.querySelector('.interval-name')?.textContent).toBeTruthy();
   });
+
+  it('keeps the timer settings when leaving the tab and coming back', () => {
+    const { getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
+    fireEvent.click(getByLabelText('Temporizador'));
+    fireEvent.change(getByLabelText('Segundos'), { target: { value: '20' } });
+    fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+    fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
+    expect((getByLabelText('Temporizador') as HTMLInputElement).checked).toBe(true);
+    expect((getByLabelText('Segundos') as HTMLInputElement).value).toBe('20');
+  });
 });

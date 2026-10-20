@@ -32,3 +32,19 @@ export function generateIntervalPrompt(random: () => number, previous?: Interval
   const index = Math.min(candidates.length - 1, Math.floor(random() * candidates.length));
   return { ...(candidates[index] as IntervalPrompt) };
 }
+
+/** Automatic advance: when `enabled`, the next interval comes after `seconds`. */
+export interface IntervalTimerSettings {
+  enabled: boolean;
+  seconds: number;
+}
+
+export const TIMER_MIN_SECONDS = 3;
+export const TIMER_MAX_SECONDS = 60;
+export const DEFAULT_TIMER: IntervalTimerSettings = { enabled: false, seconds: 10 };
+
+/** A whole number of seconds between 3 and 60; anything that is not a number becomes the default of 10. */
+export function clampTimerSeconds(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_TIMER.seconds;
+  return Math.min(TIMER_MAX_SECONDS, Math.max(TIMER_MIN_SECONDS, Math.round(value)));
+}

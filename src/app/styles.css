@@ -170,3 +170,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .interval-practice { display: grid; gap: 16px; }
 .interval-start { margin: 0; font-size: 1.2rem; color: var(--muted); }
 .interval-name { margin: 4px 0 0; font-size: 2rem; font-weight: 700; }
+.interval-countdown { margin: 8px 0 0; font-size: 1.2rem; color: var(--gold); }
+.interval-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; color: var(--muted); }
+.interval-timer input[type='number'] {
+  width: 4.5em; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; font: inherit;
+}

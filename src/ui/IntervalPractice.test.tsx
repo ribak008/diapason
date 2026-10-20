@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { midiToFrequency } from '../core/intervalPractice';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_TIMER, IntervalTimerSettings, midiToFrequency } from '../core/intervalPractice';
 import { NotePlayer } from './audioPlayer';
 import { IntervalPractice } from './IntervalPractice';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const fakePlayer = () => {
   const pairs: Array<[number, number]> = [];
@@ -18,11 +22,27 @@ const fakePlayer = () => {
   return { player, pairs, disposeCalls: () => disposeCalls };
 };
 
-const renderTab = (random: () => number = () => 0) => {
+/** Holds the timer settings the way App does, so the controls can be driven. */
+function Harness({
+  random,
+  createPlayer,
+  initial = DEFAULT_TIMER,
+}: {
+  random: () => number;
+  createPlayer: () => NotePlayer | null;
+  initial?: IntervalTimerSettings;
+}) {
+  const [timer, setTimer] = useState(initial);
+  return <IntervalPractice random={random} createPlayer={createPlayer} timer={timer} onTimerChange={setTimer} />;
+}
+
+const renderTab = (random: () => number = () => 0, initial?: IntervalTimerSettings) => {
   const fake = fakePlayer();
-  const view = render(<IntervalPractice random={random} createPlayer={() => fake.player} />);
+  const view = render(<Harness random={random} createPlayer={() => fake.player} initial={initial} />);
   return { ...view, fake };
 };
+
+const tick = (seconds: number) => act(() => void vi.advanceTimersByTime(seconds * 1000));
 
 const text = (container: HTMLElement, selector: string) => container.querySelector(selector)?.textContent;
 
@@ -72,11 +92,113 @@ describe('IntervalPractice', () => {
   });
 
   it('still renders and responds when there is no audio', () => {
-    const { container, getByText } = render(<IntervalPractice random={() => 0} createPlayer={() => null} />);
+    const { container, getByText } = render(<Harness random={() => 0} createPlayer={() => null} />);
     expect(text(container, '.interval-name')).toBe('Segunda menor');
     expect(() => {
       fireEvent.click(getByText('Repetir'));
       fireEvent.click(getByText('Siguiente'));
     }).not.toThrow();
+  });
+
+  describe('timer', () => {
+    const ON = { enabled: true, seconds: 10 };
+
+    it('is off by default: no countdown and no automatic change', () => {
+      vi.useFakeTimers();
+      const { container, fake, getByLabelText } = renderTab();
+      expect((getByLabelText('Temporizador') as HTMLInputElement).checked).toBe(false);
+      expect(container.querySelector('.interval-countdown')).toBeNull();
+      tick(120);
+      expect(fake.pairs).toHaveLength(1);
+      expect(text(container, '.interval-name')).toBe('Segunda menor');
+    });
+
+    it('counts down from the moment the interval appears', () => {
+      vi.useFakeTimers();
+      const { container } = renderTab(() => 0, ON);
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 10 s');
+      tick(1);
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 9 s');
+    });
+
+    it('moves to the next interval, plays it and restarts the countdown at zero', () => {
+      vi.useFakeTimers();
+      const { container, fake } = renderTab(() => 0, ON);
+      tick(10);
+      expect(text(container, '.interval-name')).toBe('Segunda mayor');
+      expect(fake.pairs).toHaveLength(2);
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 10 s');
+      tick(10);
+      expect(text(container, '.interval-name')).toBe('Segunda menor');
+      expect(fake.pairs).toHaveLength(3);
+    });
+
+    it('Repetir and Siguiente restart the countdown', () => {
+      vi.useFakeTimers();
+      const { container, getByText } = renderTab(() => 0, ON);
+      tick(5);
+      fireEvent.click(getByText('Repetir'));
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 10 s');
+      tick(5);
+      fireEvent.click(getByText('Siguiente'));
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 10 s');
+      tick(9);
+      expect(text(container, '.interval-name')).toBe('Segunda mayor');
+    });
+
+    it('turning the switch on starts the countdown and turning it off stops it', () => {
+      vi.useFakeTimers();
+      const { container, fake, getByLabelText } = renderTab();
+      fireEvent.click(getByLabelText('Temporizador'));
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 10 s');
+      tick(4);
+      fireEvent.click(getByLabelText('Temporizador'));
+      expect(container.querySelector('.interval-countdown')).toBeNull();
+      tick(60);
+      expect(fake.pairs).toHaveLength(1);
+    });
+
+    it('uses the seconds typed in the field and restarts the countdown', () => {
+      vi.useFakeTimers();
+      const { container, getByLabelText } = renderTab(() => 0, ON);
+      tick(3);
+      fireEvent.change(getByLabelText('Segundos'), { target: { value: '5' } });
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 5 s');
+      tick(5);
+      expect(text(container, '.interval-name')).toBe('Segunda mayor');
+    });
+
+    it('lets the field be cleared while typing and clamps to 3..60 when leaving it', () => {
+      vi.useFakeTimers();
+      const { container, getByLabelText } = renderTab(() => 0, ON);
+      const field = getByLabelText('Segundos') as HTMLInputElement;
+      fireEvent.change(field, { target: { value: '' } });
+      expect(field.value).toBe('');
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 10 s');
+      fireEvent.change(field, { target: { value: '100' } });
+      fireEvent.blur(field);
+      expect(field.value).toBe('60');
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 60 s');
+      fireEvent.change(field, { target: { value: '1' } });
+      fireEvent.blur(field);
+      expect(field.value).toBe('3');
+      expect(text(container, '.interval-countdown')).toBe('Tiempo: 3 s');
+    });
+
+    it('leaves no timer running after the tab unmounts', () => {
+      vi.useFakeTimers();
+      const { unmount, fake } = renderTab(() => 0, ON);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+      tick(30);
+      expect(fake.pairs).toHaveLength(1);
+    });
+
+    it('keeps working without audio', () => {
+      vi.useFakeTimers();
+      const { container } = render(<Harness random={() => 0} createPlayer={() => null} initial={ON} />);
+      tick(10);
+      expect(text(container, '.interval-name')).toBe('Segunda mayor');
+    });
   });
 });
