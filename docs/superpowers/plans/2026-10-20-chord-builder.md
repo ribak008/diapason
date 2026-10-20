@@ -36,7 +36,7 @@ The failure modes the spec implies that are most likely to bite, most likely fir
 - **Complete and ordered.** 8640 chords (12 roots x 5 base types x 4 x 4 x 3 x 3 = 144): 0 with a missing tone, 0 with an empty name, 0 with the extension tones out of the order 7th, 9th, 11th, 13th, 0 with a wrong pitch class (against the semitone table), 0 with a wrong letter, 0 with a triple accidental. Every (root, base type) pair has 144 different names.
 - **Name table.** All 20 cells of the table reproduce exactly (`C`, `C7`, `Cmaj7`, `C7(bb7)`; `Cm`, `Cm7`, `Cm(maj7)`, `Cm(bb7)`; `Cdim`, `Cm7(b5)`, `Cdim(maj7)`, `Cdim7`; `Caug`, `Caug7`, `Caug(maj7)`, `Caug(bb7)`; `C(b5)`, `C7(b5)`, `Cmaj7(b5)`, `C(b5)(bb7)`).
 - **Spec examples.** `Cmaj7` = C E G B, `C7` = C E G Bb, `Cm7` = C Eb G Bb, `Cm7(b5)` = C Eb Gb Bb, `Cdim7` = C Eb Gb Bbb, `Cmaj7(9,#11)` = C E G B D F#, `C7(b9,13)` = C E G Bb Db A, `C(add9)` = C E G D, `Faug7` = F A C# Eb. A double flat: `Db(addb9)` = Db F Ab Ebb. A double sharp: `B(add#9)` = B D# F# C##.
-- **Surprise 1, repeated pitch classes (3312 repeated tones in the 8640 chords).** Only these pairs repeat (earlier tone ~ later tone): `bb7~13` on every base type (144 chords each, 720 in all: the `bb7` is the same note as the `13`), `b3~#9` on `min` and `dim` (432 each), `b5~#11` on `dim` and `majb5` (576 each), `#5~b13` on `aug` (576). The spec expects "documented enharmonic overlaps"; this is the documentation, and the sweep test pins it. The consequences for `ToneList` keys and fretboard dots are handled in Task 2 (see Review Focus 1 and owner question 32).
+- **Surprise 1, repeated pitch classes (3312 repeated tone pairs in the 8640 chords: 6624 tones share a pitch class, and 3012 chords have at least one pair).** Only these pairs repeat (earlier tone ~ later tone): `bb7~13` on every base type (144 chords each, 720 in all: the `bb7` is the same note as the `13`), `b3~#9` on `min` and `dim` (432 each), `b5~#11` on `dim` and `majb5` (576 each), `#5~b13` on `aug` (576). The spec expects "documented enharmonic overlaps"; this is the documentation, and the sweep test pins it. The consequences for `ToneList` keys and fretboard dots are handled in Task 2 (see Review Focus 1 and owner question 32).
 - **Surprise 2, double accidentals are common.** 2448 of the 8640 chords (28%) contain at least one double accidental, and 67 combinations of (root, base type, degree) spell an extension with one. Examples: the diminished roots `A#`, `C#`, `D#`, `G#` (`G#dim(maj7)` has `F##`, `A#dim` with `#9` has `B##`); the augmented roots `Db`, `Gb`, `Ab` (`Dbaug(addb9)` has `Ebb`, `Gbaug(addb13)` has `Ebb`); `bb7` on `C`, `F`, `Bb`, `Eb` (`Bbb`, `Ebb`, `Abb`, `Dbb`); `#9` on `B`, `E`, `F#` (`C##`, `F##`, `G##`). Triple accidentals never appear.
 - **Surprise 3, the Práctica spelling is chosen from the triad only.** For 506 of the 8640 chords the other enharmonic spelling of the root would need fewer accidentals in total (for example `Dbaug(addb9)` has `Ebb`, while `C#aug(addb9)` would have a plain `D`); for 2578 it would need more. This is the spec's rule (decision 2 and section 5), so it is not changed here; it is owner question 31.
 - **Warning rule.** 3 of the 5 base types warn for the natural 11th (`maj`, `aug`, `majb5`), `min` and `dim` do not, the sharp 11th never warns.
@@ -1449,7 +1449,7 @@ with:
 
 ```text
 then answer questions 20-25 in section 9.
-9. Run `npm run dev`, open "Constructor de acordes" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-chord-builder.md` (names, spellings, warning, Spanish copy), then answer questions 28-32 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
+9. Run `npm run dev`, open "Constructor de acordes" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-chord-builder.md` (names, spellings, warning, Spanish copy), then answer questions 28-33 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
 ```
 
 11. Replace:
@@ -1550,7 +1550,7 @@ with:
 Found while writing `docs/superpowers/plans/2026-10-20-chord-builder.md` and checked by running the real `buildChord` and `rootNameFor` code over all 8640 chords (12 roots x 5 base types x 144 combinations of extensions). No rule, name, interval label or Spanish text of sections 1 to 8 changes.
 
 - **Confirmed.** The semitone table, the degree and interval labels, the tone order and the 20 name cells hold; the spec's examples spell as expected (`Cdim7` has `Bbb`, `Cmaj7(9,#11)` is C E G B D F#, `C7(b9,13)` is C E G Bb Db A, `Faug7` is F A C# Eb). Every chord has the right number of tones, 144 different names per (root, base type) and no triple accidental.
-- **Repeated pitch classes.** The "documented enharmonic overlaps" of section 7 are: `bb7` with `13` (all base types), `b3` with `#9` (`min`, `dim`), `b5` with `#11` (`dim`, `majb5`), `#5` with `b13` (`aug`). They affect 3312 tones. The list keys by pitch class and the board keys dots by position, so the plan keys the list by degree and draws one dot per pitch class (`distinctPitchTones`, the earlier tone wins). Section 5 says the board uses `computeChordHighlights(tones, ...)` directly; that call now receives the distinct tones.
+- **Repeated pitch classes.** The "documented enharmonic overlaps" of section 7 are: `bb7` with `13` (all base types), `b3` with `#9` (`min`, `dim`), `b5` with `#11` (`dim`, `majb5`), `#5` with `b13` (`aug`). They produce 3312 repeated tone pairs (6624 tones share a pitch class; 3012 of the 8640 chords have at least one pair). The list keys by pitch class and the board keys dots by position, so the plan keys the list by degree and draws one dot per pitch class (`distinctPitchTones`, the earlier tone wins). Section 5 says the board uses `computeChordHighlights(tones, ...)` directly; that call now receives the distinct tones.
 - **Double accidentals are common.** 2448 of the 8640 chords contain a double accidental (for example `Db(addb9)` has `Ebb`, `B(add#9)` has `C##`, `G#dim(maj7)` has `F##`). The Práctica spelling is chosen from the triad only; for 506 chords the other spelling of the root needs fewer accidentals. Open items 1 to 4 of section 8 are unchanged and become STATUS questions 28 to 31; the board rule above is question 32.
 - **`intervalFromDegree` lacks the extension degrees** (`b9`, `#9`, `11`, `b13`, `13`), so the extension module has its own table; `intervals.ts` is untouched.
 - **Tab tests and layout.** One existing App test lists exactly five tabs and changes by one line; the tab row now wraps (`flex-wrap`) so six tabs fit narrow windows.
@@ -1616,13 +1616,12 @@ git commit -m "docs: record chord builder state and owner checks"
 3. Which other clashes to warn about? (STATUS 30)
 4. Root spelling (`Db` / `C#`) and the many double accidentals: change some roots? (STATUS 31)
 5. Two tones on one key (`Eb` and `D#`): one dot with the earlier label, or both labels? (STATUS 32)
-6. Keep the builder selections when you leave the tab? (same as STATUS 25 for the triad explorer)
+6. Keep the builder selections when you leave the tab? (STATUS 33; same as STATUS 25 for the triad explorer)
 
 ### Deferred minors (not planned)
 
 - The extension tones of `ChordTone` carry no flag saying they are extensions; the UI cannot colour them differently from the triad.
 - `ChoiceSelect` is local to `ChordBuilder`; `TriadExplorer` has the same select markup inline. Extract a shared select if a third screen needs it.
-- The warning is a plain `<p>`, not a live region: a screen reader does not announce it when it appears.
 - Chord names are not read specially by screen readers (`Cmaj7(9,#11)`, `Db(addb9)`).
 - The `Raíz` options change spelling when the base type changes, and nothing announces it.
 - Only one warning exists; a data table of warnings would be the next step if more are added.

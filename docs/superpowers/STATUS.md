@@ -89,7 +89,7 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 6. For a real desktop app: install Rust (rustup) and Visual Studio Build Tools (C++ workload). Then the Tauri shell and installer can be planned.
 7. Run `npm run dev`, open "Práctica", press "Mostrar respuesta" and check the pink ring: is it readable on your screen, does it sit on the notes you would play, and do the voicings feel right on the guitar (every shape spans at most 5 frets)?
 8. Run `npm run dev`, open "Tríadas" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-triad-explorer.md` (outline band, tags, root colour, empty-state line, 24 frets), then answer questions 20-25 in section 9.
-9. Run `npm run dev`, open "Constructor de acordes" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-chord-builder.md` (names, spellings, warning, Spanish copy), then answer questions 28-32 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
+9. Run `npm run dev`, open "Constructor de acordes" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-chord-builder.md` (names, spellings, warning, Spanish copy), then answer questions 28-33 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
 
 ### B. Implementation queue (after the owner's approvals)
 
@@ -147,7 +147,8 @@ Content and wording (all are taste or teaching choices, not errors):
 29. Chord builder, diminished 7th on any base: it is allowed everywhere (`C7(bb7)`, `Cm(bb7)`, `Caug(bb7)`). Keep it, or restrict it to the diminished base type? Note that `bb7` and `13` are the same note, so any chord with both repeats a pitch class (720 of the 8640 chords).
 30. Chord builder, warnings: only the natural 11th over a major third is flagged. Which others do you want? The sweep found these repeated notes, none flagged: `#9` over a minor or diminished third (the same key as the third), `#11` over a flat fifth, `b13` over a sharp fifth, `bb7` with `13`.
 31. Chord builder, root spelling: the root uses the Práctica spelling, chosen from the triad only (`Db` rather than `C#` for major). For 506 of the 8640 chords the other spelling would need fewer accidentals in total (for example `Dbaug(addb9)` shows `Ebb`, while `C#aug(addb9)` would show a plain `D`), and 2448 chords contain a double accidental. Prefer another spelling for some roots?
-32. Chord builder, shared keys: when two tones are the same pitch class (for example `Cm(add#9)`: `Eb` and `D#`) the list shows both but the board draws one dot with the label of the earlier tone (`Eb` or `b3`). Keep, or show both labels on that dot?
+32. Chord builder, shared keys: when two tones are the same pitch class (for example `Cm(add#9)`: `Eb` and `D#`) the list shows both but the board draws one dot with the label of the earlier tone (`Eb` or `b3`). The worst case is `bb7` with `13` both chosen (720 chords): the 13th never shows on the board, because the earlier tone wins. For example on `Cdim7(#9,#11,13)` none of the three chosen extensions changes the board at all; only the tone list shows them. Keep, or show both labels on that dot?
+33. Chord builder, tab memory: the chord builder selections (root, base type and extensions) reset when you leave the tab. Keep them in the app state instead, as asked for the triad explorer in question 25?
 
 ## 10. How to resume in a new session
 
