@@ -2,7 +2,7 @@
 
 Diappason is a personal study app for guitar. It draws a horizontal fretboard and uses it to teach notes, scales and intervals, name chords you play, explore the harmony of a key, practise closed triads on adjacent strings, and build chords with extensions. It is a web app (Vite + React + TypeScript) that runs in the browser and also ships as a Windows desktop app (a Tauri 2 shell in `src-tauri/` with a per-user NSIS installer). The interface is in Spanish; code and documentation are in English. The app was renamed from Diapason on 2026-10-20; the folder and the GitHub repository (`ribak008/diapason`, private) keep the old name.
 
-## The six tabs
+## The seven tabs
 
 - **Notas y escalas**: pick a root and a scale (or a single note) and see every position on the fretboard, labelled as note names, degrees or intervals.
 - **Detector de acordes**: click one fret per string (or mark open and muted strings) and the app names the chord, including inversions and slash chords such as `Am/C`.
@@ -10,6 +10,7 @@ Diappason is a personal study app for guitar. It draws a horizontal fretboard an
 - **Práctica**: a random prompt such as "Cuerda 5 (A), nota D" for a closed triad; you click the three notes on the fretboard and press "Comprobar". You can limit the chord types, inversions and string sets.
 - **Tríadas**: a reference screen that shows the three inversions of a closed triad on a chosen string set, with an outline and a text tag for each (the root position tag has a gold star).
 - **Constructor de acordes**: build a free chord (root, base type, 7th, 9th, 11th, 13th) and see its name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard.
+- **Intervalos**: ear and name training with no fretboard; a random start note and ascending interval are shown and played (Web Audio), with "Repetir" and "Siguiente".
 
 ## Quick start
 
@@ -23,7 +24,7 @@ npm run desktop:dev  # desktop window on the dev server (port 1420); needs Rust
 npm run desktop:build  # Windows installer in src-tauri/target/release/bundle/nsis/
 ```
 
-Expected today: `npm test` reports 31 test files and 894 tests passing; `tsc` prints nothing; the build succeeds.
+Expected today: `npm test` reports 35 test files and 927 tests passing; `tsc` prints nothing; the build succeeds.
 
 The desktop commands need Rust (rustup, stable MSVC toolchain) and the Visual Studio Build Tools with the "Desktop development with C++" workload. The first `desktop:build` takes a few minutes and writes about 1.2 GB into `src-tauri/target/` (ignored by git). The installer is unsigned, so Windows SmartScreen asks for confirmation the first time. See `docs/MAINTENANCE.md`, section 10.
 

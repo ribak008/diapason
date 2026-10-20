@@ -41,11 +41,11 @@ A clean result today:
 
 | Command | Clean result | Time (this machine) |
 |---|---|---|
-| `npm test` | `Test Files 31 passed (31)`, `Tests 894 passed (894)` | about 13 s |
+| `npm test` | `Test Files 35 passed (35)`, `Tests 927 passed (927)` | about 13 s |
 | `npx tsc --noEmit` | no output at all | about 2 s |
 | `npm run build` | type check, then `vite build` ends with "built in" and writes `dist/` (about 267 kB of JavaScript) | about 2 s |
 
-If the test count differs from 894 after your change, update this file, `README.md` and the status line in `docs/superpowers/STATUS.md`. Vitest may print a hint about `isolate: false`; it is only a speed suggestion, ignore it.
+If the test count differs from 927 after your change, update this file, `README.md` and the status line in `docs/superpowers/STATUS.md`. Vitest may print a hint about `isolate: false`; it is only a speed suggestion, ignore it.
 
 ## 3. Recipes
 
@@ -168,7 +168,7 @@ npm install <package>@latest          # or a specific version
 npm test
 npx tsc --noEmit
 npm run build
-npm run dev                           # open the app and click through all six tabs
+npm run dev                           # open the app and click through all seven tabs
 ```
 
 If anything fails, revert (`git checkout -- package.json package-lock.json` then `npm install`) and read the release notes before trying again.

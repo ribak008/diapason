@@ -359,4 +359,5 @@ git commit -m "feat: add the Intervalos tab and document it"
 
 ## Progress log
 
-(Filled in during execution.)
+- 2026-10-20: Tasks 1-5 implemented on `feat/interval-practice` (35 test files, 927 tests; `tsc` and build clean).
+- Owner check pending (STATUS A.12): listen to the Intervalos tab in the browser and in the desktop window.

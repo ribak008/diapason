@@ -33,7 +33,6 @@ export function IntervalPractice({ random = Math.random, createPlayer = createWe
       playerRef.current = null;
     };
     // Runs on mount and unmount only: later prompts are played by the buttons.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const next = () => {

@@ -4,6 +4,12 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Interval practice (`feat/interval-practice`)
+
+- New "Intervalos" tab (the seventh): a random start note and one of the twelve ascending intervals, from a minor second to the octave. The two notes are played one after the other with synthesized sound (Web Audio, no audio files); "Repetir" plays the pair again and "Siguiente" shows a new prompt. There is no fretboard, and the same prompt never appears twice in a row.
+- Práctica: the prompt title no longer shows the open-string note ("Cuerda 5, nota D"); the requested note is highlighted in yellow and the chord quality in the accent color.
+- 4 new test files; 35 test files, 927 tests.
+
 ### Desktop app (`feat/desktop-app`)
 
 - Windows desktop shell with Tauri 2 in `src-tauri/`: a window titled `Diappason` (1280 x 800, minimum 900 x 600) that shows the production build; `src/core`, `src/ui` and `src/app` are unchanged.

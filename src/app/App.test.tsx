@@ -285,7 +285,7 @@ describe('App triad explorer', () => {
 });
 
 describe('App chord builder', () => {
-  it('adds "Constructor de acordes" as the sixth tab, after "Tríadas"', () => {
+  it('keeps "Constructor de acordes" as the sixth tab, after "Tríadas"', () => {
     const { getAllByRole } = render(<App />);
     expect(getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Notas y escalas',
@@ -294,6 +294,7 @@ describe('App chord builder', () => {
       'Práctica',
       'Tríadas',
       'Constructor de acordes',
+      'Intervalos',
     ]);
   });
 
@@ -356,5 +357,27 @@ describe('App chord builder', () => {
     fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
     expect(getByLabelText('Nota raíz')).toBeTruthy();
     expect(container.querySelectorAll('.chord-builder')).toHaveLength(0);
+  });
+});
+
+describe('App interval practice', () => {
+  it('shows the interval prompt and its buttons without the fretboard controls', () => {
+    const { container, getByRole, getByText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
+    expect(getByText('Repetir')).toBeTruthy();
+    expect(getByText('Siguiente')).toBeTruthy();
+    expect(container.querySelector('.interval-start')?.textContent).toMatch(/^Nota de partida: [A-G]/);
+    expect(container.querySelector('.controls')).toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('brings the shared controls back when leaving the tab, and shows a prompt again on return', () => {
+    const { container, getByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
+    fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+    expect(container.querySelector('.controls')).not.toBeNull();
+    expect(container.querySelector('.interval-practice')).toBeNull();
+    fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
+    expect(container.querySelector('.interval-name')?.textContent).toBeTruthy();
   });
 });

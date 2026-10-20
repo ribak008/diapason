@@ -224,6 +224,18 @@ describe('the triad explorer tab is in Spanish', () => {
   });
 });
 
+describe('the interval practice tab is in Spanish', () => {
+  it('has no English words on any of 40 random prompts', () => {
+    const { container, getByRole, getByText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
+    expectNoEnglish(container, 'interval tab (first prompt)');
+    for (let i = 0; i < 40; i++) {
+      fireEvent.click(getByText('Siguiente'));
+      expectNoEnglish(container, `interval tab (prompt ${i + 2})`);
+    }
+  });
+});
+
 describe('the chord builder tab is in Spanish', () => {
   it('has no English words in the tab, for every base type, every extension choice, label mode and fret count', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
