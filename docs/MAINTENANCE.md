@@ -41,11 +41,11 @@ A clean result today:
 
 | Command | Clean result | Time (this machine) |
 |---|---|---|
-| `npm test` | `Test Files 31 passed (31)`, `Tests 892 passed (892)` | about 13 s |
+| `npm test` | `Test Files 31 passed (31)`, `Tests 894 passed (894)` | about 13 s |
 | `npx tsc --noEmit` | no output at all | about 2 s |
 | `npm run build` | type check, then `vite build` ends with "built in" and writes `dist/` (about 267 kB of JavaScript) | about 2 s |
 
-If the test count differs from 892 after your change, update this file, `README.md` and the status line in `docs/superpowers/STATUS.md`. Vitest may print a hint about `isolate: false`; it is only a speed suggestion, ignore it.
+If the test count differs from 894 after your change, update this file, `README.md` and the status line in `docs/superpowers/STATUS.md`. Vitest may print a hint about `isolate: false`; it is only a speed suggestion, ignore it.
 
 ## 3. Recipes
 
@@ -250,7 +250,7 @@ What is where:
 
 | Path | What it is |
 |---|---|
-| `src-tauri/tauri.conf.json` | product name `Diappason`, identifier `com.diappason.app`, version read from `../package.json`, window (1280 x 800, minimum 900 x 600), CSP, bundle target `nsis`, per-user install, installer language Spanish |
+| `src-tauri/tauri.conf.json` | product name `Diappason`, identifier `com.diappason.desktop`, version read from `../package.json`, window (1280 x 800, minimum 900 x 600), CSP, bundle target `nsis`, per-user install, publisher `Diappason`, installer language Spanish |
 | `src-tauri/src/main.rs`, `src/lib.rs` | the minimal shell: `tauri::Builder::default().run(generate_context!())` |
 | `src-tauri/capabilities/default.json` | permissions of the main window: `core:default` only |
 | `src-tauri/icons/` | generated icon set (committed; the build needs `icon.ico`) |
@@ -268,15 +268,15 @@ npm run desktop:build   # runs `npm run build`, compiles Rust, writes the instal
 npm run tauri -- info   # prints the detected toolchain, useful when a build fails
 ```
 
-- **Installer:** `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe` (the name follows the version). The unpacked program is `src-tauri/target/release/diappason.exe`. Run the installer by hand; it installs for the current user only (no administrator rights), and uninstalling is from Windows "Installed apps".
+- **Installer:** `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe` (the name follows the version). The unpacked program is `src-tauri/target/release/diappason.exe`. Run the installer by hand; it installs for the current user only (no administrator rights), and uninstalling is from Windows "Installed apps". Close Diappason before reinstalling or uninstalling: the Spanish installer text has an upstream bug that would show a literal `{{product_name}}` when the app is running. In the uninstall dialog, the "delete app data" checkbox removes `%LOCALAPPDATA%\com.diappason.desktop`.
 - **First build:** about 1.5 to 2 minutes on this machine (cold Rust cache; 1 min 37 s for the whole `desktop:build` command), larger on slower ones; it downloads NSIS once and needs network access. Later builds only recompile what changed.
-- **Unsigned:** Windows SmartScreen shows "Windows protegió su PC" the first time. Choose "Más información" and then "Ejecutar de todas formas". Code signing is out of scope.
+- **Unsigned:** Windows SmartScreen shows "Windows protegió su PC" the first time. Choose "Más información" and then "Ejecutar de todas formas". Code signing is out of scope. Windows Defender or another antivirus tool may quarantine an unsigned installer; restore it from Protection history, or rebuild.
 - **Bump the version:** change `version` in `package.json` and in `src-tauri/Cargo.toml` (see section 9); `tauri.conf.json` follows `package.json` by itself. The installer file name changes with it.
 - **Replace the icon:** edit or replace `design/icon.svg` (1024 x 1024), run `npx tauri icon design/icon.svg` (with the Rust PATH), delete the generated `src-tauri/icons/android` and `src-tauri/icons/ios` folders (they are git-ignored anyway), look at `src-tauri/icons/32x32.png`, run `npm test` and commit. A PNG of at least 1024 x 1024 also works as the source.
-- **Changing the identifier** (`com.diappason.app`) makes Windows treat the new build as a different program: it would not upgrade an installed copy. Decide before sharing the installer.
+- **The identifier** is `com.diappason.desktop` (the owner chose it on 2026-10-20, before the first install, which also removed Tauri's `.app` warning). It only names the app-data folders under `%APPDATA%` and `%LOCALAPPDATA%` (WebView2 data). The NSIS install folder (`%LOCALAPPDATA%\Diappason`) and the uninstall registry key are keyed by `productName`, so changing the identifier later still upgrades an installed copy in place and only leaves the old WebView data behind (the app stores nothing today).
 - **Content security policy:** `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'`. The app makes no network calls. If a future feature needs more, change the policy in `tauri.conf.json` and the test that pins it together.
 - **Checking a build without installing:** launch `diappason.exe`, read the window title with `Get-Process diappason | Select-Object MainWindowTitle`, and stop it. The scripts used for the first check are described in Task 3 of the plan.
-- **Warning at build time:** `The bundle identifier "com.diappason.app" ... ends with ".app"` is a macOS-only warning and can be ignored while macOS is out of scope.
+- **Warning at build time:** none expected. The old identifier `com.diappason.app` made Tauri warn that it ends with `.app` (a macOS-only warning); `com.diappason.desktop` removed it.
 
 Not built (out of scope in the spec): auto-update, code signing, macOS and Linux builds, Microsoft Store, system tray, native menus, file access, saved progress.
 

@@ -782,7 +782,7 @@ What is where:
 
 | Path | What it is |
 |---|---|
-| `src-tauri/tauri.conf.json` | product name `Diappason`, identifier `com.diappason.app`, version read from `../package.json`, window (1280 x 800, minimum 900 x 600), CSP, bundle target `nsis`, per-user install, installer language Spanish |
+| `src-tauri/tauri.conf.json` | product name `Diappason`, identifier `com.diappason.desktop`, version read from `../package.json`, window (1280 x 800, minimum 900 x 600), CSP, bundle target `nsis`, per-user install, publisher `Diappason`, installer language Spanish |
 | `src-tauri/src/main.rs`, `src/lib.rs` | the minimal shell: `tauri::Builder::default().run(generate_context!())` |
 | `src-tauri/capabilities/default.json` | permissions of the main window: `core:default` only |
 | `src-tauri/icons/` | generated icon set (committed; the build needs `icon.ico`) |
@@ -800,15 +800,15 @@ npm run desktop:build   # runs `npm run build`, compiles Rust, writes the instal
 npm run tauri -- info   # prints the detected toolchain, useful when a build fails
 ```
 
-- **Installer:** `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe` (the name follows the version). The unpacked program is `src-tauri/target/release/diappason.exe`. Run the installer by hand; it installs for the current user only (no administrator rights), and uninstalling is from Windows "Installed apps".
+- **Installer:** `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe` (the name follows the version). The unpacked program is `src-tauri/target/release/diappason.exe`. Run the installer by hand; it installs for the current user only (no administrator rights), and uninstalling is from Windows "Installed apps". Close Diappason before reinstalling or uninstalling: the Spanish installer text has an upstream bug that would show a literal `{{product_name}}` when the app is running. In the uninstall dialog, the "delete app data" checkbox removes `%LOCALAPPDATA%\com.diappason.desktop`.
 - **First build:** about 2 minutes on this machine (cold Rust cache), larger on slower ones; it downloads NSIS once and needs network access. Later builds only recompile what changed.
-- **Unsigned:** Windows SmartScreen shows "Windows protegió su PC" the first time. Choose "Más información" and then "Ejecutar de todas formas". Code signing is out of scope.
+- **Unsigned:** Windows SmartScreen shows "Windows protegió su PC" the first time. Choose "Más información" and then "Ejecutar de todas formas". Code signing is out of scope. Windows Defender or another antivirus tool may quarantine an unsigned installer; restore it from Protection history, or rebuild.
 - **Bump the version:** change `version` in `package.json` and in `src-tauri/Cargo.toml` (see section 9); `tauri.conf.json` follows `package.json` by itself. The installer file name changes with it.
 - **Replace the icon:** edit or replace `design/icon.svg` (1024 x 1024), run `npx tauri icon design/icon.svg` (with the Rust PATH), delete the generated `src-tauri/icons/android` and `src-tauri/icons/ios` folders (they are git-ignored anyway), look at `src-tauri/icons/32x32.png`, run `npm test` and commit. A PNG of at least 1024 x 1024 also works as the source.
-- **Changing the identifier** (`com.diappason.app`) makes Windows treat the new build as a different program: it would not upgrade an installed copy. Decide before sharing the installer.
+- **The identifier** is `com.diappason.desktop` (the owner chose it on 2026-10-20, before the first install, which also removed Tauri's `.app` warning). It only names the app-data folders under `%APPDATA%` and `%LOCALAPPDATA%` (WebView2 data). The NSIS install folder (`%LOCALAPPDATA%\Diappason`) and the uninstall registry key are keyed by `productName`, so changing the identifier later still upgrades an installed copy in place and only leaves the old WebView data behind (the app stores nothing today).
 - **Content security policy:** `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'`. The app makes no network calls. If a future feature needs more, change the policy in `tauri.conf.json` and the test that pins it together.
 - **Checking a build without installing:** launch `diappason.exe`, read the window title with `Get-Process diappason | Select-Object MainWindowTitle`, and stop it. The scripts used for the first check are described in Task 3 of the plan.
-- **Warning at build time:** `The bundle identifier "com.diappason.app" ... ends with ".app"` is a macOS-only warning and can be ignored while macOS is out of scope.
+- **Warning at build time:** none expected. The old identifier `com.diappason.app` made Tauri warn that it ends with `.app` (a macOS-only warning); `com.diappason.desktop` removed it.
 
 Not built (out of scope in the spec): auto-update, code signing, macOS and Linux builds, Microsoft Store, system tray, native menus, file access, saved progress.
 ````
@@ -916,7 +916,7 @@ Code layout: `src/core` (pure TypeScript, no React/DOM), `src/ui` (components an
 with:
 
 ```md
-- **Desktop app:** `npm run desktop:build` makes `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe` (about 1.9 MiB, per-user, no administrator rights, Spanish installer, unsigned: SmartScreen asks for confirmation the first time). The program is a window titled `Diappason` (1280 x 800, minimum 900 x 600) that shows the production build; the app's behaviour is unchanged. The icon is `design/icon.svg` (a dark rounded square, a fretboard with a triad and a blue D); the generated sizes are in `src-tauri/icons/`. The identifier is `com.diappason.app`. `npm run desktop:dev` uses port 1420. `src-tauri/target/` is about 1.2 GB (3.3 GB with a dev build) and ignored by git.
+- **Desktop app:** `npm run desktop:build` makes `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe` (about 1.9 MiB, per-user, no administrator rights, Spanish installer, unsigned: SmartScreen asks for confirmation the first time). The program is a window titled `Diappason` (1280 x 800, minimum 900 x 600) that shows the production build; the app's behaviour is unchanged. The icon is `design/icon.svg` (a dark rounded square, a fretboard with a triad and a blue D); the generated sizes are in `src-tauri/icons/`. The identifier is `com.diappason.desktop` (publisher `Diappason`). `npm run desktop:dev` uses port 1420. `src-tauri/target/` is about 1.2 GB (3.3 GB with a dev build) and ignored by git.
 
 Code layout: `src/core` (pure TypeScript, no React/DOM), `src/ui` (components and pure UI helpers), `src/app` (App, styles, tests that span tabs), `src-tauri` (the desktop shell), `design` (the icon source).
 ```
@@ -979,7 +979,7 @@ with:
 
 ```md
 then answer questions 34-37 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
-11. Run `npm run desktop:build` (or take the installer from the branch's last build), run `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe`, start Diappason from the Start menu and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-desktop-app.md` (SmartScreen, the six tabs, the icon, uninstall), then answer questions 38-41 in section 9.
+11. Run `npm run desktop:build` (or take the installer from the branch's last build), run `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe`, start Diappason from the Start menu and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-desktop-app.md` (SmartScreen, the six tabs, the icon, uninstall), closing Diappason before reinstalling or uninstalling (the Spanish installer text has an upstream bug that would show a literal `{{product_name}}` while the app runs) and ticking "delete app data" in the uninstall dialog to remove `%LOCALAPPDATA%\com.diappason.desktop`; then answer questions 39-41 in section 9 (38 is decided) in section 9.
 ```
 
 In `docs/superpowers/STATUS.md`, replace:
@@ -992,7 +992,7 @@ with:
 
 ```md
 Keep it, or put the settings back above the board?
-38. Desktop app, identifier: `com.diappason.app` is the program's identity for Windows (changing it later makes Windows treat the new build as another program that does not upgrade the installed one). Tauri warns that an identifier ending in `.app` clashes with the macOS bundle extension (macOS is out of scope). Keep it, or choose another (for example `com.diappason.desktop`) before the first installer is shared?
+38. Desktop app, identifier: DECIDED on 2026-10-20. The owner chose `com.diappason.desktop` before the first install; it also removed Tauri's `.app` warning. The install folder (`%LOCALAPPDATA%\Diappason`) and the uninstall registry key are keyed by `productName`, not by the identifier, so even a later change would upgrade in place and only leave old WebView data behind (the app stores nothing today).
 39. Desktop app, icon: do you like it (a dark rounded square, a fretboard with two green notes and an orange root, a big blue D)? It can be replaced at any time with one command and a commit (`docs/MAINTENANCE.md` section 10).
 40. Desktop app, signing: the installer is unsigned and SmartScreen warns the first time. If you ever share it with others, consider a code-signing certificate.
 41. Desktop app, version: should the desktop version follow the app version (0.1.0 now, 0.2.0 with the next release) or stay separate? The plan keeps them identical (one place, `package.json`, plus the Rust package version).
@@ -1186,8 +1186,8 @@ git commit -m "docs: record the desktop app, its build and the owner checks"
 3. Start "Diappason" from the Start menu (or the desktop shortcut if the installer offers one). A window titled `Diappason` opens, about 1280 x 800, with the new icon in the title bar and the taskbar. Does the icon look right (dark square, fretboard, orange and green dots, blue D)? Is it readable at the small taskbar size?
 4. Open the six tabs: Notas y escalas, Detector de acordes, Explorador de tonalidad, Práctica, Tríadas, Constructor de acordes. Each works as in the browser. In Práctica click notes on the fretboard and press "Comprobar".
 5. Resize the window: it cannot become smaller than about 900 x 600, and it resizes and maximises normally. Close it; the program exits (no leftover process in Task Manager).
-6. Uninstall from Windows "Installed apps" (Aplicaciones instaladas): the program disappears from the Start menu.
-7. Answer the open questions in STATUS section 9 (38 to 41): identifier, icon, signing, version policy.
+6. Close Diappason, then uninstall from Windows "Installed apps" (Aplicaciones instaladas): the program disappears from the Start menu. Close Diappason before reinstalling or uninstalling too: the Spanish installer text has an upstream bug that would show a literal `{{product_name}}` while the app runs. In the uninstall dialog, tick "delete app data" to remove `%LOCALAPPDATA%\com.diappason.desktop`.
+7. Answer the open questions in STATUS section 9 (39 to 41): icon, signing, version policy (38, the identifier, is decided).
 
 ---
 
@@ -1198,8 +1198,9 @@ git commit -m "docs: record the desktop app, its build and the owner checks"
 | 2026-10-20 | Plan | written | Baseline on feat/desktop-app: 29 test files, 881 tests passing. Plan applied to a scratch copy: build 2 min 13 s, installer 1.89 MiB, launch check passed, suite 31 / 892 |
 | 2026-10-20 | Task 1 | done (d196e18) | Tauri scaffold, scripts, ignore rules, Vite watcher, configuration test; suite 30 files / 888 tests |
 | 2026-10-20 | Task 2 | done (1d46437) | design/icon.svg and the generated icon set, icon test; suite 31 / 892 |
-| 2026-10-20 | Task 3 | done (26adbb6) | first build (1 min 30 s, installer 1,984,867 bytes, target 1.2 GB), launch check (title Diappason), tauri dev check (window after about 78 s, target 3.3 GB), Cargo.lock; suite 31 / 892 |
-| 2026-10-20 | Task 4 | done (this commit) | MAINTENANCE, STATUS, CHANGELOG, README, spec status and section 10; owner acceptance pending |
+| 2026-10-20 | Task 3 | done (26adbb6) | first build (1 min 30 s for the Rust build, 1 min 37 s for the whole `npm run desktop:build`, installer 1,984,867 bytes, target 1.2 GB), launch check (title Diappason), tauri dev check (window after about 78 s, target 3.3 GB), Cargo.lock; suite 31 / 892 |
+| 2026-10-20 | Task 4 | done (03ff8dd) | MAINTENANCE, STATUS, CHANGELOG, README, spec status and section 10; owner acceptance pending |
+| 2026-10-20 | Fix wave | done (dff108b code; docs: this commit) | identifier `com.diappason.desktop` and `bundle.publisher` `Diappason` (the `.app` warning is gone; `installer.nsi` has MANUFACTURER "Diappason" and BUNDLEID "com.diappason.desktop"), two new tests (identifier and publisher; capability permissions) plus a `languages` assertion; installer 1,984,415 bytes (1.89 MiB); suite 31 / 894; docs corrected (the identifier does not decide upgrades) |
 
 ### Rulings made during planning
 
@@ -1210,13 +1211,13 @@ git commit -m "docs: record the desktop app, its build and the owner checks"
 - **`Cargo.lock` is committed in Task 3**, not Task 1, because only a build creates it (an application commits its lockfile).
 - **No release-profile tuning** (`opt-level`, `lto`, `strip`): the 1.9 MiB installer does not need it and it would lengthen the build. Cost if wrong: three lines in `Cargo.toml`.
 - **The version is not bumped.** The installer is `0.1.0`, as the spec says; releasing 0.2.0 follows the release recipe in MAINTENANCE section 9 (STATUS question 41).
-- **The identifier stays `com.diappason.app` despite the macOS-only warning**, because the owner agreed it and macOS is out of scope (STATUS question 38). Cost if wrong: one line in `tauri.conf.json` before the first installer is shared.
+- **The identifier is `com.diappason.desktop`** (changed from `com.diappason.app` on 2026-10-20 by the owner, before the first install; STATUS question 38 is decided). Changing it never stops an in-place upgrade: the install folder and the uninstall key follow `productName`.
 - **The launch check also reads the page.** The window title alone does not prove the CSP is harmless, so Task 3 reads the page through WebView2's remote-debugging port (an environment variable only for that run). Cost if wrong: drop step 7.
 - **The `tauri dev` check is part of Task 3** (not required by the spec): it proves that the fixed port and the Vite server work on this machine, which is the second most likely failure.
 
 ### Questions for the owner
 
-1. Identifier: keep `com.diappason.app` or change it before sharing the installer? (STATUS 38)
+1. Identifier: decided, `com.diappason.desktop` (STATUS 38).
 2. Do you like the icon? (STATUS 39)
 3. Will you ever share the installer? If so, consider code signing. (STATUS 40)
 4. Should the desktop version follow the app version? (STATUS 41)
@@ -1231,3 +1232,4 @@ git commit -m "docs: record the desktop app, its build and the owner checks"
 - `npm run desktop:dev` leaves the Vite process to the Tauri CLI; if a run is killed hard, a stale process may keep port 1420 busy (the check in Task 3 step 8 shows how to find and stop it).
 - The Cargo package has no `authors`, `license` or `repository` fields (not required to build).
 - The installer's Spanish wording and the install folder are unverified until the owner runs it.
+- CSP: `style-src 'unsafe-inline'` looks unnecessary; try `style-src 'self'` later and update `src/app/desktop.test.ts` with it (optional hardening from the final review).
