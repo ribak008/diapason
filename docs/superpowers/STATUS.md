@@ -1,0 +1,130 @@
+# Diapason: status and handoff
+
+Written: 2026-10-19, on branch `feat/practice` (the top of the branch stack, so it contains everything built).
+Purpose: let a fresh session (or the owner) continue without any chat history. Read this first, then the spec and plan of whatever you work on.
+
+## 1. What Diapason is
+
+A personal (not distributed) study app for guitar: fretboard notes, scales and intervals, chord detection, the circle of fifths with key harmony, and a practice module. Owner: studies guitar with a video course (triads on adjacent strings and their inversions). Stack: Vite + React + TypeScript + Vitest; desktop shell with Tauri is planned but blocked (Rust and Visual Studio Build Tools with the C++ workload are not installed). The interface is in neutral Spanish; code, identifiers, comments, test titles, commit messages and these docs are in English.
+
+Repository: `<project-root>`, GitHub `ribak008/diapason` (private).
+
+## 2. How to run and verify
+
+```
+npm run dev       # Vite dev server; if 5173 is busy (another process holds it) Vite prints another port
+npm test          # vitest run (jsdom tests opt in with a docblock)
+npx tsc --noEmit
+npm run build
+```
+
+Current state on `feat/practice` (verified 2026-10-19): 25 test files, 599 tests pass; `tsc` clean; build ok. Nobody has looked at the app in a browser yet (agents cannot); owner acceptance is pending.
+
+## 3. The branch stack (nothing is merged to `main`)
+
+`main` only holds the first design spec and plan (`ce38d5b`). Each branch below is built on the previous one, and every one is pushed to `origin`.
+
+| Order | Branch | Tip when written | What it adds | Tests |
+|---|---|---|---|---|
+| 1 | `feat/ui-and-chord-tones` | `bbcfaeb` | Vite scaffold, music-theory core (notes, tuning, fretboard, intervals, scales, chords), fretboard SVG, chord detector with tones/inversions, notes & scales tab, interval notation J/M/m/aug/dis | 13 files / 210 |
+| 2 | `feat/key-explorer` | `25aa9b6` | Circle of fifths (24 keys), key info panel, third tab "Explorador de tonalidad" | 18 / 318 |
+| 3 | `feat/key-harmony` | `9eee45a` | Degree table, diatonic triads and sevenths, 31 chord ideas, chord drawn on the fretboard, IV/V explanation, letter-faithful spelling with double accidentals | 20 / 401 |
+| 4 | `feat/spanish-ui` | `c69aa30` | Whole interface in Spanish, plural-aware wording, `lang="es"`, no-English guard test | 22 / 504 |
+| 5 | `feat/more-ideas` | `20423de` | **Spec only** (9 more augmented/diminished ideas); not implemented | (no code) |
+| 6 | `feat/practice` | `fe67f6c` | Guitarist string numbering, practice core and screen, fourth tab "Práctica", `majb5` chord quality | 25 / 599 |
+
+Integration is undecided. Suggested: merge in stack order (1 -> 6) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` has no code yet; if it is implemented later it will touch `src/core/harmony.ts` and tests that list ideas.
+
+## 4. What exists, by tab
+
+- **Notas y escalas:** pick a root and a scale (or a single note); all positions drawn; labels as note names, degrees or intervals; 12 or 24 frets.
+- **Detector de acordes:** click one fret per string (open/muted/unset via the column left of the nut); the app names the chord (inversions and slash chords such as `Am/C`, alternatives), lists its tones with degree and interval and the inversion. A complete inversion ranks above a chord missing its fifth.
+- **Explorador de tonalidad:** clickable circle of fifths (outer major, inner relative minor), signature, relative/IV/V keys, the key's seven notes on the fretboard; degree table with function, triad and seventh; ideas per degree (19 major, 12 natural minor) with reasons and "tends to"; choose a chord to draw its notes; explanation of IV and V.
+- **Práctica:** random prompt "Cuerda N (open note), nota X" (X is the chord root); chord types major, minor, diminished, augmented, major with flat 5th; root position, first and second inversion; "Mostrar respuesta" shows the chord, tones, bass note and draws it; "Acerté/Fallé" counter; settings as checkboxes (never empty, apply to the next prompt).
+
+Code layout: `src/core` (pure TypeScript, no React/DOM), `src/ui` (components and pure UI helpers), `src/app` (App, styles, tests that span tabs).
+
+## 5. Decisions and conventions (owner)
+
+- Note names are letters (cifrado): `C`, `Am/C`, `F#`. No solfège, no language switch.
+- Interval notation: `J` (justa), `M`, `m`, prefix `aug`, prefix `dis`.
+- Chord format is slash (`Am/C`); a complete inversion beats an extended chord missing its fifth.
+- Horizontal fretboard (nut left), highest string drawn on top; 12 or 24 frets; "diapasón" is the owner's word for the fretboard.
+- **String 1 is always the thinnest (high E), string 6 the thickest** in every label and prompt. Internally the code uses index 0 = lowest string (see `src/core/tuning.ts`); only the displayed number is flipped.
+- Chord input: one fret per string, with open and muted.
+- Minor keys are natural minor in the explorer.
+- Practice: free voicing; only playable prompts (an inversion needs a bass tone able to sound lower than the root on another string); frets 0-11; the root is spelled with the fewest accidentals (C#m, G#m, Gbaug); self-graded.
+- Theory text is generated by the assistant as rules of thumb; the owner wants any factual error reported even in approved text, and should check it against the course.
+
+## 6. How we work (process)
+
+- Superpowers flow: brainstorm (one question at a time) -> written spec in `docs/superpowers/specs/` -> owner approval -> plan in `docs/superpowers/plans/` (tasks with exact code and tests) -> owner approval -> subagent-driven execution: one fresh implementer per task (strict TDD, one conventional commit per task), a fresh task reviewer, fix rounds if needed, then a whole-branch review on the most capable model, one fix wave and a scoped re-review, then the finishing menu (merge / PR / keep).
+- Models: Sonnet for implementers and reviewers; Opus for the final whole-branch review.
+- The controller (main session) verifies claims itself (suite, `tsc`, commit contents, mechanical diffs of copy) and never fixes code itself.
+- Commits: conventional, no AI attribution, no `Co-Authored-By`. Never push without the owner wanting it (branches are pushed after each stage).
+- Persistence: Engram no longer exists. State lives in the repo (specs, plans with a Progress log, this file). Local, gitignored scratch ledgers live in `.superpowers/sdd/<plan>/` (ledger `progress.md`, briefs, task reports, review packages); they are NOT in git, so everything that matters is copied into the plans' Progress logs.
+- Avoid bulk `sed` rewrites of test files (it broke files twice); the guard test `src/app/spanish.test.tsx` fails if English UI words reappear.
+
+## 7. Document index
+
+Specs (`docs/superpowers/specs/`): `2026-10-19-diapason-design.md` (original), `key-explorer-design`, `key-harmony-design`, `spanish-ui-design`, `more-ideas-design` (not implemented), `practice-design` (section 10 holds the final-review amendments).
+Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`, `key-harmony`, `spanish-ui`, `practice`. Each ends with a Progress log: task commits, review findings, rulings, owner questions, deferred minors. Read the log of a plan to know what was decided and why.
+
+## 8. Pending work
+
+### A. Owner actions (nothing can proceed on these without the owner)
+
+1. Run `npm run dev` and look at all four tabs; report anything that looks wrong or reads badly. Checklists are in each plan's Task 5 (explorer, Spanish copy, practice).
+2. Play the practice prompts on the real guitar and say whether they feel right.
+3. Review and approve (or correct) the spec `2026-10-19-more-ideas-design.md`, section 4 (9 new augmented/diminished ideas and their Spanish wording). Then it needs a plan and execution.
+4. Answer the open questions in section 9.
+5. Decide how to integrate the six branches into `main` (merge in order, or PRs).
+6. For a real desktop app: install Rust (rustup) and Visual Studio Build Tools (C++ workload). Then the Tauri shell and installer can be planned.
+
+### B. Implementation queue (after the owner's approvals)
+
+1. Plan and implement `feat/more-ideas` (spec exists; needs approval first).
+2. Chord extension builder: 7th, maj7, aug, dis, 9, 11, 13 on any chord, with the 11th clash warning (listed as piece 3 in the key-harmony spec).
+3. Triad explorer from the owner's course videos: triads on adjacent string sets (6-5-4, 5-4-3, 4-3-2, 3-2-1) with root position, first and second inversion shown on the neck. The videos are not in the repo (the folder `VIDEOS/` is gitignored and was moved); the owner described them.
+4. Practice extensions: sevenths and extensions, "mark your fingering and the app verifies", limit prompts to a string set, saved progress.
+5. Tauri desktop shell and Windows installer (blocked on A.6).
+
+### C. Deferred technical items (low priority; details in the plans' Progress logs)
+
+- Accessibility: `role="tab"` without tabpanel or arrow keys; 24 tab stops on the circle and ~150 on the fretboard (roving tabindex); label-in-name for minor keys on the circle ("Em" visible vs "E menor, ..." name); focus lost after "Mostrar respuesta"/"Volver a la tonalidad"; no live region for new prompts; screen readers may read `F#`, `Bb`, `vii°`, `→` oddly; nested landmark labels; the degree table has no programmatic name and may overflow on narrow screens.
+- Code nits: plain-object lookups accept inherited keys (`QUALITIES`, `DEGREE_INTERVALS`, `BASS_DESCRIPTIONS`); the `setPrompt` updater calls `random()`; very long test lines; the guard does not scan `title/alt/placeholder`; a lone English header "Note" would pass the guard (bare `note` is excluded on purpose); `getKey` called twice per circle node; test titles slightly stale ("spells roots with flats, except F#").
+- Tests that only cover a sample (for example the exact-text check covers 7 of 31 idea reasons; the rest were verified once by script).
+
+### D. Known gotchas
+
+- Another process holds port 5173 on the owner's machine (probably their own dev server); agents used 5174 and stopped only their own process.
+- Git prints "LF will be replaced by CRLF" warnings; harmless.
+- Scratch scripts for checks go in the session scratchpad, never inside the project.
+- `.superpowers/` is gitignored and local only.
+
+## 9. Open questions for the owner
+
+Content and wording (all are taste or teaching choices, not errors):
+
+1. Roots that need a double sharp in "passing diminished" ideas (`#I°7` in F# major shows `Gdim7`; `#vii°7` in D# minor shows `Ddim7`): keep the plain names or show `F##dim7` / `C##dim7`?
+2. The IV/V explanation and its headings use major-key numerals ("Dominante (V)", "V → I") even in minor keys, where the numerals are i, iv, v. Adapt per mode?
+3. `viim7b5` says it "tends to I, iii": is `iii` a destination you teach?
+4. Check every idea reason and "tends to" against the course.
+5. "Nota raíz" / "la raíz de V" vs "Posición fundamental" / "su fundamental": pick one term.
+6. "El v de la menor natural" can read as "A minor"; suggested "El v de la escala menor natural".
+7. "Tiende a: estable, no necesita resolver" is ungrammatical ("tender a" + adjective); suggested "Estable: no necesita resolver".
+8. Mixed style "tercera mayor" and "3.ª" in the same reasons; suggested one style.
+9. Phrases: "diatónica a la tonalidad" (suggested "propia de la tonalidad"), "actúa como una dominante" ("como un acorde de dominante"), "con la tonalidad" ("con la tonalidad actual"), "lo mismo vale para VII" ("lo mismo ocurre con VII"), "Borrar digitación" ("Borrar acorde" or "Borrar notas").
+10. The tablist label "Modo" collides with the musical "modo"; suggested "Secciones" or "Vista".
+11. Practice: do you like the root names (C#m, G#m, D#dim, Gbaug), or prefer flat names (Dbm, Abm)?
+12. Practice bass hint: "la 5.ª bemol" or "la 5.ª disminuida"?
+13. Practice answer: also show slash notation (`Daug/F#`) and mark the prompted root on the fretboard?
+14. Do you use the keyboard? If yes, focus management after buttons disable themselves should be added.
+15. Integration order and base branch for the stack (section 3).
+
+## 10. How to resume in a new session
+
+1. `git switch feat/practice` and `git pull`; run `npm test` to confirm the baseline (25 files / 599 tests).
+2. Read this file, then the Progress log at the end of the relevant plan.
+3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.1 (ideas aumentadas/disminuidas)", or give the owner's answers to section 9.
+4. Follow the process in section 6. New work starts with a spec, not with code.
