@@ -26,7 +26,7 @@ A practice tab that gives the owner a random prompt such as "Cuerda 5, nota D: a
 | P3 | The string and note of a prompt are the **root** of the chord; an inversion prompt names the note that goes in the bass | Owner choice (2026-10-19) |
 | P4 | Check = reveal the answer + self-grade | Owner choice (2026-10-19); no audio, no microphone |
 | P5 | Triads only, plus the new quality "major with a flat 5th" | The owner's list; sevenths and extensions are out of scope |
-| P6 | The root fret is random in 0-12 | Reachable positions; one octave |
+| P6 | The root fret is random in 0-11 (amended 2026-10-19, see section 10; was 0-12) | Fret 12 repeats fret 0 on the same string, so two prompts looked identical |
 | P7 | Settings: chord types and inversions as checkboxes, all on | Practice a subset when wanted |
 | P8 | The new quality `majb5` lives only in `src/core/harmony.ts` (intervals 0, 4, 6; degrees 1, 3, b5; symbol `(b5)`) | Same isolation as `maj7#11`: chord detection stays unchanged |
 
@@ -116,3 +116,14 @@ Example prompts: "Cuerda 5 (A), nota D: acorde mayor, posición fundamental" and
 ## 9. Roadmap after this piece (not in scope)
 
 Practice for seventh chords and extensions; "mark your fingering and the app verifies" mode; limiting prompts to a string set (the triad shapes of the owner's course videos); a triad explorer; saved progress.
+
+## 10. Amendments from the final review (2026-10-19)
+
+Found by the whole-branch review after implementation; decided with or reported to the owner. They override the earlier sections where they differ.
+
+1. **Playable prompts only (owner ruling: free voicing).** The prompted note stays the chord root on that string and the player builds the rest freely (doubling allowed). For an inversion the bass tone must be able to sound lower in pitch than the root on another string within frets 0-12; otherwise the prompt is impossible (for example any inversion with the root on the lowest string). `isPlayable(prompt)` encodes this; root position is always playable. Hand span is not checked. `generatePrompt` redraws, then falls back to a deterministic scan that keeps the drawn quality and inversion, so the enabled settings are never violated. With frets 0-11 the prompt space is 1080 prompts, 950 of them playable (590 of the 720 inversion prompts).
+2. **Frets 0-11.** `MAX_PRACTICE_FRET` is 11, so each note appears once per string and two consecutive prompts can never have the same text.
+3. **Idiomatic root names (rule chosen by the controller; the owner can veto).** The root is spelled with the enharmonic name whose chord needs fewer accidentals (`tone.note.length - 1` summed over the tones, `##` and `bb` count 2); ties keep `preferredNoteName`. Examples: `C#m` (not `Dbm`), `G#m` (not `Abm`), `C#dim`, `D#dim`, `A#dim`, `Gbaug` (not `F#aug` with C##), while `Db`, `Ab`, `Eb`, `Bb` majors keep their flat names. The open-string note shown in parentheses keeps `preferredNoteName`.
+4. **Language guard.** The English word list also covers `practice`, `answer`, `show`, `next`, `correct`, `wrong`, `score`, `diminished`, `augmented`.
+
+Not changed (deferred, owner questions or UX ideas): "la 5.ª bemol" vs "la 5.ª disminuida" in the bass hint; moving keyboard focus after a button disables itself and a live region for the new prompt; slash notation in the answer (`Daug/F#`); marking the prompted root on the fretboard.
