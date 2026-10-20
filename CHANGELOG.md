@@ -16,7 +16,7 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 As listed in `docs/superpowers/STATUS.md`:
 
 - Saved progress in Práctica (score and history kept between sessions).
-- Desktop app: the owner runs the installer, starts Diappason from the Start menu and uninstalls it (acceptance). Code signing and auto-update are not planned.
+- Desktop app: the owner installed it on 2026-10-20; still to report: starting it from the Start menu, the six tabs, the icon and uninstalling (acceptance). Code signing and auto-update are not planned.
 - Owner acceptance: the owner has tried the app in a browser, but the open questions (numbered 1-41 in `docs/superpowers/STATUS.md`, section 9) still wait for answers.
 
 ## [0.1.0] - 2026-10-20

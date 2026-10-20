@@ -5,6 +5,16 @@ Purpose: let a fresh session (or the owner) continue without any chat history. R
 
 Documentation map: [README.md](../../README.md) (what the app is, quick start, conventions), [CHANGELOG.md](../../CHANGELOG.md) (what changed per version) and [docs/MAINTENANCE.md](../MAINTENANCE.md) (how to verify, extend, upgrade and release).
 
+## Where we stopped (2026-10-20)
+
+Everything built so far is recorded in this file, in `CHANGELOG.md` and in the plans' Progress logs. To resume without chat history:
+
+- `main` holds `v0.1.0` (six tabs, 881 tests), pushed to `origin` with its tag.
+- `feat/desktop-app` (31 test files, 894 tests) adds the Tauri desktop shell and the Windows installer. It is committed locally and **not merged to `main` and not pushed to `origin`** unless a later note below says so. The owner installed the installer on 2026-10-20.
+- Next steps, in order: (1) the owner finishes the acceptance checks (A.11) and answers the open questions (section 9); (2) merge `feat/desktop-app` into `main`, update the version in `package.json` and `CHANGELOG.md`, tag it (see `docs/MAINTENANCE.md`, release section) and push; (3) saved progress in Práctica (B.4); (4) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
+- Pushing to `origin`, merging into `main` and creating tags need the owner's explicit permission each time (the auto-mode classifier blocked them once until the owner said yes).
+- Rules for the next session: Superpowers flow (one question at a time, spec, approval, plan, subagent-driven execution), neutral Spanish with tú in the UI and in chat (never voseo), code and docs in English, no AI attribution in commits.
+
 ## 1. What Diappason is
 
 A personal (not distributed) study app for guitar: fretboard notes, scales and intervals, chord detection, the circle of fifths with key harmony, and a practice module. Owner: studies guitar with a video course (triads on adjacent strings and their inversions). Stack: Vite + React + TypeScript + Vitest; a Windows desktop shell (Tauri 2, in `src-tauri/`, with a per-user NSIS installer) is built on `feat/desktop-app`; see `docs/MAINTENANCE.md` section 10. The interface is in neutral Spanish; code, identifiers, comments, test titles, commit messages and these docs are in English.
@@ -44,7 +54,7 @@ Before the `v0.1.0` release `main` held only the Vite scaffold, the early core a
 | 10 | `feat/chord-builder` | `0dc4e54` | The "Constructor de acordes" tab: pick a root, a base type (the five Práctica types) and a 7th, 9th, 11th and 13th with their alterations; the chord name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard | 29 / 823 |
 | 11 | `feat/practice-clicks` | (this branch) | Práctica: a "Grupo de cuerdas" setting limits the prompts to the string sets 6-5-4, 5-4-3, 4-3-2 and 3-2-1 (several can be on); the owner answers by clicking the three notes of the triad on the fretboard and pressing "Comprobar" (the self-graded "Acerté / Fallé" buttons are gone); the first check of a prompt counts in "Aciertos" | 29 / 876 |
 
-After the release: `feat/desktop-app` (based on `main`, 31 files / 894 tests) adds the Tauri desktop shell and the Windows installer; the built installer was checked by launching the program (window title, rendered page), but not installed (owner check A.11).
+After the release: `feat/desktop-app` (based on `main`, 31 files / 894 tests) adds the Tauri desktop shell and the Windows installer; the built installer was checked by launching the program (window title, rendered page) and was then installed by the owner on 2026-10-20 (the rest of owner check A.11 is pending).
 
 Integration is undecided. Suggested: merge in stack order (1 -> 11) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` holds only the spec; its ideas are implemented on `feat/aug-dim-ideas` (`src/core/harmony.ts` and the tests that list ideas).
 
@@ -96,13 +106,13 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 2. Play the practice prompts on the real guitar and say whether they feel right.
 3. Run `npm run dev`, open "Explorador de tonalidad" and check the 9 new augmented and diminished ideas against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-aug-dim-ideas.md`, then answer questions 26-27 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
 4. Answer the open questions in section 9.
-5. Decide how to integrate the eleven branches into `main` (merge in order, or PRs).
+5. Done on 2026-10-20: the eleven stacked branches were fast-forward merged into `main` and tagged `v0.1.0`. Still to decide: merge `feat/desktop-app` into `main` (and tag the next version, see question 41).
 6. Done: Rust and the Visual Studio Build Tools are installed (checked 2026-10-20) and the Tauri shell is built on `feat/desktop-app`; the installer check is item 11.
 7. Run `npm run dev`, open "Práctica", press "Mostrar respuesta" and check the pink ring: is it readable on your screen, does it sit on the notes you would play, and do the voicings feel right on the guitar (every shape spans at most 5 frets)?
 8. Run `npm run dev`, open "Tríadas" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-triad-explorer.md` (outline band, tags, root colour, empty-state line, 24 frets), then answer questions 20-25 in section 9.
 9. Run `npm run dev`, open "Constructor de acordes" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-chord-builder.md` (names, spellings, warning, Spanish copy), then answer questions 28-33 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
 10. Run `npm run dev`, open "Práctica" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-practice-clicks.md` (string sets, clicking, "Comprobar", scoring, Spanish copy), then answer questions 34-37 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
-11. Run `npm run desktop:build` (or take the installer from the branch's last build), run `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe`, start Diappason from the Start menu and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-desktop-app.md` (SmartScreen, the six tabs, the icon, uninstall), closing Diappason before reinstalling or uninstalling (the Spanish installer text has an upstream bug that would show a literal `{{product_name}}` while the app runs) and ticking "delete app data" in the uninstall dialog to remove `%LOCALAPPDATA%\com.diappason.desktop`; then answer questions 39-41 in section 9 (38 is decided) in section 9.
+11. Installed by the owner on 2026-10-20 (the installer ran and the program was installed; the rest of the checklist below is still to be reported). Run `npm run desktop:build` (or take the installer from the branch's last build), run `src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe`, start Diappason from the Start menu and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-desktop-app.md` (SmartScreen, the six tabs, the icon, uninstall), closing Diappason before reinstalling or uninstalling (the Spanish installer text has an upstream bug that would show a literal `{{product_name}}` while the app runs) and ticking "delete app data" in the uninstall dialog to remove `%LOCALAPPDATA%\com.diappason.desktop`; then answer questions 39-41 in section 9 (38 is decided) in section 9.
 
 ### B. Implementation queue (after the owner's approvals)
 
@@ -110,7 +120,7 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 2. Done: the chord extension builder is implemented on `feat/chord-builder` (the "Constructor de acordes" tab); only the owner's check is pending (A.9).
 3. Triad explorer: built on `feat/triad-explorer` (the "Tríadas" tab). Not built: showing one inversion only, the interval list under the board, exercises and saved progress. The videos are not in the repo (the folder `VIDEOS/` is gitignored and was moved); the owner described them.
 4. Practice: saved progress. Done on `feat/practice-clicks`: limit the prompts to a string set, and answer by clicking the fretboard ("mark your fingering and the app verifies"); only the owner's check is pending (A.10). Dropped by the owner on 2026-10-20: sevenths and extensions in Práctica (the tab stays triads-only).
-5. Done on `feat/desktop-app`: the Tauri desktop shell and the Windows installer; only the owner's acceptance is pending (A.11). Not built: auto-update, code signing, macOS and Linux, Microsoft Store.
+5. Done on `feat/desktop-app`: the Tauri desktop shell and the Windows installer, installed by the owner on 2026-10-20; the rest of the owner's acceptance is pending (A.11). Not built: auto-update, code signing, macOS and Linux, Microsoft Store.
 
 ### C. Deferred technical items (low priority; details in the plans' Progress logs)
 
