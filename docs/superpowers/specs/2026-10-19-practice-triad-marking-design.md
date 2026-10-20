@@ -17,6 +17,7 @@ Owner's course material (and the reference page https://www.jazz-guitar-licks.co
 
 - The prompt's string and fret still fix the position of the chord **root** (unchanged).
 - The marked triad is unique per prompt (rule in section 3).
+- A closed triad spans at most 5 frets counted inclusively (`MAX_TRIAD_SPAN = 4`, highest fret minus lowest fret). This matches the owner's course, where for example a diminished triad on string 6 covers 5 frets (frets 5, 3, 1); the course shows no wider shape.
 - The ring is drawn on top of the existing note dots; the dots, labels and root colour do not change.
 - Prompts for which no such triad exists are **no longer generated**. This replaces the earlier "free voicing" rule, including "root position is always playable (a lower doubled root can be added)".
 - The ring uses a new colour token `--mark` (pink) and a shape cue (ring, no fill), so it does not depend on colour alone.
@@ -37,15 +38,17 @@ Algorithm:
 1. Tone order from bass to top, as indices into `chord.tones` (`[root, third, fifth]`): root `[0,1,2]`, first `[1,2,0]`, second `[2,0,1]`. The prompt root occupies slot `rootSlot` = 0, 2, 1 respectively.
 2. The lowest string of the set is `prompt.stringIndex - rootSlot`. If it is below 0 or above 3 the set does not fit: return `undefined`.
 3. The root stays at `prompt.fret` on `prompt.stringIndex`. For each of the other two strings, the candidate frets are those in `0..MAX_BASS_FRET` (12) whose pitch class equals the required tone.
-4. A combination is valid when pitches strictly increase from the lowest to the highest string (the bass is truly the lowest note).
-5. Among valid combinations choose the smallest fret span (max fret minus min fret, counting fretted notes and open strings as their fret number); ties go to the lower highest fret, then the lower lowest fret. If none is valid, return `undefined`.
+4. A combination is valid only when pitches strictly increase from the lowest to the highest string (the bass is truly the lowest note) AND its span is at most `MAX_TRIAD_SPAN` = 4 (span = max fret minus min fret, counting fretted notes and open strings as their fret number, so an open string is fret 0).
+5. Among valid combinations choose the smallest span; ties go to the lower highest fret, then the lower lowest fret. If none is valid, return `undefined`. (With the cap, every span tie in the sweep was between over-cap combinations, so the tie-break is never reached; it stays as a deterministic rule.)
 
-`isPlayable(prompt)` becomes `triadVoicing(prompt) !== undefined`. `MAX_BASS_FRET` keeps its meaning (highest fret considered) and now applies to every voicing note. The docblock of `isPlayable` and the comment on `generatePrompt` are updated. `generatePrompt` logic is unchanged (it already redraws, then scans deterministically).
+`isPlayable(prompt)` becomes `triadVoicing(prompt) !== undefined`. `MAX_BASS_FRET` keeps its meaning (highest fret considered) and now applies to every voicing note. `MAX_TRIAD_SPAN` (4) is exported. The docblock of `isPlayable` and the comment on `generatePrompt` are updated. `generatePrompt` logic is unchanged (it already redraws, then scans deterministically).
 
 Consequences (to be asserted by tests):
 
 - Root position is only possible with the root on strings 3 to 6 (guitarist numbering); first inversion on strings 1 to 4; second inversion on strings 2 to 5. Within those ranges a prompt can still be rejected if no valid voicing fits in frets 0-12.
-- Every quality (`maj`, `min`, `dim`, `aug`, `majb5`) and the three inversions must still produce at least one playable prompt.
+- Every quality (`maj`, `min`, `dim`, `aug`, `majb5`) and the three inversions must still produce at least one playable prompt, and so must each of the 60 quality x inversion x string-set combinations (the smallest keeps 8 of its 12 prompts).
+- 623 of the 1080 candidate prompts (6 strings x frets 0-11 x 5 qualities x 3 inversions) are playable. Playable per quality (root / first / second): maj 38 / 45 / 45, min 38 / 47 / 41, dim 34 / 43 / 41, aug 42 / 46 / 45, majb5 34 / 41 / 43.
+- Without the cap the minimal-span voicing is bimodal: spans 0 to 4 for 623 prompts and 9 to 11 for 73 (nothing in between), all with the root on fret 0, 1, 2, 3 or 11. The cap rejects exactly those wide voicings, for example E major root position from the open low E (`0 / 11 / 9`); any cap from 4 to 8 gives the same set.
 
 Worked example: `C#` major, root position, root on string 3 (G) fret 6 gives string 3 fret 6 (C#), string 2 fret 6 (E#), string 1 fret 4 (G#).
 
@@ -68,7 +71,8 @@ The no-English guard test (`src/app/spanish.test.tsx`) must keep passing.
 Core (`src/core/practice.test.ts`):
 
 - `triadVoicing` for each quality and inversion on a known prompt, including the C# worked example.
-- Returns three positions on adjacent strings, ordered low to high, with strictly increasing pitch and the bass tone lowest.
+- Returns three positions on adjacent strings, ordered low to high, with strictly increasing pitch, the bass tone lowest, and a span of at most 4 (checked for every prompt that has a voicing).
+- Cap: E major root position from the open low E (`0 / 11 / 9`) is `undefined`; D diminished and D(b5) root position on the A string fret 5 (span exactly 4) are kept.
 - Root stays at the prompted string and fret.
 - `undefined` for root position with the root on strings 1 and 2, first inversion on strings 5 and 6, second inversion on strings 1 and 6.
 - `isPlayable` equals "voicing exists"; every quality and inversion keeps at least one playable prompt; `generatePrompt` never returns a prompt without a voicing (with fixed and constant random sources).
@@ -90,3 +94,4 @@ UI:
 
 1. Is the pink and ring style readable on the real screen? Adjust `--mark` after looking at it.
 2. Should the legend also list the frets (for example "traste 6, 6 y 4")?
+3. Follow-up, not adopted: excluding open strings from the span (a real player uses them freely) would keep 649 prompts instead of 623. Frets up to 15 would give 629.
