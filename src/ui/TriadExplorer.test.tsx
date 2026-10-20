@@ -95,13 +95,13 @@ describe('TriadExplorer', () => {
     expect(texts(container, '.shape-tag')).toEqual(['Primera inversión', 'Segunda inversión']);
     expect(container.querySelectorAll('.note-dot')).toHaveLength(6);
     expect(emptyLines(container)).toEqual([
-      'Sin forma de hasta 5 trastes para la posición fundamental en este grupo de cuerdas.',
+      'Sin forma de hasta 5 trastes para la posición fundamental en los primeros 12 trastes. Prueba con 24 trastes.',
     ]);
     fireEvent.change(getByLabelText('Raíz'), { target: { value: '2' } });
     fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: 'aug' } });
     fireEvent.change(getByLabelText('Grupo de cuerdas'), { target: { value: '1' } }); // D augmented on strings 5-4-3
     expect(emptyLines(container)).toEqual([
-      'Sin forma de hasta 5 trastes para la segunda inversión en este grupo de cuerdas.',
+      'Sin forma de hasta 5 trastes para la segunda inversión en los primeros 12 trastes. Prueba con 24 trastes.',
     ]);
     fireEvent.change(getByLabelText('Raíz'), { target: { value: '9' } });
     fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: 'maj' } });

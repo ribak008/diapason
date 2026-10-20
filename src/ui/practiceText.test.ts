@@ -74,13 +74,13 @@ describe('stringSetLabel', () => {
 describe('emptyShapeText', () => {
   it('names the inversion that has no shape, in lower case', () => {
     expect(emptyShapeText('first')).toBe(
-      'Sin forma de hasta 5 trastes para la primera inversión en este grupo de cuerdas.',
+      'Sin forma de hasta 5 trastes para la primera inversión en los primeros 12 trastes. Prueba con 24 trastes.',
     );
     expect(emptyShapeText('root')).toBe(
-      'Sin forma de hasta 5 trastes para la posición fundamental en este grupo de cuerdas.',
+      'Sin forma de hasta 5 trastes para la posición fundamental en los primeros 12 trastes. Prueba con 24 trastes.',
     );
     expect(emptyShapeText('second')).toBe(
-      'Sin forma de hasta 5 trastes para la segunda inversión en este grupo de cuerdas.',
+      'Sin forma de hasta 5 trastes para la segunda inversión en los primeros 12 trastes. Prueba con 24 trastes.',
     );
   });
 });

@@ -211,7 +211,7 @@ const SPANISH = [
   'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
   'Ejercicio de práctica', 'Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).',
   'Raíz', 'Tipo de acorde', 'Grupo de cuerdas', 'Cuerdas 6-5-4', 'Explorador de tríadas', 'Mayor con 5.ª bemol',
-  'Sin forma de hasta 5 trastes para la primera inversión en este grupo de cuerdas.',
+  'Sin forma de hasta 5 trastes para la primera inversión en los primeros 12 trastes. Prueba con 24 trastes.',
 ];
 
 function definitionList(term: string): HTMLElement {

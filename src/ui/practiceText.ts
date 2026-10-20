@@ -55,7 +55,7 @@ export function stringSetLabel(lowestString: number): string {
   return `Cuerdas ${numbers.join('-')}`;
 }
 
-/** "Sin forma de hasta 5 trastes para la primera inversión en este grupo de cuerdas." */
+/** "Sin forma de hasta 5 trastes para la primera inversión en los primeros 12 trastes. Prueba con 24 trastes." */
 export function emptyShapeText(inversion: PracticeInversion): string {
-  return `Sin forma de hasta ${MAX_TRIAD_SPAN + 1} trastes para la ${INVERSION_NAMES[inversion]} en este grupo de cuerdas.`;
+  return `Sin forma de hasta ${MAX_TRIAD_SPAN + 1} trastes para la ${INVERSION_NAMES[inversion]} en los primeros 12 trastes. Prueba con 24 trastes.`;
 }
