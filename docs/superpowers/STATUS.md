@@ -104,6 +104,7 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 ### C. Deferred technical items (low priority; details in the plans' Progress logs)
 
 - Accessibility: `role="tab"` without tabpanel or arrow keys; 24 tab stops on the circle and ~150 on the fretboard (roving tabindex); label-in-name for minor keys on the circle ("Em" visible vs "E menor, ..." name); focus lost after "Mostrar respuesta"/"Volver a la tonalidad"; no live region for new prompts; screen readers may read `F#`, `Bb`, `vii°`, `→` oddly; nested landmark labels; the degree table has no programmatic name and may overflow on narrow screens.
+- Practice clicks (see the plan's Deferred minors): marked notes expose no pressed state (`aria-pressed` needs a `selected` prop on `Fretboard`), and after a correct check by keyboard focus drops to the body (move it to "Siguiente").
 - Code nits: plain-object lookups accept inherited keys (`QUALITIES`, `DEGREE_INTERVALS`, `BASS_DESCRIPTIONS`); the `setPrompt` updater calls `random()`; very long test lines; the guard does not scan `title/alt/placeholder`; a lone English header "Note" would pass the guard (bare `note` is excluded on purpose); `getKey` called twice per circle node; test titles slightly stale ("spells roots with flats, except F#").
 - Tests that only cover a sample (for example the exact-text check covers 16 of 40 idea reasons; the rest were verified once by script).
 

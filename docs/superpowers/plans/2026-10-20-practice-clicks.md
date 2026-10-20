@@ -1790,7 +1790,7 @@ git commit -m "docs: record practice string sets and click answers state and own
 | 2026-10-20 | Task 1 | done (e191d8c) | string sets and checkAnswer in the core: promptStringSet, the generatePrompt filter, checkAnswer; suite 29 files / 852 tests |
 | 2026-10-20 | Task 2 | done (c4fef51) | "Grupo de cuerdas" setting in the panel; suite 29 / 855 |
 | 2026-10-20 | Task 3 | done (386f07e) | click answers, "Comprobar", scoring, status line, Spanish guard; suite 29 / 876 |
-| 2026-10-20 | Task 4 | done (this commit) | STATUS.md, spec status and section 9; owner acceptance pending |
+| 2026-10-20 | Task 4 | done (384e0fc) | STATUS.md, spec status and section 9; owner acceptance pending |
 
 ### Rulings made during planning
 
@@ -1798,7 +1798,7 @@ git commit -m "docs: record practice string sets and click answers state and own
 - **The check does not need a prompt "fret".** `checkAnswer` uses the prompt's string and inversion only: any valid shape with the root on that string, in any zone, is correct, which is the spec's "zone of the neck is flexible". Cost if wrong: one filter.
 - **A new click clears an old result.** After "Incorrecto." the notes the owner edits no longer match the message, so the instruction returns; an ignored fourth click leaves the message alone. Cost if wrong: one line in `toggleMark`.
 - **Reveal.** "Mostrar respuesta" empties the status line (the answer is on screen) unless the check was correct, where "Correcto." stays; it stays available after a correct check (the spec only disables clicking and "Comprobar"). Cost if wrong: one condition.
-- **Hidden marks.** Notes marked on a 24-fret board are hidden and ignored when the board shows 12 frets, and dropped by the next click; they return if the board grows again before any click. Cost if wrong: remove the filter.
+- **Hidden marks.** Notes marked on a 24-fret board are hidden and ignored when the board shows 12 frets, and dropped by the next click; when the board shrinks and hides some of them, they are pruned for good, the check result returns to the instruction and the score is untouched (review fix after Task 4). Cost if wrong: remove the pruning.
 - **Layout.** The fretboard moves under the status line (above the answer details and the settings groups) so the owner clicks and reads the result in one view. Cost if wrong: move one element (STATUS question 37).
 - **Spanish guard cost.** The guard loop over prompts shrinks from 60 to 40 and gets a 30 second timeout: each prompt now renders 78 hit targets and runs four scans, about 3 seconds in all. Cost if wrong: raise the count.
 - **No `aria-pressed` yet.** The hit targets keep the existing `Fretboard` names and carry no marked state; see the deferred minors.
@@ -1817,3 +1817,10 @@ git commit -m "docs: record practice string sets and click answers state and own
 - `promptStringSet` and `checkAnswer` recompute `triadVoicing` and `triadShapes` on every call; the costs are negligible (a few milliseconds for 1248 shape checks) but a memo would be easy.
 - Marked notes may be spread over several string sets; only the final check tells the owner it is wrong.
 - Reveal clears the owner's dots, so she cannot compare her answer with the right one on the same board.
+- Marked notes expose no pressed state to assistive technology: the hit targets lack `aria-pressed` (needs a `selected` prop on `Fretboard`), and keyboard users tab through 78 (12 frets) or 150 (24 frets) hit targets before reaching the settings.
+- After a correct check by keyboard, "Comprobar" becomes disabled while focused, so focus drops to the body; move focus to "Siguiente".
+- The deterministic fallback scan of `generatePrompt` over-represents the first playable fret for the narrowest settings (19.8% against 12.5% in the worst case); pick uniformly among the acceptable candidates.
+- The `spanish.test.tsx` walk clicks `hits[0, 13, 26]`, assuming string-major order; click by aria-label instead.
+- `PracticePanel` has 6 `useState` hooks (plus the fret-count tracker); a `useReducer` would fit better later.
+- The third near-identical settings fieldset suggests extracting a `CheckboxGroup` component.
+- The phone-width limits (no viewport meta tag, small hit targets) predate this branch.
