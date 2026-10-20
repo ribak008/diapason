@@ -7,11 +7,15 @@ import {
   PracticeSettings,
   answerFor,
   generatePrompt,
+  triadVoicing,
 } from '../core/practice';
+import { STANDARD_GUITAR } from '../core/tuning';
 import { Fretboard } from './Fretboard';
 import { DisplayMode, computeChordHighlights } from './highlights';
-import { INVERSION_NAMES, QUALITY_NAMES, capitalize, promptBody, promptTitle } from './practiceText';
+import { INVERSION_NAMES, QUALITY_NAMES, capitalize, markLegend, promptBody, promptTitle } from './practiceText';
 import { ToneList } from './ToneList';
+
+const STRING_COUNT = STANDARD_GUITAR.strings.length;
 
 export interface PracticePanelProps {
   labelMode: DisplayMode;
@@ -36,10 +40,16 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
   const answer = useMemo(() => answerFor(prompt), [prompt]);
-  const highlights = useMemo(
-    () => (revealed ? computeChordHighlights(answer.chord.tones, labelMode, fretCount) : []),
-    [revealed, answer, labelMode, fretCount],
-  );
+  const voicing = useMemo(() => triadVoicing(prompt), [prompt]);
+  const highlights = useMemo(() => {
+    if (!revealed) return [];
+    const triad = voicing ?? [];
+    return computeChordHighlights(answer.chord.tones, labelMode, fretCount).map((highlight) =>
+      triad.some((p) => p.string === highlight.string && p.fret === highlight.fret)
+        ? { ...highlight, marked: true }
+        : highlight,
+    );
+  }, [revealed, answer, voicing, labelMode, fretCount]);
 
   const grade = (correct: boolean) => {
     if (!revealed || graded) return;
@@ -84,6 +94,9 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
           <p className="answer-name">{answer.chord.name}</p>
           <p className="answer-bass">Nota en el bajo: {answer.bass.note}</p>
           <ToneList name={answer.chord.name} tones={answer.chord.tones} />
+          {voicing && (
+            <p className="answer-mark">{markLegend(voicing.map((p) => STRING_COUNT - p.string))}</p>
+          )}
         </section>
       )}
 

@@ -178,7 +178,7 @@ const SPANISH = [
   'Práctica', 'Mostrar respuesta', 'Acerté', 'Fallé', 'Siguiente', 'Tipos de acorde',
   'Inversiones', 'Respuesta', 'Nota en el bajo: D', 'Aciertos: 3 de 5', 'Cuerda 5 (A), nota D',
   'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
-  'Ejercicio de práctica',
+  'Ejercicio de práctica', 'Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).',
 ];
 
 function definitionList(term: string): HTMLElement {

@@ -135,6 +135,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .practice-answer h3 { margin: 0 0 8px; font-size: 1.1rem; }
 .answer-name { margin: 0; font-size: 1.8rem; font-weight: 700; }
 .answer-bass { margin: 4px 0 8px; color: var(--muted); }
+.answer-mark { margin: 8px 0 0; color: var(--mark); }
 .practice-settings {
   display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0;
   border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;

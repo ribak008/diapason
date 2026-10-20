@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PracticePanel } from './PracticePanel';
+import { noteCenterX, stringY } from './geometry';
 
 afterEach(cleanup);
 
@@ -129,5 +130,88 @@ describe('PracticePanel', () => {
     expect(text(container, '.practice-body')).toBe(
       'Acorde aumentado, segunda inversión (la 5.ª aumentada en el bajo)',
     );
+  });
+});
+
+describe('PracticePanel triad marking', () => {
+  const STRING_COUNT = 6;
+  const BOARD_WIDTH = 1000; // mirrors Fretboard.tsx
+  const BOARD_HEIGHT = 150;
+
+  type Center = readonly [number, number];
+  const byPosition = (a: Center, b: Center) => a[1] - b[1] || a[0] - b[0];
+  const ringCenters = (container: HTMLElement): Center[] =>
+    [...container.querySelectorAll('.note-ring')]
+      .map((ring): Center => [Number(ring.getAttribute('cx')), Number(ring.getAttribute('cy'))])
+      .sort(byPosition);
+  const centersOf = (positions: readonly { string: number; fret: number }[], fretCount: number): Center[] =>
+    positions
+      .map(({ string, fret }): Center => [
+        noteCenterX(fret, fretCount, BOARD_WIDTH),
+        stringY(string, STRING_COUNT, BOARD_HEIGHT),
+      ])
+      .sort(byPosition);
+
+  // First prompt: D major, root position, root on the A string fret 5 -> D (string 5, fret 5), F# (string 4, fret 4), A (string 3, fret 2).
+  const FIRST_TRIAD = [
+    { string: 1, fret: 5 },
+    { string: 2, fret: 4 },
+    { string: 3, fret: 2 },
+  ];
+  // Second prompt: D diminished, first inversion, root on the B string fret 3 -> F (string 4, fret 3), Ab (string 3, fret 1), D (string 2, fret 3).
+  const SECOND_TRIAD = [
+    { string: 2, fret: 3 },
+    { string: 3, fret: 1 },
+    { string: 4, fret: 3 },
+  ];
+
+  it('marks nothing before the answer is revealed', () => {
+    const { container } = renderPanel();
+    expect(container.querySelectorAll('.note-ring')).toHaveLength(0);
+    expect(container.querySelector('.answer-mark')).toBeNull();
+  });
+
+  it('rings exactly the three notes of the triad and keeps every chord note drawn', () => {
+    const { container, getByRole } = renderPanel();
+    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+    expect(ringCenters(container)).toEqual(centersOf(FIRST_TRIAD, 12));
+    const ringed = [...container.querySelectorAll('.note-ring')].map((ring) => ring.parentElement?.textContent);
+    expect(new Set(ringed)).toEqual(new Set(['D', 'F#', 'A']));
+    expect(container.querySelectorAll('.note-dot').length).toBeGreaterThan(3);
+    expect(dotLabels(container)).toEqual(new Set(['D', 'F#', 'A']));
+    expect(dotLabels(container, '.note-dot.root text')).toEqual(new Set(['D']));
+  });
+
+  it('names the marked strings in the legend, lowest string first', () => {
+    const { container, getByRole } = renderPanel();
+    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+    expect(text(container, '.practice-answer .answer-mark')).toBe(
+      'Círculo rosa: la tríada pedida (cuerdas 5, 4 y 3).',
+    );
+  });
+
+  it('marks the triad of the next prompt only after its own reveal', () => {
+    const { container, getByRole } = renderPanel();
+    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+    fireEvent.click(getByRole('button', { name: 'Siguiente' }));
+    expect(container.querySelectorAll('.note-ring')).toHaveLength(0);
+    expect(container.querySelector('.answer-mark')).toBeNull();
+    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+    expect(ringCenters(container)).toEqual(centersOf(SECOND_TRIAD, 12));
+    expect(text(container, '.answer-mark')).toBe('Círculo rosa: la tríada pedida (cuerdas 4, 3 y 2).');
+  });
+
+  it('marks the same notes whatever the label mode', () => {
+    const { container, getByRole } = renderPanel(TWO_PROMPTS, 'intervals');
+    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+    expect(ringCenters(container)).toEqual(centersOf(FIRST_TRIAD, 12));
+  });
+
+  it('places the rings on the 24-fret board too', () => {
+    const { container, getByRole } = render(
+      <PracticePanel labelMode="names" fretCount={24} random={sequence(TWO_PROMPTS)} />,
+    );
+    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
+    expect(ringCenters(container)).toEqual(centersOf(FIRST_TRIAD, 24));
   });
 });

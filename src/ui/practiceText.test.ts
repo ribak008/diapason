@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildPrompt, answerFor } from '../core/practice';
-import { INVERSION_NAMES, QUALITY_NAMES, capitalize, promptBody, promptTitle } from './practiceText';
+import { INVERSION_NAMES, QUALITY_NAMES, capitalize, markLegend, promptBody, promptTitle } from './practiceText';
 
 describe('practice wording', () => {
   it('names the chord types and inversions in Spanish', () => {
@@ -41,5 +41,12 @@ describe('practice wording', () => {
     expect(body('majb5', 'second')).toBe(
       'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
     );
+  });
+});
+
+describe('markLegend', () => {
+  it('names the three strings of the marked triad, lowest string first', () => {
+    expect(markLegend([3, 2, 1])).toBe('Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).');
+    expect(markLegend([6, 5, 4])).toBe('Círculo rosa: la tríada pedida (cuerdas 6, 5 y 4).');
   });
 });

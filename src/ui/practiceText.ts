@@ -38,3 +38,10 @@ export function promptBody(prompt: PracticePrompt, bass: ChordTone): string {
   const description = BASS_DESCRIPTIONS[bass.degree];
   return description ? `${base} (${description} en el bajo)` : base;
 }
+
+/** "Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1)."; string numbers in guitarist numbering, lowest string first. */
+export function markLegend(stringNumbers: readonly number[]): string {
+  const head = stringNumbers.slice(0, -1).join(', ');
+  const last = stringNumbers[stringNumbers.length - 1];
+  return `Círculo rosa: la tríada pedida (cuerdas ${head} y ${last}).`;
+}
