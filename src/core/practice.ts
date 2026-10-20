@@ -10,14 +10,20 @@ export type PracticeInversion = 'root' | 'first' | 'second';
 export const PRACTICE_QUALITIES: readonly PracticeQuality[] = ['maj', 'min', 'dim', 'aug', 'majb5'];
 export const PRACTICE_INVERSIONS: readonly PracticeInversion[] = ['root', 'first', 'second'];
 
+/** Lowest core string index of each adjacent-string set: 0 = strings 6-5-4, 1 = 5-4-3, 2 = 4-3-2, 3 = 3-2-1. */
+export const TRIAD_STRING_SETS: readonly number[] = [0, 1, 2, 3];
+
 export interface PracticeSettings {
   readonly qualities: readonly PracticeQuality[];
   readonly inversions: readonly PracticeInversion[];
+  /** Enabled string sets: the lowest core string index of each, values from TRIAD_STRING_SETS. */
+  readonly stringSets: readonly number[];
 }
 
 export const DEFAULT_SETTINGS: PracticeSettings = {
   qualities: PRACTICE_QUALITIES,
   inversions: PRACTICE_INVERSIONS,
+  stringSets: TRIAD_STRING_SETS,
 };
 
 /** The root is within the first octave of the neck: 12 distinct frets (0-11), so no note repeats on a string. */
@@ -186,9 +192,6 @@ export function triadVoicing(prompt: PracticePrompt): readonly FretPosition[] | 
   return best?.frets.map((fret, slot) => ({ string: lowestString + slot, fret }));
 }
 
-/** Lowest core string index of each adjacent-string set: 0 = strings 6-5-4, 1 = 5-4-3, 2 = 4-3-2, 3 = 3-2-1. */
-export const TRIAD_STRING_SETS: readonly number[] = [0, 1, 2, 3];
-
 export interface TriadShape {
   readonly inversion: PracticeInversion;
   /** Three core positions, lowest string first. */
@@ -241,8 +244,14 @@ export function isPlayable(prompt: PracticePrompt): boolean {
   return triadVoicing(prompt) !== undefined;
 }
 
+/** The string set of a prompt: the lowest core string index of its voicing. `undefined` when the prompt has no voicing. */
+export function promptStringSet(prompt: PracticePrompt): number | undefined {
+  return triadVoicing(prompt)?.[0]?.string;
+}
+
 /**
- * A random prompt from the enabled pools that has a triad voicing and differs from `previous`. It redraws a
+ * A random prompt from the enabled pools that has a triad voicing on an enabled string set and differs from
+ * `previous`. It redraws a
  * bounded number of times, then scans the positions deterministically (keeping the drawn quality and
  * inversion), so even a constant random source yields an acceptable prompt.
  */
@@ -251,11 +260,17 @@ export function generatePrompt(
   random: () => number,
   previous?: PracticePrompt,
 ): PracticePrompt {
-  if (settings.qualities.length === 0 || settings.inversions.length === 0) {
-    throw new Error('Practice settings need at least one chord type and one inversion');
+  if (settings.qualities.length === 0 || settings.inversions.length === 0 || settings.stringSets.length === 0) {
+    throw new Error('Practice settings need at least one chord type, one inversion and one string set');
   }
-  const acceptable = (prompt: PracticePrompt): boolean =>
-    isPlayable(prompt) && !(previous && samePrompt(prompt, previous));
+  const acceptable = (prompt: PracticePrompt): boolean => {
+    const stringSet = promptStringSet(prompt);
+    return (
+      stringSet !== undefined &&
+      settings.stringSets.includes(stringSet) &&
+      !(previous && samePrompt(prompt, previous))
+    );
+  };
   let prompt = draw(settings, random);
   for (let tries = 0; !acceptable(prompt) && tries < MAX_REDRAWS; tries++) {
     prompt = draw(settings, random);
@@ -286,4 +301,31 @@ const BASS_TONE_INDEX: Readonly<Record<PracticeInversion, number>> = {
 export function answerFor(prompt: PracticePrompt): PracticeAnswer {
   const chord = buildChord(prompt.note, prompt.quality);
   return { chord, bass: chord.tones[BASS_TONE_INDEX[prompt.inversion]] as ChordTone };
+}
+
+export interface AnswerCheck {
+  readonly correct: boolean;
+}
+
+const positionKey = ({ string, fret }: FretPosition): string => `${string}:${fret}`;
+
+/**
+ * Checks the three positions the owner clicked. The answer is correct when the clicks are exactly the positions of
+ * one closed-triad shape (see `triadShapes`) of the prompt's inversion whose root slot lies on the prompt's string.
+ * The zone of the neck is free: any such shape within `fretCount` frets counts, for example the octave copy.
+ * Click order does not matter; fewer or more than three clicks, or a repeated position, are never correct.
+ */
+export function checkAnswer(
+  prompt: PracticePrompt,
+  clicks: readonly FretPosition[],
+  fretCount: 12 | 24,
+): AnswerCheck {
+  const clicked = new Set(clicks.map(positionKey));
+  if (clicks.length !== 3 || clicked.size !== 3) return { correct: false };
+  const lowestString = prompt.stringIndex - VOICING_ORDER[prompt.inversion].indexOf(0);
+  const rootPitchClass = noteAt(prompt.stringIndex, prompt.fret).pitchClass;
+  const correct = triadShapes(rootPitchClass, prompt.quality, lowestString, fretCount).some(
+    (shape) => shape.inversion === prompt.inversion && shape.positions.every((p) => clicked.has(positionKey(p))),
+  );
+  return { correct };
 }

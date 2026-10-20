@@ -11,12 +11,15 @@ import {
   PRACTICE_QUALITIES,
   PracticeInversion,
   PracticeQuality,
+  PracticeSettings,
   TRIAD_STRING_SETS,
   TriadShape,
   answerFor,
   buildPrompt,
+  checkAnswer,
   generatePrompt,
   isPlayable,
+  promptStringSet,
   rootNameFor,
   triadShapes,
   triadVoicing,
@@ -57,7 +60,7 @@ describe('generatePrompt', () => {
   });
 
   it('respects restricted settings', () => {
-    const settings = { qualities: ['aug'], inversions: ['second'] } as const;
+    const settings = { qualities: ['aug'], inversions: ['second'], stringSets: TRIAD_STRING_SETS } as const;
     for (const r of [0, 0.3, 0.6, 0.99]) {
       const prompt = generatePrompt(settings, sequence([r, r, r, r]));
       expect(prompt.quality).toBe('aug');
@@ -67,7 +70,7 @@ describe('generatePrompt', () => {
 
   it('stays inside strings 1-6 and frets 0-11 even for random values near 1', () => {
     // Only first inversion keeps the highest string playable: a second inversion rooted there has no voicing.
-    const settings = { qualities: PRACTICE_QUALITIES, inversions: ['first'] } as const;
+    const settings = { qualities: PRACTICE_QUALITIES, inversions: ['first'], stringSets: TRIAD_STRING_SETS } as const;
     const prompt = generatePrompt(settings, sequence([0.9999999, 0.9999999, 0.9999999, 0.9999999]));
     expect(prompt.stringNumber).toBe(1);
     expect(prompt.fret).toBe(MAX_PRACTICE_FRET);
@@ -85,7 +88,7 @@ describe('generatePrompt', () => {
   });
 
   it('falls back to a playable, different prompt that keeps the drawn quality and inversion', () => {
-    const settings = { qualities: ['maj'], inversions: ['first'] } as const;
+    const settings = { qualities: ['maj'], inversions: ['first'], stringSets: TRIAD_STRING_SETS } as const;
     const first = generatePrompt(settings, () => 0); // draws string index 0, which is never playable
     expect(isPlayable(first)).toBe(true);
     expect(first.quality).toBe('maj');
@@ -121,8 +124,9 @@ describe('generatePrompt', () => {
   });
 
   it('throws when no quality or no inversion is enabled', () => {
-    expect(() => generatePrompt({ qualities: [], inversions: ['root'] }, Math.random)).toThrow();
-    expect(() => generatePrompt({ qualities: ['maj'], inversions: [] }, Math.random)).toThrow();
+    const stringSets = TRIAD_STRING_SETS;
+    expect(() => generatePrompt({ qualities: [], inversions: ['root'], stringSets }, Math.random)).toThrow();
+    expect(() => generatePrompt({ qualities: ['maj'], inversions: [], stringSets }, Math.random)).toThrow();
   });
 });
 
@@ -435,7 +439,7 @@ describe('generatePrompt and voicings', () => {
     }
     for (const quality of PRACTICE_QUALITIES) {
       for (const inversion of PRACTICE_INVERSIONS) {
-        const settings = { qualities: [quality], inversions: [inversion] } as const;
+        const settings = { qualities: [quality], inversions: [inversion], stringSets: TRIAD_STRING_SETS } as const;
         for (const r of [0, 0.5, 0.9999999]) {
           const first = generatePrompt(settings, () => r);
           expect(triadVoicing(first), `${quality} ${inversion} ${r}`).toBeDefined();
@@ -651,5 +655,268 @@ describe('triadShapes', () => {
       }
     }
     expect(tally).toEqual({ missing12: 58, missing24: 0, repeated12: 2, repeated24: 662 });
+  });
+});
+
+describe('string sets', () => {
+  const ROOT_SLOT: Readonly<Record<PracticeInversion, number>> = { root: 0, first: 2, second: 1 };
+  const everyPrompt = () => {
+    const prompts: ReturnType<typeof buildPrompt>[] = [];
+    for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+      for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+        for (const quality of PRACTICE_QUALITIES) {
+          for (const inversion of PRACTICE_INVERSIONS) prompts.push(buildPrompt(stringIndex, fret, quality, inversion));
+        }
+      }
+    }
+    return prompts;
+  };
+  /** Every non-empty combination of the four string sets, in TRIAD_STRING_SETS order (15 in all). */
+  const combinations = (): number[][] =>
+    Array.from({ length: (1 << TRIAD_STRING_SETS.length) - 1 }, (_, index) =>
+      TRIAD_STRING_SETS.filter((_set, bit) => (index + 1) & (1 << bit)),
+    );
+  /** Small deterministic generator (linear congruential), restarted for every call site. */
+  const lcg = (seed: number) => {
+    let state = seed;
+    return () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  };
+
+  it('enables the four string sets by default', () => {
+    expect(DEFAULT_SETTINGS.stringSets).toEqual([0, 1, 2, 3]);
+  });
+
+  it.each([
+    [1, 5, 'maj', 'root', 1], // D F# A on strings 5-4-3
+    [1, 5, 'maj', 'second', 0], // A D F# on strings 6-5-4: the root sits on the middle string
+    [3, 6, 'maj', 'root', 3], // the worked example of the practice spec, on strings 3-2-1
+    [4, 3, 'dim', 'first', 2], // F Ab D on strings 4-3-2: the root sits on the highest string
+    [0, 5, 'maj', 'first', undefined], // the set would start below string 6
+    [0, 0, 'maj', 'root', undefined], // wide voicing, rejected
+  ] as const)('promptStringSet(buildPrompt(%i, %i, %s, %s)) is %s', (string, fret, quality, inversion, expected) => {
+    expect(promptStringSet(buildPrompt(string, fret, quality, inversion))).toBe(expected);
+  });
+
+  it('is the prompt string minus the root slot of its inversion, and undefined without a voicing', () => {
+    let withSet = 0;
+    for (const prompt of everyPrompt()) {
+      const expected = isPlayable(prompt) ? prompt.stringIndex - ROOT_SLOT[prompt.inversion] : undefined;
+      expect(promptStringSet(prompt), `${prompt.stringIndex} ${prompt.fret} ${prompt.quality} ${prompt.inversion}`).toBe(expected);
+      if (expected !== undefined) withSet++;
+    }
+    expect(withSet).toBe(623);
+  });
+
+  it('has 152, 152, 160 and 159 playable prompts on the four string sets, and at least 8 of 12 for every type and inversion', () => {
+    const perSet = [0, 0, 0, 0];
+    const perKind = new Map<string, number[]>();
+    for (const prompt of everyPrompt()) {
+      const set = promptStringSet(prompt);
+      if (set === undefined) continue;
+      perSet[set] = (perSet[set] as number) + 1;
+      const kind = `${prompt.quality} ${prompt.inversion}`;
+      const counts = perKind.get(kind) ?? [0, 0, 0, 0];
+      counts[set] = (counts[set] as number) + 1;
+      perKind.set(kind, counts);
+    }
+    expect(perSet).toEqual([152, 152, 160, 159]);
+    expect(perKind.size).toBe(15);
+    for (const [kind, counts] of perKind) {
+      for (const count of counts) expect(count, kind).toBeGreaterThanOrEqual(8);
+    }
+  });
+
+  it('only returns prompts on an enabled string set, for every combination of sets, with fixed and constant random sources', () => {
+    for (const stringSets of combinations()) {
+      for (const quality of PRACTICE_QUALITIES) {
+        for (const inversion of PRACTICE_INVERSIONS) {
+          const settings: PracticeSettings = { qualities: [quality], inversions: [inversion], stringSets };
+          for (const r of [0, 0.25, 0.5, 0.75, 0.9999999]) {
+            const where = `sets ${stringSets.join(',')} ${quality} ${inversion} constant ${r}`;
+            const first = generatePrompt(settings, () => r);
+            expect(stringSets, where).toContain(promptStringSet(first));
+            const second = generatePrompt(settings, () => r, first);
+            expect(stringSets, `${where}, second`).toContain(promptStringSet(second));
+            expect(second, `${where}, second`).not.toEqual(first);
+          }
+        }
+      }
+    }
+  });
+
+  it('only returns prompts on an enabled string set when drawing from every type and inversion', () => {
+    for (const stringSets of combinations()) {
+      const random = lcg(2026);
+      let previous = generatePrompt({ ...DEFAULT_SETTINGS, stringSets }, random);
+      for (let i = 0; i < 100; i++) {
+        const prompt = generatePrompt({ ...DEFAULT_SETTINGS, stringSets }, random, previous);
+        expect(stringSets, `sets ${stringSets.join(',')} draw ${i}`).toContain(promptStringSet(prompt));
+        expect(prompt).not.toEqual(previous);
+        previous = prompt;
+      }
+    }
+  });
+
+  it('reaches every enabled string set when several are enabled', () => {
+    const random = lcg(99);
+    const seen = new Set<number>();
+    let previous = generatePrompt(DEFAULT_SETTINGS, random);
+    for (let i = 0; i < 300; i++) {
+      previous = generatePrompt(DEFAULT_SETTINGS, random, previous);
+      seen.add(promptStringSet(previous) as number);
+    }
+    expect([...seen].sort()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('throws when no string set is enabled', () => {
+    expect(() => generatePrompt({ ...DEFAULT_SETTINGS, stringSets: [] }, Math.random)).toThrow();
+  });
+});
+
+describe('checkAnswer', () => {
+  const pos = (string: number, fret: number): FretPosition => ({ string, fret });
+  // D major, root position, root on the A string (index 1) fret 5: D F# A on strings 5, 4 and 3.
+  const prompt = buildPrompt(1, 5, 'maj', 'root');
+  const ANSWER = [pos(1, 5), pos(2, 4), pos(3, 2)];
+  const OCTAVE = [pos(1, 17), pos(2, 16), pos(3, 14)];
+
+  it('accepts the voicing of the prompt on 12 and on 24 frets', () => {
+    expect(triadVoicing(prompt)).toEqual(ANSWER);
+    expect(checkAnswer(prompt, ANSWER, 12)).toEqual({ correct: true });
+    expect(checkAnswer(prompt, ANSWER, 24)).toEqual({ correct: true });
+  });
+
+  it('does not depend on the order of the clicks', () => {
+    const [a, b, c] = ANSWER as [FretPosition, FretPosition, FretPosition];
+    for (const order of [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]) {
+      expect(checkAnswer(prompt, order, 12).correct).toBe(true);
+    }
+  });
+
+  it('accepts the same shape one octave higher on 24 frets and rejects it on 12', () => {
+    expect(checkAnswer(prompt, OCTAVE, 24).correct).toBe(true);
+    expect(checkAnswer(prompt, OCTAVE, 12).correct).toBe(false);
+  });
+
+  it('rejects a mix of the two zones', () => {
+    expect(checkAnswer(prompt, [pos(1, 5), pos(2, 16), pos(3, 14)], 24).correct).toBe(false);
+  });
+
+  it('rejects the right notes with the wrong bass note', () => {
+    expect(checkAnswer(prompt, [pos(1, 9), pos(2, 7), pos(3, 7)], 12).correct).toBe(false); // F# A D, the first inversion
+    expect(checkAnswer(prompt, [pos(0, 5), pos(1, 5), pos(2, 4)], 12).correct).toBe(false); // A D F#, the second inversion
+  });
+
+  it('rejects a valid triad whose root is not on the prompt string', () => {
+    // D F# A on strings 6-5-4 (root on the low E string): a valid shape, but not the one asked for.
+    expect(checkAnswer(prompt, [pos(0, 10), pos(1, 9), pos(2, 7)], 12).correct).toBe(false);
+  });
+
+  it('rejects a wrong note', () => {
+    expect(checkAnswer(prompt, [pos(1, 5), pos(2, 4), pos(3, 3)], 12).correct).toBe(false); // A# instead of A
+  });
+
+  it('rejects a note on the wrong string', () => {
+    expect(checkAnswer(prompt, [pos(1, 5), pos(2, 4), pos(4, 10)], 12).correct).toBe(false); // the A on the B string
+  });
+
+  it('rejects the right note names spread over a span wider than the cap', () => {
+    expect(checkAnswer(prompt, [pos(1, 5), pos(2, 4), pos(3, 14)], 24).correct).toBe(false);
+  });
+
+  it('rejects fewer or more than three clicks and repeated positions', () => {
+    const [root, third] = ANSWER as [FretPosition, FretPosition, FretPosition];
+    expect(checkAnswer(prompt, [], 12).correct).toBe(false);
+    expect(checkAnswer(prompt, ANSWER.slice(0, 2), 12).correct).toBe(false);
+    expect(checkAnswer(prompt, [...ANSWER, pos(4, 2)], 12).correct).toBe(false);
+    expect(checkAnswer(prompt, [...ANSWER, root], 12).correct).toBe(false);
+    expect(checkAnswer(prompt, [root, root, third], 12).correct).toBe(false);
+    expect(checkAnswer(prompt, [root, root, root], 12).correct).toBe(false);
+  });
+
+  it('wants an open string clicked at fret 0, and fret 12 only when the shape still fits', () => {
+    const open = buildPrompt(0, 3, 'maj', 'root'); // G major: G B D on strings 6-5-4, frets 3 / 2 / 0
+    expect(triadVoicing(open)).toEqual([pos(0, 3), pos(1, 2), pos(2, 0)]);
+    expect(checkAnswer(open, [pos(0, 3), pos(1, 2), pos(2, 0)], 12).correct).toBe(true);
+    expect(checkAnswer(open, [pos(0, 3), pos(1, 2), pos(2, 12)], 12).correct).toBe(false);
+  });
+
+  it('accepts both the open and the fret-12 shape when each of them is valid', () => {
+    const allOpen = buildPrompt(3, 0, 'maj', 'second'); // D G B on the open D, G and B strings
+    expect(checkAnswer(allOpen, [pos(2, 0), pos(3, 0), pos(4, 0)], 12).correct).toBe(true);
+    expect(checkAnswer(allOpen, [pos(2, 12), pos(3, 12), pos(4, 12)], 12).correct).toBe(true);
+    expect(checkAnswer(allOpen, [pos(2, 0), pos(3, 12), pos(4, 0)], 12).correct).toBe(false);
+  });
+
+  it('checks a prompt whose root sits on the highest string of its set', () => {
+    const first = buildPrompt(4, 3, 'dim', 'first'); // F Ab D on strings 4-3-2, root D on the B string
+    expect(checkAnswer(first, [pos(2, 3), pos(3, 1), pos(4, 3)], 12).correct).toBe(true);
+    expect(checkAnswer(first, [pos(2, 15), pos(3, 13), pos(4, 15)], 24).correct).toBe(true);
+    expect(checkAnswer(first, [pos(2, 3), pos(3, 1), pos(4, 15)], 24).correct).toBe(false);
+  });
+
+  it('never accepts a prompt whose string set does not exist', () => {
+    const impossible = buildPrompt(0, 5, 'maj', 'first'); // the set would start below string 6
+    expect(checkAnswer(impossible, [pos(0, 5), pos(1, 5), pos(2, 4)], 24).correct).toBe(false);
+  });
+
+  describe('consistency sweep over every playable prompt', () => {
+    const playable = () => {
+      const prompts: ReturnType<typeof buildPrompt>[] = [];
+      for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+        for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+          for (const quality of PRACTICE_QUALITIES) {
+            for (const inversion of PRACTICE_INVERSIONS) {
+              const candidate = buildPrompt(stringIndex, fret, quality, inversion);
+              if (isPlayable(candidate)) prompts.push(candidate);
+            }
+          }
+        }
+      }
+      return prompts;
+    };
+
+    it('accepts the triadVoicing answer of every playable prompt, in any order, on 12 and on 24 frets', () => {
+      const prompts = playable();
+      expect(prompts).toHaveLength(623);
+      for (const candidate of prompts) {
+        const voicing = triadVoicing(candidate) as readonly FretPosition[];
+        const where = `${candidate.stringIndex} ${candidate.fret} ${candidate.quality} ${candidate.inversion}`;
+        expect(checkAnswer(candidate, voicing, 12).correct, where).toBe(true);
+        expect(checkAnswer(candidate, [...voicing].reverse(), 24).correct, where).toBe(true);
+      }
+    });
+
+    it('accepts exactly the shapes of its inversion on its string set, never those of another inversion or string set', () => {
+      const tally = { accepted12: 0, accepted24: 0, moreThanOne12: 0, moreThanOne24: 0 };
+      for (const candidate of playable()) {
+        const set = promptStringSet(candidate) as number;
+        const rootPitchClass = noteAt(candidate.stringIndex, candidate.fret).pitchClass;
+        for (const fretCount of [12, 24] as const) {
+          let own = 0;
+          for (const lowestString of TRIAD_STRING_SETS) {
+            for (const shape of triadShapes(rootPitchClass, candidate.quality, lowestString, fretCount)) {
+              const expected = lowestString === set && shape.inversion === candidate.inversion;
+              const where = `${candidate.stringIndex} ${candidate.fret} ${candidate.quality} ${candidate.inversion}, shape ${shape.inversion} ${shape.positions.map((p) => p.fret).join('/')} on set ${lowestString}, ${fretCount} frets`;
+              expect(checkAnswer(candidate, shape.positions, fretCount).correct, where).toBe(expected);
+              if (expected) own++;
+            }
+          }
+          if (fretCount === 12) {
+            tally.accepted12 += own;
+            if (own > 1) tally.moreThanOne12++;
+          } else {
+            tally.accepted24 += own;
+            if (own > 1) tally.moreThanOne24++;
+          }
+        }
+      }
+      // 621 prompts have one valid shape on 12 frets and two have two (the all-open shape and its fret-12 copy);
+      // on 24 frets 621 have two and two have three.
+      expect(tally).toEqual({ accepted12: 625, accepted24: 1248, moreThanOne12: 2, moreThanOne24: 623 });
+    });
   });
 });
