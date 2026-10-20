@@ -65,7 +65,7 @@ export function App() {
 
   return (
     <main className="app">
-      <h1>Diapason</h1>
+      <h1>Diappason</h1>
       <div role="tablist" aria-label="Modo" className="tabs">
         <button
           type="button"

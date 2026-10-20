@@ -6,6 +6,11 @@ import { App } from './App';
 afterEach(cleanup);
 
 describe('App', () => {
+  it('shows the app name as the level-1 heading', () => {
+    const { getByRole } = render(<App />);
+    expect(getByRole('heading', { level: 1 }).textContent).toBe('Diappason');
+  });
+
   it('defaults to 12 frets and switches to 24', () => {
     const { container, getByLabelText } = render(<App />);
     expect((getByLabelText('Trastes') as HTMLSelectElement).value).toBe('12');
