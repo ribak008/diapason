@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildPrompt, answerFor } from '../core/practice';
 import {
+  CHECK_CORRECT,
+  CHECK_INCORRECT,
+  CLICK_INSTRUCTION,
   INVERSION_NAMES,
   QUALITY_NAMES,
   capitalize,
@@ -81,6 +84,16 @@ describe('emptyShapeText', () => {
     );
     expect(emptyShapeText('second')).toBe(
       'Sin forma de hasta 5 trastes para la segunda inversión en los primeros 12 trastes. Prueba con 24 trastes.',
+    );
+  });
+});
+
+describe('check wording', () => {
+  it('words the instruction and the two results of a check', () => {
+    expect(CLICK_INSTRUCTION).toBe('Marca en el diapasón las tres notas de la tríada y pulsa «Comprobar».');
+    expect(CHECK_CORRECT).toBe('Correcto.');
+    expect(CHECK_INCORRECT).toBe(
+      'Incorrecto. Corrige las notas y vuelve a comprobar, o pulsa «Mostrar respuesta».',
     );
   });
 });

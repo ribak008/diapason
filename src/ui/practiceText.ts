@@ -59,3 +59,10 @@ export function stringSetLabel(lowestString: number): string {
 export function emptyShapeText(inversion: PracticeInversion): string {
   return `Sin forma de hasta ${MAX_TRIAD_SPAN + 1} trastes para la ${INVERSION_NAMES[inversion]} en los primeros 12 trastes. Prueba con 24 trastes.`;
 }
+
+/** Status line before the first check of a prompt. */
+export const CLICK_INSTRUCTION = 'Marca en el diapasón las tres notas de la tríada y pulsa «Comprobar».';
+
+/** Status line after a check. */
+export const CHECK_CORRECT = 'Correcto.';
+export const CHECK_INCORRECT = 'Incorrecto. Corrige las notas y vuelve a comprobar, o pulsa «Mostrar respuesta».';

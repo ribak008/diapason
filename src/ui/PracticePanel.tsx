@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FretPosition } from '../core/fretboard';
 import {
   DEFAULT_SETTINGS,
   PRACTICE_INVERSIONS,
@@ -7,13 +8,17 @@ import {
   PracticeSettings,
   TRIAD_STRING_SETS,
   answerFor,
+  checkAnswer,
   generatePrompt,
   triadVoicing,
 } from '../core/practice';
 import { STANDARD_GUITAR } from '../core/tuning';
 import { Fretboard } from './Fretboard';
-import { DisplayMode, computeChordHighlights } from './highlights';
+import { DisplayMode, HighlightedPosition, computeChordHighlights } from './highlights';
 import {
+  CHECK_CORRECT,
+  CHECK_INCORRECT,
+  CLICK_INSTRUCTION,
   INVERSION_NAMES,
   QUALITY_NAMES,
   capitalize,
@@ -25,6 +30,10 @@ import {
 import { ToneList } from './ToneList';
 
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
+/** A triad has three notes: the owner marks at most this many. */
+const MARK_COUNT = 3;
+
+type Outcome = 'pending' | 'correct' | 'incorrect';
 
 export interface PracticePanelProps {
   labelMode: DisplayMode;
@@ -41,35 +50,78 @@ function toggle<T>(all: readonly T[], current: readonly T[], item: T): readonly 
   return next.length === 0 ? current : next;
 }
 
+const samePosition = (a: FretPosition, b: FretPosition): boolean => a.string === b.string && a.fret === b.fret;
+
 export function PracticePanel({ labelMode, fretCount, random = Math.random }: PracticePanelProps) {
   const [settings, setSettings] = useState<PracticeSettings>(DEFAULT_SETTINGS);
   const [prompt, setPrompt] = useState<PracticePrompt>(() => generatePrompt(DEFAULT_SETTINGS, random));
   const [revealed, setRevealed] = useState(false);
-  const [graded, setGraded] = useState(false);
+  const [marked, setMarked] = useState<readonly FretPosition[]>([]);
+  const [outcome, setOutcome] = useState<Outcome>('pending');
+  /** The first check (or the reveal) of a prompt counts in the score; later ones do not. */
+  const [counted, setCounted] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
   const answer = useMemo(() => answerFor(prompt), [prompt]);
   const voicing = useMemo(() => triadVoicing(prompt), [prompt]);
-  const highlights = useMemo(() => {
-    if (!revealed) return [];
+  // Notes beyond the visible frets (the board shrank from 24 to 12) are neither drawn nor checked.
+  const marks = useMemo(() => marked.filter((position) => position.fret <= fretCount), [marked, fretCount]);
+  const locked = revealed || outcome === 'correct';
+
+  const highlights = useMemo((): HighlightedPosition[] => {
+    if (!revealed) {
+      return marks.map(({ string, fret }) => ({ string, fret, label: '', role: 'other' }));
+    }
     const triad = voicing ?? [];
     return computeChordHighlights(answer.chord.tones, labelMode, fretCount).map((highlight) =>
       triad.some((p) => p.string === highlight.string && p.fret === highlight.fret)
         ? { ...highlight, marked: true }
         : highlight,
     );
-  }, [revealed, answer, voicing, labelMode, fretCount]);
+  }, [revealed, marks, answer, voicing, labelMode, fretCount]);
 
-  const grade = (correct: boolean) => {
-    if (!revealed || graded) return;
+  const statusText =
+    outcome === 'correct'
+      ? CHECK_CORRECT
+      : revealed
+        ? ''
+        : outcome === 'incorrect'
+          ? CHECK_INCORRECT
+          : CLICK_INSTRUCTION;
+
+  const count = (correct: boolean) => {
+    if (counted) return;
     setScore((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }));
-    setGraded(true);
+    setCounted(true);
+  };
+
+  const toggleMark = (string: number, fret: number) => {
+    const position = { string, fret };
+    const isMarked = marks.some((mark) => samePosition(mark, position));
+    if (!isMarked && marks.length >= MARK_COUNT) return;
+    setMarked(isMarked ? marks.filter((mark) => !samePosition(mark, position)) : [...marks, position]);
+    setOutcome('pending');
+  };
+
+  const check = () => {
+    if (locked || marks.length !== MARK_COUNT) return;
+    const { correct } = checkAnswer(prompt, marks, fretCount);
+    count(correct);
+    setOutcome(correct ? 'correct' : 'incorrect');
+  };
+
+  const reveal = () => {
+    count(false);
+    setRevealed(true);
+    setMarked([]);
   };
 
   const next = () => {
     setPrompt((current) => generatePrompt(settings, random, current));
     setRevealed(false);
-    setGraded(false);
+    setMarked([]);
+    setOutcome('pending');
+    setCounted(false);
   };
 
   return (
@@ -80,14 +132,11 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
       </div>
 
       <div className="practice-actions">
-        <button type="button" onClick={() => setRevealed(true)} disabled={revealed}>
+        <button type="button" onClick={check} disabled={locked || marks.length !== MARK_COUNT}>
+          Comprobar
+        </button>
+        <button type="button" onClick={reveal} disabled={revealed}>
           Mostrar respuesta
-        </button>
-        <button type="button" onClick={() => grade(true)} disabled={!revealed || graded}>
-          Acerté
-        </button>
-        <button type="button" onClick={() => grade(false)} disabled={!revealed || graded}>
-          Fallé
         </button>
         <button type="button" onClick={next}>
           Siguiente
@@ -96,6 +145,11 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
       <p className="practice-score">
         Aciertos: {score.correct} de {score.total}
       </p>
+      <p className="practice-status" role="status">
+        {statusText}
+      </p>
+
+      <Fretboard fretCount={fretCount} highlights={highlights} onPositionClick={locked ? undefined : toggleMark} />
 
       {revealed && (
         <section className="practice-answer" aria-label="Respuesta">
@@ -163,8 +217,6 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
           </label>
         ))}
       </fieldset>
-
-      <Fretboard fretCount={fretCount} highlights={highlights} />
     </section>
   );
 }

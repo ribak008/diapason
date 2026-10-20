@@ -200,6 +200,26 @@ describe('App', () => {
       spy.mockRestore();
     }
   });
+
+  it('checks a clicked answer in the practice tab against the fret count chosen in the app', () => {
+    const values = [0.25, 0.423, 0, 0]; // string 5 (A), fret 5 = D, major, root position
+    let i = 0;
+    const spy = vi.spyOn(Math, 'random').mockImplementation(() => values[i++ % values.length] as number);
+    try {
+      const { container, getByRole, getByLabelText } = render(<App />);
+      fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+      fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+      // The same triad one octave higher: only a 24-fret board has it.
+      for (const name of ['Cuerda 5 (A), traste 17', 'Cuerda 4 (D), traste 16', 'Cuerda 3 (G), traste 14']) {
+        fireEvent.click(getByLabelText(name));
+      }
+      fireEvent.click(getByRole('button', { name: 'Comprobar' }));
+      expect(container.querySelector('.practice-status')?.textContent).toBe('Correcto.');
+      expect(container.querySelector('.practice-score')?.textContent).toBe('Aciertos: 1 de 1');
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });
 
 describe('App triad explorer', () => {

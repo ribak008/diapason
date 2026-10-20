@@ -163,17 +163,35 @@ describe('the practice tab is in Spanish', () => {
     expectNoEnglish(container, 'practice tab (revealed)');
   });
 
-  it('has no English words across many prompts, hidden and revealed', () => {
+  it('has no English words across many prompts, hidden, checked and revealed', () => {
     const { container, getByRole } = render(
       <PracticePanel labelMode="names" fretCount={12} random={seeded(7)} />,
     );
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 40; i++) {
       expectNoEnglish(container, `prompt ${i} (hidden)`);
+      // The open positions of strings 6, 5 and 4: three marked notes that are almost never the answer.
+      const hits = container.querySelectorAll('.fretboard .hit');
+      for (const index of [0, 13, 26]) fireEvent.click(hits[index] as Element);
+      fireEvent.click(getByRole('button', { name: 'Comprobar' }));
+      expectNoEnglish(container, `prompt ${i} (checked)`);
       fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
       expectNoEnglish(container, `prompt ${i} (revealed)`);
-      fireEvent.click(getByRole('button', { name: 'Acerté' }));
       fireEvent.click(getByRole('button', { name: 'Siguiente' }));
     }
+  }, 30000);
+
+  it('has no English words in the result of a right check', () => {
+    // A constant 0.25 draws string 5 (A), fret 3 = C, minor, root position: C Eb G on frets 3 / 1 / open.
+    const { container, getByRole, getByLabelText } = render(
+      <PracticePanel labelMode="names" fretCount={12} random={() => 0.25} />,
+    );
+    expect(container.querySelector('.practice-title')?.textContent).toBe('Cuerda 5 (A), nota C');
+    for (const name of ['Cuerda 5 (A), traste 3', 'Cuerda 4 (D), traste 1', 'Cuerda 3 (G), al aire']) {
+      fireEvent.click(getByLabelText(name));
+    }
+    fireEvent.click(getByRole('button', { name: 'Comprobar' }));
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Correcto.');
+    expectNoEnglish(container, 'practice tab (right check)');
   });
 });
 
@@ -255,6 +273,8 @@ const OLD_ENGLISH = [
   'Label', 'Also written as', 'Leading tone',
   'Show answer', 'Next', 'Practice', 'Correct', 'Wrong', 'Score: 3 of 5', 'Diminished chord',
   'Augmented chord',
+  'Mark the three notes of the triad and press Check.',
+  'Incorrect. Fix the notes and check again, or press Show answer.',
   'Triad explorer', 'Chord type', 'String set', 'Strings 6-5-4',
   'No shape within 5 frets for the first inversion on this string set.',
 ];
@@ -271,7 +291,9 @@ const SPANISH = [
   'A menor, sin alteraciones',
   'Llave', 'Cuerdas', 'Acordes', 'Tríadas', 'Inversiones', 'Quintas', 'Sensible',
   'También se escribe Gb mayor',
-  'Práctica', 'Mostrar respuesta', 'Acerté', 'Fallé', 'Siguiente', 'Tipos de acorde',
+  'Práctica', 'Mostrar respuesta', 'Comprobar', 'Correcto.', 'Siguiente', 'Tipos de acorde',
+  'Incorrecto. Corrige las notas y vuelve a comprobar, o pulsa «Mostrar respuesta».',
+  'Marca en el diapasón las tres notas de la tríada y pulsa «Comprobar».',
   'Inversiones', 'Respuesta', 'Nota en el bajo: D', 'Aciertos: 3 de 5', 'Cuerda 5 (A), nota D',
   'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
   'Ejercicio de práctica', 'Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).',

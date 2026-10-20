@@ -16,6 +16,19 @@ const sequence = (values: readonly number[]) => {
 // Second prompt: string 2 (B), fret 3 = D, diminished, first inversion.
 const TWO_PROMPTS = [0.25, 0.423, 0, 0, 0.75, 0.269, 0.5, 0.4];
 
+// First prompt: D major, root position, root on the A string fret 5 -> D (string 5, fret 5), F# (string 4, fret 4), A (string 3, fret 2).
+const FIRST_TRIAD = [
+  { string: 1, fret: 5 },
+  { string: 2, fret: 4 },
+  { string: 3, fret: 2 },
+];
+// Second prompt: D diminished, first inversion, root on the B string fret 3 -> F (string 4, fret 3), Ab (string 3, fret 1), D (string 2, fret 3).
+const SECOND_TRIAD = [
+  { string: 2, fret: 3 },
+  { string: 3, fret: 1 },
+  { string: 4, fret: 3 },
+];
+
 const renderPanel = (values: readonly number[] = TWO_PROMPTS, labelMode: 'names' | 'degrees' | 'intervals' = 'names') =>
   render(<PracticePanel labelMode={labelMode} fretCount={12} random={sequence(values)} />);
 
@@ -57,25 +70,6 @@ describe('PracticePanel', () => {
     const intervals = renderPanel(TWO_PROMPTS, 'intervals');
     fireEvent.click(intervals.getByRole('button', { name: 'Mostrar respuesta' }));
     expect(dotLabels(intervals.container)).toEqual(new Set(['J1', 'M3', 'J5']));
-  });
-
-  it('grades only after revealing, only once per prompt, and counts the session', () => {
-    const { container, getByRole } = renderPanel();
-    const acerte = getByRole('button', { name: 'Acerté' }) as HTMLButtonElement;
-    const falle = getByRole('button', { name: 'Fallé' }) as HTMLButtonElement;
-    expect(acerte.disabled).toBe(true);
-    expect(falle.disabled).toBe(true);
-    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
-    expect(acerte.disabled).toBe(false);
-    fireEvent.click(acerte);
-    expect(text(container, '.practice-score')).toBe('Aciertos: 1 de 1');
-    expect(acerte.disabled).toBe(true);
-    expect(falle.disabled).toBe(true);
-    fireEvent.click(getByRole('button', { name: 'Siguiente' }));
-    expect(acerte.disabled).toBe(true);
-    fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
-    fireEvent.click(falle);
-    expect(text(container, '.practice-score')).toBe('Aciertos: 1 de 2');
   });
 
   it('moves to the next prompt, hides the answer again and describes the inversion bass', () => {
@@ -181,19 +175,6 @@ describe('PracticePanel triad marking', () => {
       ])
       .sort(byPosition);
 
-  // First prompt: D major, root position, root on the A string fret 5 -> D (string 5, fret 5), F# (string 4, fret 4), A (string 3, fret 2).
-  const FIRST_TRIAD = [
-    { string: 1, fret: 5 },
-    { string: 2, fret: 4 },
-    { string: 3, fret: 2 },
-  ];
-  // Second prompt: D diminished, first inversion, root on the B string fret 3 -> F (string 4, fret 3), Ab (string 3, fret 1), D (string 2, fret 3).
-  const SECOND_TRIAD = [
-    { string: 2, fret: 3 },
-    { string: 3, fret: 1 },
-    { string: 4, fret: 3 },
-  ];
-
   it('marks nothing before the answer is revealed', () => {
     const { container } = renderPanel();
     expect(container.querySelectorAll('.note-ring')).toHaveLength(0);
@@ -242,5 +223,233 @@ describe('PracticePanel triad marking', () => {
     );
     fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
     expect(ringCenters(container)).toEqual(centersOf(FIRST_TRIAD, 24));
+  });
+});
+
+describe('PracticePanel click answers', () => {
+  type Panel = ReturnType<typeof renderPanel>;
+  const OPEN_NOTES = ['E', 'A', 'D', 'G', 'B', 'E'];
+  /** The accessible name of a fretboard hit target, from core positions. */
+  const hitName = ({ string, fret }: { string: number; fret: number }) =>
+    `Cuerda ${6 - string} (${OPEN_NOTES[string]}), ${fret === 0 ? 'al aire' : `traste ${fret}`}`;
+  const click = (panel: Panel, positions: readonly { string: number; fret: number }[]) => {
+    for (const position of positions) fireEvent.click(panel.getByLabelText(hitName(position)));
+  };
+  const press = (panel: Panel, name: string) => fireEvent.click(panel.getByRole('button', { name }));
+  const isDisabled = (panel: Panel, name: string) =>
+    (panel.getByRole('button', { name }) as HTMLButtonElement).disabled;
+  const status = (panel: Panel) => text(panel.container, '[role="status"]');
+  const score = (panel: Panel) => text(panel.container, '.practice-score');
+  const dots = (panel: Panel) => panel.container.querySelectorAll('.note-dot');
+  const hits = (panel: Panel) => panel.container.querySelectorAll('.fretboard .hit');
+
+  const INSTRUCTION = 'Marca en el diapasón las tres notas de la tríada y pulsa «Comprobar».';
+  const INCORRECT = 'Incorrecto. Corrige las notas y vuelve a comprobar, o pulsa «Mostrar respuesta».';
+  // First prompt, D major root position: D (string 5, fret 5), F# (string 4, fret 4), A (string 3, fret 2).
+  const WRONG_TRIAD = [
+    { string: 1, fret: 5 },
+    { string: 2, fret: 4 },
+    { string: 3, fret: 3 }, // A# instead of A
+  ];
+
+  it('asks for the three notes before the first click and offers every position of the board', () => {
+    const panel = renderPanel();
+    expect(status(panel)).toBe(INSTRUCTION);
+    expect(isDisabled(panel, 'Comprobar')).toBe(true);
+    expect(dots(panel)).toHaveLength(0);
+    expect(hits(panel)).toHaveLength(6 * 13); // six strings, the open position and 12 frets
+    expect(panel.queryByRole('button', { name: 'Acerté' })).toBeNull();
+    expect(panel.queryByRole('button', { name: 'Fallé' })).toBeNull();
+  });
+
+  it('marks a clicked note with a plain dot and unmarks it with a second click', () => {
+    const panel = renderPanel();
+    click(panel, [{ string: 1, fret: 5 }]);
+    expect(dots(panel)).toHaveLength(1);
+    expect(panel.container.querySelector('.note-dot')?.getAttribute('class')).toBe('note-dot other');
+    expect(text(panel.container, '.note-dot text')).toBe('');
+    click(panel, [{ string: 1, fret: 5 }]);
+    expect(dots(panel)).toHaveLength(0);
+  });
+
+  it('draws the marked notes without a label whatever the label mode', () => {
+    for (const mode of ['names', 'degrees', 'intervals'] as const) {
+      const panel = renderPanel(TWO_PROMPTS, mode);
+      click(panel, FIRST_TRIAD);
+      expect(dotLabels(panel.container), mode).toEqual(new Set(['']));
+      expect(dots(panel), mode).toHaveLength(3);
+      cleanup();
+    }
+  });
+
+  it('ignores a fourth click and enables "Comprobar" only with exactly three notes', () => {
+    const panel = renderPanel();
+    expect(isDisabled(panel, 'Comprobar')).toBe(true);
+    click(panel, FIRST_TRIAD.slice(0, 2));
+    expect(isDisabled(panel, 'Comprobar')).toBe(true);
+    click(panel, FIRST_TRIAD.slice(2));
+    expect(isDisabled(panel, 'Comprobar')).toBe(false);
+    click(panel, [{ string: 4, fret: 7 }]);
+    expect(dots(panel)).toHaveLength(3);
+    expect(isDisabled(panel, 'Comprobar')).toBe(false);
+    click(panel, FIRST_TRIAD.slice(0, 1));
+    expect(dots(panel)).toHaveLength(2);
+    expect(isDisabled(panel, 'Comprobar')).toBe(true);
+  });
+
+  it('says "Correcto." for the right notes in any order, then locks clicking and checking until "Siguiente"', () => {
+    const panel = renderPanel();
+    click(panel, [...FIRST_TRIAD].reverse());
+    press(panel, 'Comprobar');
+    expect(status(panel)).toBe('Correcto.');
+    expect(score(panel)).toBe('Aciertos: 1 de 1');
+    expect(isDisabled(panel, 'Comprobar')).toBe(true);
+    expect(hits(panel)).toHaveLength(0);
+    expect(dots(panel)).toHaveLength(3);
+    expect(panel.container.querySelector('.practice-answer')).toBeNull();
+    press(panel, 'Siguiente');
+    expect(status(panel)).toBe(INSTRUCTION);
+    expect(dots(panel)).toHaveLength(0);
+    expect(hits(panel)).toHaveLength(6 * 13);
+    expect(isDisabled(panel, 'Comprobar')).toBe(true);
+  });
+
+  it('says "Incorrecto" for wrong notes, lets the owner correct them, and counts only the first check', () => {
+    const panel = renderPanel();
+    click(panel, WRONG_TRIAD);
+    press(panel, 'Comprobar');
+    expect(status(panel)).toBe(INCORRECT);
+    expect(score(panel)).toBe('Aciertos: 0 de 1');
+    expect(hits(panel)).toHaveLength(6 * 13);
+    expect(isDisabled(panel, 'Comprobar')).toBe(false);
+    click(panel, [{ string: 3, fret: 3 }]); // unmark the wrong note: the old result no longer applies
+    expect(status(panel)).toBe(INSTRUCTION);
+    click(panel, [{ string: 3, fret: 2 }]);
+    press(panel, 'Comprobar');
+    expect(status(panel)).toBe('Correcto.');
+    expect(score(panel)).toBe('Aciertos: 0 de 1');
+  });
+
+  it('does not change the result when a fourth click is ignored', () => {
+    const panel = renderPanel();
+    click(panel, WRONG_TRIAD);
+    press(panel, 'Comprobar');
+    click(panel, [{ string: 4, fret: 7 }]);
+    expect(status(panel)).toBe(INCORRECT);
+  });
+
+  it('counts a repeated wrong check once, and the next prompt separately', () => {
+    const panel = renderPanel();
+    click(panel, WRONG_TRIAD);
+    press(panel, 'Comprobar');
+    press(panel, 'Comprobar');
+    expect(score(panel)).toBe('Aciertos: 0 de 1');
+    press(panel, 'Siguiente');
+    expect(text(panel.container, '.practice-title')).toBe('Cuerda 2 (B), nota D');
+    click(panel, SECOND_TRIAD);
+    press(panel, 'Comprobar');
+    expect(score(panel)).toBe('Aciertos: 1 de 2');
+  });
+
+  it('counts "Mostrar respuesta" before any check as a miss, and nothing more after a check', () => {
+    const revealFirst = renderPanel();
+    press(revealFirst, 'Mostrar respuesta');
+    expect(score(revealFirst)).toBe('Aciertos: 0 de 1');
+    expect(isDisabled(revealFirst, 'Comprobar')).toBe(true);
+    expect(hits(revealFirst)).toHaveLength(0);
+    press(revealFirst, 'Siguiente');
+    click(revealFirst, SECOND_TRIAD);
+    press(revealFirst, 'Comprobar');
+    expect(score(revealFirst)).toBe('Aciertos: 1 de 2');
+    press(revealFirst, 'Mostrar respuesta');
+    expect(score(revealFirst)).toBe('Aciertos: 1 de 2');
+    cleanup();
+
+    const checkFirst = renderPanel();
+    click(checkFirst, WRONG_TRIAD);
+    press(checkFirst, 'Comprobar');
+    press(checkFirst, 'Mostrar respuesta');
+    expect(score(checkFirst)).toBe('Aciertos: 0 de 1');
+  });
+
+  it('clears the marked notes on "Mostrar respuesta" and draws the answer in their place', () => {
+    const panel = renderPanel();
+    click(panel, WRONG_TRIAD.slice(0, 2));
+    press(panel, 'Mostrar respuesta');
+    expect(dotLabels(panel.container)).toEqual(new Set(['D', 'F#', 'A']));
+    expect(panel.container.querySelectorAll('.note-ring')).toHaveLength(3);
+    expect(status(panel)).toBe('');
+    expect(text(panel.container, '.answer-name')).toBe('D');
+    press(panel, 'Siguiente');
+    expect(dots(panel)).toHaveLength(0);
+    expect(status(panel)).toBe(INSTRUCTION);
+  });
+
+  it('keeps "Correcto." and the score when the answer is revealed after a hit', () => {
+    const panel = renderPanel();
+    click(panel, FIRST_TRIAD);
+    press(panel, 'Comprobar');
+    press(panel, 'Mostrar respuesta');
+    expect(status(panel)).toBe('Correcto.');
+    expect(score(panel)).toBe('Aciertos: 1 de 1');
+    expect(panel.container.querySelectorAll('.note-ring')).toHaveLength(3);
+  });
+
+  it('clears the notes and the result on "Siguiente" after a miss', () => {
+    const panel = renderPanel();
+    click(panel, WRONG_TRIAD);
+    press(panel, 'Comprobar');
+    press(panel, 'Siguiente');
+    expect(status(panel)).toBe(INSTRUCTION);
+    expect(dots(panel)).toHaveLength(0);
+  });
+
+  it('accepts an open string clicked in the open column', () => {
+    // String 6 (E), fret 3 = G, major, root position: G B D with the D string open.
+    const panel = renderPanel([0, 0.25, 0, 0]);
+    expect(text(panel.container, '.practice-title')).toBe('Cuerda 6 (E), nota G');
+    click(panel, [
+      { string: 0, fret: 3 },
+      { string: 1, fret: 2 },
+      { string: 2, fret: 0 },
+    ]);
+    const open = [...panel.container.querySelectorAll('.note-dot circle')].map((circle) =>
+      Number(circle.getAttribute('cx')),
+    );
+    expect(open).toContain(noteCenterX(0, 12, 1000));
+    press(panel, 'Comprobar');
+    expect(status(panel)).toBe('Correcto.');
+  });
+
+  it('checks against the fret count of the board: the octave copy is right on 24 frets only', () => {
+    const OCTAVE = [
+      { string: 1, fret: 17 },
+      { string: 2, fret: 16 },
+      { string: 3, fret: 14 },
+    ];
+    const wide = render(<PracticePanel labelMode="names" fretCount={24} random={sequence(TWO_PROMPTS)} />);
+    click(wide, OCTAVE);
+    press(wide, 'Comprobar');
+    expect(status(wide)).toBe('Correcto.');
+    cleanup();
+    const narrow = renderPanel();
+    expect(narrow.queryByLabelText(hitName(OCTAVE[0] as { string: number; fret: number }))).toBeNull();
+  });
+
+  it('hides the notes beyond the visible frets when the board shrinks and drops them on the next click', () => {
+    const wide = render(<PracticePanel labelMode="names" fretCount={24} random={sequence(TWO_PROMPTS)} />);
+    click(wide, [
+      { string: 1, fret: 5 },
+      { string: 2, fret: 16 },
+      { string: 3, fret: 14 },
+    ]);
+    expect(isDisabled(wide, 'Comprobar')).toBe(false);
+    wide.rerender(<PracticePanel labelMode="names" fretCount={12} random={sequence(TWO_PROMPTS)} />);
+    expect(dots(wide)).toHaveLength(1);
+    expect(isDisabled(wide, 'Comprobar')).toBe(true);
+    click(wide, [{ string: 2, fret: 4 }]);
+    click(wide, [{ string: 3, fret: 2 }]);
+    press(wide, 'Comprobar');
+    expect(status(wide)).toBe('Correcto.');
   });
 });

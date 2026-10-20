@@ -141,6 +141,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
   border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer;
 }
 .practice-score { margin: 0; color: var(--muted); }
+.practice-status { margin: 0; min-height: 1.5em; }
 .practice-answer { padding: 16px; background: var(--panel); border-radius: 8px; }
 .practice-answer h3 { margin: 0 0 8px; font-size: 1.1rem; }
 .answer-name { margin: 0; font-size: 1.8rem; font-weight: 700; }
