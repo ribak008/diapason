@@ -1,0 +1,40 @@
+import { ChordTone } from '../core/chords';
+import { PracticeInversion, PracticePrompt, PracticeQuality } from '../core/practice';
+
+export const QUALITY_NAMES: Readonly<Record<PracticeQuality, string>> = {
+  maj: 'mayor',
+  min: 'menor',
+  dim: 'disminuido',
+  aug: 'aumentado',
+  majb5: 'mayor con 5.ª bemol',
+};
+
+export const INVERSION_NAMES: Readonly<Record<PracticeInversion, string>> = {
+  root: 'posición fundamental',
+  first: 'primera inversión',
+  second: 'segunda inversión',
+};
+
+/** What the bass tone is, by its degree label relative to the chord root. */
+const BASS_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  '3': 'la 3.ª mayor',
+  b3: 'la 3.ª menor',
+  '5': 'la 5.ª justa',
+  b5: 'la 5.ª bemol',
+  '#5': 'la 5.ª aumentada',
+};
+
+export const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "Cuerda 5 (A), nota D": the string (guitarist numbering), its open note, and the chord root. */
+export function promptTitle(prompt: PracticePrompt): string {
+  return `Cuerda ${prompt.stringNumber} (${prompt.openNote}), nota ${prompt.note}`;
+}
+
+/** "Acorde mayor, primera inversión (la 3.ª mayor en el bajo)"; the hint appears only for inversions. */
+export function promptBody(prompt: PracticePrompt, bass: ChordTone): string {
+  const base = `Acorde ${QUALITY_NAMES[prompt.quality]}, ${INVERSION_NAMES[prompt.inversion]}`;
+  if (prompt.inversion === 'root') return base;
+  const description = BASS_DESCRIPTIONS[bass.degree];
+  return description ? `${base} (${description} en el bajo)` : base;
+}

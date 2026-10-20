@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { buildPrompt, answerFor } from '../core/practice';
+import { INVERSION_NAMES, QUALITY_NAMES, capitalize, promptBody, promptTitle } from './practiceText';
+
+describe('practice wording', () => {
+  it('names the chord types and inversions in Spanish', () => {
+    expect(QUALITY_NAMES).toEqual({
+      maj: 'mayor',
+      min: 'menor',
+      dim: 'disminuido',
+      aug: 'aumentado',
+      majb5: 'mayor con 5.ª bemol',
+    });
+    expect(INVERSION_NAMES).toEqual({
+      root: 'posición fundamental',
+      first: 'primera inversión',
+      second: 'segunda inversión',
+    });
+  });
+
+  it('capitalizes only the first letter', () => {
+    expect(capitalize('mayor con 5.ª bemol')).toBe('Mayor con 5.ª bemol');
+  });
+
+  it('writes the title with the string number, its open note and the root', () => {
+    expect(promptTitle(buildPrompt(1, 5, 'maj', 'root'))).toBe('Cuerda 5 (A), nota D');
+    expect(promptTitle(buildPrompt(4, 3, 'maj', 'root'))).toBe('Cuerda 2 (B), nota D');
+  });
+
+  it('writes the body, with the bass hint only for inversions', () => {
+    const body = (q: Parameters<typeof buildPrompt>[2], i: Parameters<typeof buildPrompt>[3]) => {
+      const prompt = buildPrompt(1, 5, q, i);
+      return promptBody(prompt, answerFor(prompt).bass);
+    };
+    expect(body('maj', 'root')).toBe('Acorde mayor, posición fundamental');
+    expect(body('maj', 'first')).toBe('Acorde mayor, primera inversión (la 3.ª mayor en el bajo)');
+    expect(body('maj', 'second')).toBe('Acorde mayor, segunda inversión (la 5.ª justa en el bajo)');
+    expect(body('min', 'first')).toBe('Acorde menor, primera inversión (la 3.ª menor en el bajo)');
+    expect(body('dim', 'second')).toBe('Acorde disminuido, segunda inversión (la 5.ª bemol en el bajo)');
+    expect(body('aug', 'second')).toBe('Acorde aumentado, segunda inversión (la 5.ª aumentada en el bajo)');
+    expect(body('majb5', 'second')).toBe(
+      'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
+    );
+  });
+});
