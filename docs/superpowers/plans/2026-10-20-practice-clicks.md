@@ -1787,6 +1787,10 @@ git commit -m "docs: record practice string sets and click answers state and own
 | Date | Item | Status | Notes |
 |---|---|---|---|
 | 2026-10-20 | Plan | written | Baseline on feat/practice-clicks: 29 test files, 823 tests passing |
+| 2026-10-20 | Task 1 | done (e191d8c) | string sets and checkAnswer in the core: promptStringSet, the generatePrompt filter, checkAnswer; suite 29 files / 852 tests |
+| 2026-10-20 | Task 2 | done (c4fef51) | "Grupo de cuerdas" setting in the panel; suite 29 / 855 |
+| 2026-10-20 | Task 3 | done (386f07e) | click answers, "Comprobar", scoring, status line, Spanish guard; suite 29 / 876 |
+| 2026-10-20 | Task 4 | done (this commit) | STATUS.md, spec status and section 9; owner acceptance pending |
 
 ### Rulings made during planning
 

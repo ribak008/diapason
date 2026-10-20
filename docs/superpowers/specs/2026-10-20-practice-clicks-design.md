@@ -2,6 +2,7 @@
 
 Date: 2026-10-20. Base branch: `feat/chord-builder`. Work branch: `feat/practice-clicks`.
 Amends `2026-10-19-practice-design.md` and `2026-10-19-practice-triad-marking-design.md`. Reuses `triadShapes` from `2026-10-20-triad-explorer-design.md`.
+Status: Approved by the owner on 2026-10-20. Implemented on `feat/practice-clicks` by `docs/superpowers/plans/2026-10-20-practice-clicks.md`; section 9 records what planning found. Sections 1 to 8 were not changed.
 
 ## 1. Purpose
 
@@ -67,3 +68,13 @@ UI:
 1. The status line does not say which note was wrong. Would you like a hint after a miss (for example "la nota del bajo no es la correcta")?
 2. Reveal before checking counts as a miss. Do you prefer that it does not count?
 3. Should marked notes show their names after a correct check?
+
+## 9. Findings while planning (2026-10-20)
+
+Found while writing `docs/superpowers/plans/2026-10-20-practice-clicks.md` and checked by running the real `generatePrompt`, `triadVoicing`, `triadShapes` and `checkAnswer` code over all 1080 candidate prompts. No rule or Spanish text of sections 1 to 8 changes.
+
+- **Confirmed.** 623 prompts are playable: 152, 152, 160 and 159 on the four string sets. Every quality x inversion x string set keeps 8 to 12 of its 12 prompts, so the scan of `generatePrompt` terminates for all 15 combinations of sets (16650 calls: none on a disabled set, none repeating the previous prompt). `checkAnswer` accepts the `triadVoicing` answer and its octave copy on 24 frets for all 623, accepts exactly the `triadShapes` shapes of the prompt's inversion on its string set, and rejects every other shape.
+- **More than one valid shape.** On 12 frets only 2 of 623 prompts have two valid shapes (G major second inversion and E minor first inversion on their all-open sets: `0/0/0` and `12/12/12`; both are accepted); on 24 frets every prompt has two or three. No prompt needs a click beyond the visible frets; open strings are clicked in the open column (hit target for fret 0) and fret 12 is a hit target on the 12-fret board.
+- **`promptStringSet` replaces `isPlayable` in the acceptance test.** It is defined exactly when a voicing exists, so `isPlayable` is not called twice (spec section 4 says "additionally requires"; the behaviour is the same). `TRIAD_STRING_SETS` moved above `DEFAULT_SETTINGS` because the default settings read it at module load.
+- **Gaps in the spec, decided in the plan.** An edit of the marked notes clears an old "Incorrecto" (the instruction returns); "Mostrar respuesta" empties the status line, except after a correct check, where "Correcto." stays; "Mostrar respuesta" stays available after a correct check; marked notes beyond the visible frets (the board shrank from 24 to 12) are hidden and ignored by the check; the fretboard sits under the status line, above the answer details and the settings.
+- **Narrow settings.** With one type, one inversion and one string set the random drawing misses often (in the narrowest case, 8 acceptable positions of 72, about 8% of the prompts reach the deterministic scan), so the first playable fret after the drawn position is somewhat over-represented (for example fret 4 for diminished root position on 6-5-4: 19% of the prompts instead of 12.5%). Not changed; listed as a deferred minor in the plan.

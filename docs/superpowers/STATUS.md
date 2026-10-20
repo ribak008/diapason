@@ -1,6 +1,6 @@
 # Diapason: status and handoff
 
-Written: 2026-10-19; updated 2026-10-20 on branch `feat/chord-builder` (the top of the branch stack, so it contains everything built).
+Written: 2026-10-19; updated 2026-10-20 on branch `feat/practice-clicks` (the top of the branch stack, so it contains everything built).
 Purpose: let a fresh session (or the owner) continue without any chat history. Read this first, then the spec and plan of whatever you work on.
 
 ## 1. What Diapason is
@@ -18,7 +18,7 @@ npx tsc --noEmit
 npm run build
 ```
 
-Current state on `feat/chord-builder`: 29 test files, 822 tests pass (`feat/aug-dim-ideas` had 746, `feat/triad-explorer` had 720, `feat/practice-triad-marking` had 650); `tsc` clean; build ok. Nobody has looked at the app in a browser yet (agents cannot); owner acceptance is pending.
+Current state on `feat/practice-clicks`: 29 test files, 876 tests pass (`feat/chord-builder` had 823, `feat/aug-dim-ideas` had 746, `feat/triad-explorer` had 720, `feat/practice-triad-marking` had 650); `tsc` clean; build ok. Nobody has looked at the app in a browser yet (agents cannot); owner acceptance is pending.
 
 ## 3. The branch stack (nothing is merged to `main`)
 
@@ -35,16 +35,17 @@ Current state on `feat/chord-builder`: 29 test files, 822 tests pass (`feat/aug-
 | 7 | `feat/practice-triad-marking` | `859c035` | Práctica answer marks, with a pink ring, the one closed triad on three adjacent strings that matches the prompt, plus a legend line; prompts with no such triad are no longer generated; default fret count is now 12 | 25 / 650 |
 | 8 | `feat/triad-explorer` | `a54452b` | Tríadas tab: pick a root, a chord type and a string set and see the three inversions of the closed triad at once, each with an outline and a text tag; the shapes come from the same enumeration as the Práctica voicing (`triadShapes`) | 27 / 720 |
 | 9 | `feat/aug-dim-ideas` | `6d5a965` | The 9 augmented and diminished chord ideas of the `more-ideas` spec (4 in major keys, 5 in natural minor keys; 23 and 17 ideas in all) | 27 / 746 |
-| 10 | `feat/chord-builder` | (this branch) | The "Constructor de acordes" tab: pick a root, a base type (the five Práctica types) and a 7th, 9th, 11th and 13th with their alterations; the chord name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard | 29 / 822 |
+| 10 | `feat/chord-builder` | `0dc4e54` | The "Constructor de acordes" tab: pick a root, a base type (the five Práctica types) and a 7th, 9th, 11th and 13th with their alterations; the chord name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard | 29 / 823 |
+| 11 | `feat/practice-clicks` | (this branch) | Práctica: a "Grupo de cuerdas" setting limits the prompts to the string sets 6-5-4, 5-4-3, 4-3-2 and 3-2-1 (several can be on); the owner answers by clicking the three notes of the triad on the fretboard and pressing "Comprobar" (the self-graded "Acerté / Fallé" buttons are gone); the first check of a prompt counts in "Aciertos" | 29 / 876 |
 
-Integration is undecided. Suggested: merge in stack order (1 -> 10) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` holds only the spec; its ideas are implemented on `feat/aug-dim-ideas` (`src/core/harmony.ts` and the tests that list ideas).
+Integration is undecided. Suggested: merge in stack order (1 -> 11) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` holds only the spec; its ideas are implemented on `feat/aug-dim-ideas` (`src/core/harmony.ts` and the tests that list ideas).
 
 ## 4. What exists, by tab
 
 - **Notas y escalas:** pick a root and a scale (or a single note); all positions drawn; labels as note names, degrees or intervals; 12 or 24 frets.
 - **Detector de acordes:** click one fret per string (open/muted/unset via the column left of the nut); the app names the chord (inversions and slash chords such as `Am/C`, alternatives), lists its tones with degree and interval and the inversion. A complete inversion ranks above a chord missing its fifth.
 - **Explorador de tonalidad:** clickable circle of fifths (outer major, inner relative minor), signature, relative/IV/V keys, the key's seven notes on the fretboard; degree table with function, triad and seventh; ideas per degree (23 major, 17 natural minor) with reasons and "tends to"; choose a chord to draw its notes; explanation of IV and V.
-- **Práctica:** random prompt "Cuerda N (open note), nota X" (X is the chord root); chord types major, minor, diminished, augmented, major with flat 5th; root position, first and second inversion; "Mostrar respuesta" shows the chord, tones, bass note and draws every chord note, with a pink ring on the three notes of the closed triad (adjacent strings) that matches the prompt and a legend naming its strings; "Acerté/Fallé" counter; settings as checkboxes (never empty, apply to the next prompt).
+- **Práctica:** random prompt "Cuerda N (open note), nota X" (X is the chord root); chord types major, minor, diminished, augmented, major with flat 5th; root position, first and second inversion; "Mostrar respuesta" shows the chord, tones, bass note and draws every chord note, with a pink ring on the three notes of the closed triad (adjacent strings) that matches the prompt and a legend naming its strings. The owner answers by clicking the three notes on the fretboard (a click marks a plain dot without a label, a second click unmarks it, a fourth is ignored) and pressing "Comprobar": the notes and their order must equal one valid triad shape of the prompt's inversion with its root on the prompt's string, in any zone of the visible frets (on 24 frets the octave copy counts too). A status line says "Correcto." or "Incorrecto. ..."; the first check of a prompt counts in "Aciertos: X de Y" (a retry adds nothing; "Mostrar respuesta" before any check counts as a miss); after a correct check clicking and "Comprobar" stay disabled until "Siguiente". Settings are checkboxes (never empty, apply to the next prompt): chord types, inversions and "Grupo de cuerdas" (the four string sets). Práctica stays triads-only: sevenths and extensions will not be added there (owner decision, 2026-10-20).
 - **Tríadas:** reference screen. Pick a root (12 notes, spelled like Práctica), a chord type (the five Práctica types) and a string set (6-5-4, 5-4-3, 4-3-2, 3-2-1); the three inversions of the closed triad are drawn together on the fretboard, each with a translucent outline band and a text tag (`Posición fundamental`, `Primera inversión`, `Segunda inversión`), and the `Posición fundamental` tag carries a gold star (`--gold`, owner request); only those notes are drawn, the chord root in orange. It follows the global label mode and the 12/24 fret selector (on 24 frets every shape repeats an octave higher). An inversion with no shape in the visible frets gets a line under the board. The three selectors reset when you leave the tab.
 - **Constructor de acordes:** a free chord, no key needed. Pick a root (12 notes, spelled like Práctica for the chosen base type), a base type (the five Práctica types), a 7th (`Ninguna`, `Menor (b7)`, `Mayor (7)`, `Disminuida (bb7)`), a 9th (`b9`, `9`, `#9`), an 11th (`11`, `#11`) and a 13th (`b13`, `13`). It shows the chord name as a heading (`Cmaj7(9,#11)`, `C(add9)`; the 9th, 11th and 13th get `add` when there is no 7th), the tone list with note, degree and interval, a gold warning line for the natural 11th over a major third (`maj`, `aug`, `majb5`), and every position of the chord notes on the fretboard (the root in orange). It follows the global label mode and the 12/24 fret selector. Spelling is letter-faithful, so double accidentals appear (`Bbb`, `C##`). When two tones are the same key (for example `#9` over a minor third) the list shows both and the board draws one dot with the label of the earlier tone. The selectors reset when you leave the tab. The logic lives in `src/core/extensions.ts`.
 
@@ -59,7 +60,7 @@ Code layout: `src/core` (pure TypeScript, no React/DOM), `src/ui` (components an
 - **String 1 is always the thinnest (high E), string 6 the thickest** in every label and prompt. Internally the code uses index 0 = lowest string (see `src/core/tuning.ts`); only the displayed number is flipped.
 - Chord input: one fret per string, with open and muted.
 - Minor keys are natural minor in the explorer.
-- Practice: the answer is a closed triad on three adjacent strings (inversion named by the bottom note); only prompts that have such a triad are generated (root position with the root on strings 6-3, first inversion 4-1, second inversion 5-2, and a valid voicing within frets 0-12 spanning at most 5 frets counted inclusively, `MAX_TRIAD_SPAN = 4`), which supersedes the earlier "free voicing" rule; 623 of the 1080 candidate prompts are playable; frets 0-11; the root is spelled with the fewest accidentals (C#m, G#m, Gbaug); self-graded.
+- Practice: the answer is a closed triad on three adjacent strings (inversion named by the bottom note); only prompts that have such a triad are generated (root position with the root on strings 6-3, first inversion 4-1, second inversion 5-2, and a valid voicing within frets 0-12 spanning at most 5 frets counted inclusively, `MAX_TRIAD_SPAN = 4`), which supersedes the earlier "free voicing" rule; 623 of the 1080 candidate prompts are playable; frets 0-11; the root is spelled with the fewest accidentals (C#m, G#m, Gbaug); answered by clicking the fretboard and checked by the app (section 4).
 - Triad explorer: every Práctica voicing is among the explorer's shapes (same rules, same code: `triadShapes` and `triadVoicing` share one enumeration), but Práctica answers are a subset: 41 of the 664 shapes on 12 frets are never a Práctica answer (for example, root at fret 12); 58 of the 720 (root, type, string set, inversion) combinations have no shape in the first 12 frets (all of them have one on 24 frets). Shapes are told apart by outline and text tag, not by colour; no new colour token.
 - Theory text is generated by the assistant as rules of thumb; the owner wants any factual error reported even in approved text, and should check it against the course.
 
@@ -74,8 +75,8 @@ Code layout: `src/core` (pure TypeScript, no React/DOM), `src/ui` (components an
 
 ## 7. Document index
 
-Specs (`docs/superpowers/specs/`): `2026-10-19-diapason-design.md` (original), `key-explorer-design`, `key-harmony-design`, `spanish-ui-design`, `more-ideas-design` (approved 2026-10-20, implemented on `feat/aug-dim-ideas`; section 8 holds the findings made while planning), `practice-design` (section 10 holds the final-review amendments), `practice-triad-marking-design`, `triad-explorer-design` (section 9 holds the amendments made while planning), `chord-builder-design` (approved 2026-10-20, implemented on `feat/chord-builder`; section 9 holds the findings made while planning).
-Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`, `key-harmony`, `spanish-ui`, `practice`, `practice-triad-marking`, `triad-explorer`, `aug-dim-ideas`, `chord-builder`. Each ends with a Progress log: task commits, review findings, rulings, owner questions, deferred minors. Read the log of a plan to know what was decided and why.
+Specs (`docs/superpowers/specs/`): `2026-10-19-diapason-design.md` (original), `key-explorer-design`, `key-harmony-design`, `spanish-ui-design`, `more-ideas-design` (approved 2026-10-20, implemented on `feat/aug-dim-ideas`; section 8 holds the findings made while planning), `practice-design` (section 10 holds the final-review amendments), `practice-triad-marking-design`, `triad-explorer-design` (section 9 holds the amendments made while planning), `chord-builder-design` (approved 2026-10-20, implemented on `feat/chord-builder`; section 9 holds the findings made while planning), `practice-clicks-design` (approved 2026-10-20, implemented on `feat/practice-clicks`; section 9 holds the findings made while planning).
+Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`, `key-harmony`, `spanish-ui`, `practice`, `practice-triad-marking`, `triad-explorer`, `aug-dim-ideas`, `chord-builder`, `practice-clicks`. Each ends with a Progress log: task commits, review findings, rulings, owner questions, deferred minors. Read the log of a plan to know what was decided and why.
 
 ## 8. Pending work
 
@@ -85,18 +86,19 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 2. Play the practice prompts on the real guitar and say whether they feel right.
 3. Run `npm run dev`, open "Explorador de tonalidad" and check the 9 new augmented and diminished ideas against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-aug-dim-ideas.md`, then answer questions 26-27 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
 4. Answer the open questions in section 9.
-5. Decide how to integrate the ten branches into `main` (merge in order, or PRs).
+5. Decide how to integrate the eleven branches into `main` (merge in order, or PRs).
 6. For a real desktop app: install Rust (rustup) and Visual Studio Build Tools (C++ workload). Then the Tauri shell and installer can be planned.
 7. Run `npm run dev`, open "Práctica", press "Mostrar respuesta" and check the pink ring: is it readable on your screen, does it sit on the notes you would play, and do the voicings feel right on the guitar (every shape spans at most 5 frets)?
 8. Run `npm run dev`, open "Tríadas" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-triad-explorer.md` (outline band, tags, root colour, empty-state line, 24 frets), then answer questions 20-25 in section 9.
 9. Run `npm run dev`, open "Constructor de acordes" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-chord-builder.md` (names, spellings, warning, Spanish copy), then answer questions 28-33 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
+10. Run `npm run dev`, open "Práctica" and check it against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-practice-clicks.md` (string sets, clicking, "Comprobar", scoring, Spanish copy), then answer questions 34-37 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
 
 ### B. Implementation queue (after the owner's approvals)
 
 1. Done: the augmented and diminished ideas are implemented on `feat/aug-dim-ideas`; only the owner's check is pending (A.3).
 2. Done: the chord extension builder is implemented on `feat/chord-builder` (the "Constructor de acordes" tab); only the owner's check is pending (A.9).
 3. Triad explorer: built on `feat/triad-explorer` (the "Tríadas" tab). Not built: showing one inversion only, the interval list under the board, exercises and saved progress. The videos are not in the repo (the folder `VIDEOS/` is gitignored and was moved); the owner described them.
-4. Practice extensions: sevenths and extensions, "mark your fingering and the app verifies", limit prompts to a string set, saved progress.
+4. Practice: saved progress. Done on `feat/practice-clicks`: limit the prompts to a string set, and answer by clicking the fretboard ("mark your fingering and the app verifies"); only the owner's check is pending (A.10). Dropped by the owner on 2026-10-20: sevenths and extensions in Práctica (the tab stays triads-only).
 5. Tauri desktop shell and Windows installer (blocked on A.6).
 
 ### C. Deferred technical items (low priority; details in the plans' Progress logs)
@@ -149,10 +151,14 @@ Content and wording (all are taste or teaching choices, not errors):
 31. Chord builder, root spelling: the root uses the Práctica spelling, chosen from the triad only (`Db` rather than `C#` for major). For 506 of the 8640 chords the other spelling would need fewer accidentals in total (for example `Dbaug(addb9)` shows `Ebb`, while `C#aug(addb9)` would show a plain `D`), and 2448 chords contain a double accidental. Prefer another spelling for some roots?
 32. Chord builder, shared keys: when two tones are the same pitch class (for example `Cm(add#9)`: `Eb` and `D#`) the list shows both but the board draws one dot with the label of the earlier tone (`Eb` or `b3`). The worst case is `bb7` with `13` both chosen (720 chords): the 13th never shows on the board, because the earlier tone wins. For example on `Cdim7(#9,#11,13)` none of the three chosen extensions changes the board at all; only the tone list shows them. Keep, or show both labels on that dot?
 33. Chord builder, tab memory: the chord builder selections (root, base type and extensions) reset when you leave the tab. Keep them in the app state instead, as asked for the triad explorer in question 25?
+34. Practice clicks, hint: the status line does not say which note was wrong. Would you like a hint after a miss (for example "la nota del bajo no es la correcta")?
+35. Practice clicks, scoring: "Mostrar respuesta" before any check counts as a miss. Do you prefer that it does not count?
+36. Practice clicks, marked notes: they never show a name. Should they show their names after a correct check?
+37. Practice clicks, layout: the fretboard now sits right under the buttons and the status line, and the answer details and the three settings groups moved below it, so clicking needs no scrolling. Keep it, or put the settings back above the board?
 
 ## 10. How to resume in a new session
 
-1. `git switch feat/chord-builder` and `git pull`; run `npm test` to confirm the baseline (29 files / 822 tests).
+1. `git switch feat/practice-clicks` and `git pull`; run `npm test` to confirm the baseline (29 files / 876 tests).
 2. Read this file, then the Progress log at the end of the relevant plan.
-3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.4 (extensiones de la práctica)", or give the owner's answers to section 9.
+3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.4 (progreso guardado de la práctica)", or give the owner's answers to section 9.
 4. Follow the process in section 6. New work starts with a spec, not with code.
