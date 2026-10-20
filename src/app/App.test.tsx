@@ -6,11 +6,12 @@ import { App } from './App';
 afterEach(cleanup);
 
 describe('App', () => {
-  it('defaults to 24 frets and switches to 12', () => {
+  it('defaults to 12 frets and switches to 24', () => {
     const { container, getByLabelText } = render(<App />);
-    expect(container.querySelectorAll('.fret-number')).toHaveLength(24);
-    fireEvent.change(getByLabelText('Trastes'), { target: { value: '12' } });
+    expect((getByLabelText('Trastes') as HTMLSelectElement).value).toBe('12');
     expect(container.querySelectorAll('.fret-number')).toHaveLength(12);
+    fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+    expect(container.querySelectorAll('.fret-number')).toHaveLength(24);
   });
 
   it('highlights every position of the chosen note with no scale', () => {
@@ -64,6 +65,7 @@ describe('App', () => {
   it('drops frets beyond the shown range when switching to 12 frets', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
+    fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
     fireEvent.click(getByLabelText('Cuerda 5 (A), traste 14'));
     fireEvent.click(getByLabelText('Cuerda 4 (D), traste 14'));
     expect(container.querySelector('.chord-best')).not.toBeNull();

@@ -23,7 +23,7 @@ type Tab = 'notes' | 'chords' | 'key' | 'practice';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
-  const [fretCount, setFretCount] = useState<12 | 24>(24);
+  const [fretCount, setFretCount] = useState<12 | 24>(12);
   const [root, setRoot] = useState(0);
   const [scaleId, setScaleId] = useState('');
   const [mode, setMode] = useState<DisplayMode>('names');
