@@ -452,4 +452,61 @@ describe('PracticePanel click answers', () => {
     press(wide, 'Comprobar');
     expect(status(wide)).toBe('Correcto.');
   });
+
+  describe('when a shrinking board hides marked notes after a check', () => {
+    const WIDE_WRONG = [
+      { string: 1, fret: 5 },
+      { string: 2, fret: 16 },
+      { string: 3, fret: 15 }, // A# instead of A
+    ];
+    const setup = () => {
+      const panel = render(<PracticePanel labelMode="names" fretCount={24} random={sequence(TWO_PROMPTS)} />);
+      click(panel, WIDE_WRONG);
+      press(panel, 'Comprobar');
+      return panel;
+    };
+    const resize = (panel: Panel, fretCount: 12 | 24) =>
+      panel.rerender(<PracticePanel labelMode="names" fretCount={fretCount} random={sequence(TWO_PROMPTS)} />);
+
+    it('returns to the instruction and matches "Comprobar" to the visible notes', () => {
+      const panel = setup();
+      expect(status(panel)).toBe(INCORRECT);
+      resize(panel, 12);
+      expect(dots(panel)).toHaveLength(1);
+      expect(status(panel)).toBe(INSTRUCTION);
+      expect(isDisabled(panel, 'Comprobar')).toBe(true);
+    });
+
+    it('does not bring the hidden notes back when the board grows again', () => {
+      const panel = setup();
+      resize(panel, 12);
+      resize(panel, 24);
+      expect(dots(panel)).toHaveLength(1);
+      expect(status(panel)).toBe(INSTRUCTION);
+      expect(isDisabled(panel, 'Comprobar')).toBe(true);
+    });
+
+    it('leaves the score unchanged', () => {
+      const panel = setup();
+      expect(score(panel)).toBe('Aciertos: 0 de 1');
+      resize(panel, 12);
+      expect(score(panel)).toBe('Aciertos: 0 de 1');
+    });
+
+    it('does not count a correct answer twice after its hidden notes unlock the board', () => {
+      const panel = render(<PracticePanel labelMode="names" fretCount={24} random={sequence(TWO_PROMPTS)} />);
+      click(panel, [
+        { string: 1, fret: 17 },
+        { string: 2, fret: 16 },
+        { string: 3, fret: 14 },
+      ]);
+      press(panel, 'Comprobar');
+      expect(score(panel)).toBe('Aciertos: 1 de 1');
+      resize(panel, 12);
+      expect(status(panel)).toBe(INSTRUCTION);
+      click(panel, [{ string: 1, fret: 5 }, { string: 2, fret: 4 }, { string: 3, fret: 3 }]);
+      press(panel, 'Comprobar');
+      expect(score(panel)).toBe('Aciertos: 1 de 1');
+    });
+  });
 });

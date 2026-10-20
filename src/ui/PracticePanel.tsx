@@ -66,6 +66,16 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
   const voicing = useMemo(() => triadVoicing(prompt), [prompt]);
   // Notes beyond the visible frets (the board shrank from 24 to 12) are neither drawn nor checked.
   const marks = useMemo(() => marked.filter((position) => position.fret <= fretCount), [marked, fretCount]);
+  // When the board shrinks and hides marked notes, drop them for good and forget the check result:
+  // it described notes that are no longer on screen. The score is untouched (`counted` stays set).
+  const [shownFretCount, setShownFretCount] = useState(fretCount);
+  if (shownFretCount !== fretCount) {
+    setShownFretCount(fretCount);
+    if (marks.length !== marked.length) {
+      setMarked(marks);
+      setOutcome('pending');
+    }
+  }
   const locked = revealed || outcome === 'correct';
 
   const highlights = useMemo((): HighlightedPosition[] => {

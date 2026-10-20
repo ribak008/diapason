@@ -251,9 +251,8 @@ export function promptStringSet(prompt: PracticePrompt): number | undefined {
 
 /**
  * A random prompt from the enabled pools that has a triad voicing on an enabled string set and differs from
- * `previous`. It redraws a
- * bounded number of times, then scans the positions deterministically (keeping the drawn quality and
- * inversion), so even a constant random source yields an acceptable prompt.
+ * `previous`. It redraws a bounded number of times, then scans the positions deterministically (keeping
+ * the drawn quality and inversion), so even a constant random source yields an acceptable prompt.
  */
 export function generatePrompt(
   settings: PracticeSettings,
