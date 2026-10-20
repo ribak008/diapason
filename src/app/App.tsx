@@ -5,6 +5,7 @@ import { getScale } from '../core/scales';
 import { CircleSelection } from '../ui/CircleOfFifths';
 import { ChordPanel } from '../ui/ChordPanel';
 import { FretCountControl, LabelModeControl, TheoryControls } from '../ui/Controls';
+import { ChordBuilder } from '../ui/ChordBuilder';
 import { Fretboard } from '../ui/Fretboard';
 import { computeHighlights, DisplayMode } from '../ui/highlights';
 import { KeyExplorer } from '../ui/KeyExplorer';
@@ -20,7 +21,7 @@ import {
   VoicingState,
 } from '../ui/voicingState';
 
-type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'triads';
+type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'triads' | 'builder';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
@@ -106,6 +107,14 @@ export function App() {
         >
           Tríadas
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'builder'}
+          onClick={() => setTab('builder')}
+        >
+          Constructor de acordes
+        </button>
       </div>
 
       <div className="controls">
@@ -119,7 +128,7 @@ export function App() {
             onModeChange={setMode}
           />
         )}
-        {(tab === 'key' || tab === 'practice' || tab === 'triads') && (
+        {(tab === 'key' || tab === 'practice' || tab === 'triads' || tab === 'builder') && (
           <LabelModeControl mode={mode} onModeChange={setMode} />
         )}
         <FretCountControl fretCount={fretCount} onFretCountChange={changeFretCount} />
@@ -139,6 +148,8 @@ export function App() {
       {tab === 'practice' && <PracticePanel labelMode={mode} fretCount={fretCount} />}
 
       {tab === 'triads' && <TriadExplorer labelMode={mode} fretCount={fretCount} />}
+
+      {tab === 'builder' && <ChordBuilder labelMode={mode} fretCount={fretCount} />}
 
       {tab === 'chords' && (
         <>

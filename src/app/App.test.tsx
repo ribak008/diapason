@@ -205,7 +205,7 @@ describe('App', () => {
 describe('App triad explorer', () => {
   it('adds "Tríadas" as the fifth tab, after the four that already existed', () => {
     const { getAllByRole } = render(<App />);
-    expect(getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+    expect(getAllByRole('tab').map((tab) => tab.textContent).slice(0, 5)).toEqual([
       'Notas y escalas',
       'Detector de acordes',
       'Explorador de tonalidad',
@@ -256,5 +256,80 @@ describe('App triad explorer', () => {
     fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
     expect(getByLabelText('Nota raíz')).toBeTruthy();
     expect(container.querySelectorAll('.shape-outline')).toHaveLength(0);
+  });
+});
+
+describe('App chord builder', () => {
+  it('adds "Constructor de acordes" as the sixth tab, after "Tríadas"', () => {
+    const { getAllByRole } = render(<App />);
+    expect(getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Notas y escalas',
+      'Detector de acordes',
+      'Explorador de tonalidad',
+      'Práctica',
+      'Tríadas',
+      'Constructor de acordes',
+    ]);
+  });
+
+  it('opens the builder with C major and the shared label and fret controls', () => {
+    const { container, getByRole, getByLabelText, queryByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Constructor de acordes' }));
+    expect(getByRole('tab', { name: 'Constructor de acordes' }).getAttribute('aria-selected')).toBe('true');
+    expect(getByRole('heading', { name: 'C' })).toBeTruthy();
+    expect(
+      [...container.querySelectorAll('.tone-note')].map((tone) => tone.textContent),
+    ).toEqual(['C', 'E', 'G']);
+    for (const label of ['Raíz', 'Tipo base', 'Séptima', 'Novena', 'Oncena', 'Trecena', 'Etiquetas', 'Trastes']) {
+      expect(getByLabelText(label), label).toBeTruthy();
+    }
+    expect(queryByLabelText('Nota raíz')).toBeNull();
+    expect(container.querySelectorAll('.fretboard .hit')).toHaveLength(0);
+  });
+
+  it('draws the chord chosen in the builder and follows the label mode and the fret count of the app', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Constructor de acordes' }));
+    fireEvent.change(getByLabelText('Séptima'), { target: { value: 'minor' } });
+    fireEvent.change(getByLabelText('Novena'), { target: { value: 'flat' } });
+    const labels = () =>
+      new Set([...container.querySelectorAll('.note-dot text')].map((t) => t.textContent));
+    expect(labels()).toEqual(new Set(['C', 'E', 'G', 'Bb', 'Db']));
+    fireEvent.change(getByLabelText('Etiquetas'), { target: { value: 'degrees' } });
+    expect(labels()).toEqual(new Set(['1', '3', '5', 'b7', 'b9']));
+    expect(container.querySelectorAll('.fret-number')).toHaveLength(12);
+    fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+    expect(container.querySelectorAll('.fret-number')).toHaveLength(24);
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    expect((getByLabelText('Etiquetas') as HTMLSelectElement).value).toBe('degrees');
+    expect((getByLabelText('Trastes') as HTMLSelectElement).value).toBe('24');
+  });
+
+  it('resets the root, the base type and the extensions when the tab is left', () => {
+    const { getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Constructor de acordes' }));
+    fireEvent.change(getByLabelText('Raíz'), { target: { value: '2' } });
+    fireEvent.change(getByLabelText('Tipo base'), { target: { value: 'min' } });
+    fireEvent.change(getByLabelText('Séptima'), { target: { value: 'minor' } });
+    expect(getByRole('heading', { name: 'Dm7' })).toBeTruthy();
+    fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
+    fireEvent.click(getByRole('tab', { name: 'Constructor de acordes' }));
+    expect((getByLabelText('Raíz') as HTMLSelectElement).value).toBe('0');
+    expect((getByLabelText('Tipo base') as HTMLSelectElement).value).toBe('maj');
+    expect((getByLabelText('Séptima') as HTMLSelectElement).value).toBe('none');
+    expect(getByRole('heading', { name: 'C' })).toBeTruthy();
+  });
+
+  it('leaves the other tabs as they were', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Constructor de acordes' }));
+    fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
+    expect(container.querySelectorAll('.chord-builder, .builder-name, .builder-warning')).toHaveLength(0);
+    expect(getByLabelText('Cuerda 5 (A), traste 3')).toBeTruthy();
+    fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
+    expect(container.querySelectorAll('.shape-tag')).toHaveLength(3);
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    expect(getByLabelText('Nota raíz')).toBeTruthy();
+    expect(container.querySelectorAll('.chord-builder')).toHaveLength(0);
   });
 });

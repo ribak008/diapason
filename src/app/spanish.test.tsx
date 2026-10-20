@@ -206,6 +206,44 @@ describe('the triad explorer tab is in Spanish', () => {
   });
 });
 
+describe('the chord builder tab is in Spanish', () => {
+  it('has no English words in the tab, for every base type, every extension choice, label mode and fret count', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Constructor de acordes' }));
+    expectNoEnglish(container, 'builder tab (default)');
+    const selectors: ReadonlyArray<readonly [string, readonly string[]]> = [
+      ['Séptima', ['minor', 'major', 'diminished']],
+      ['Novena', ['flat', 'natural', 'sharp']],
+      ['Oncena', ['natural', 'sharp']],
+      ['Trecena', ['flat', 'natural']],
+    ];
+    for (const fretCount of ['12', '24']) {
+      fireEvent.change(getByLabelText('Trastes'), { target: { value: fretCount } });
+      for (const mode of ['names', 'degrees', 'intervals']) {
+        fireEvent.change(getByLabelText('Etiquetas'), { target: { value: mode } });
+        for (const quality of ['maj', 'min', 'dim', 'aug', 'majb5']) {
+          fireEvent.change(getByLabelText('Tipo base'), { target: { value: quality } });
+          for (const [label, values] of selectors) {
+            for (const value of values) {
+              fireEvent.change(getByLabelText(label), { target: { value } });
+              expectNoEnglish(container, `builder tab, ${fretCount} frets, ${mode}, ${quality}, ${label} ${value}`);
+            }
+            fireEvent.change(getByLabelText(label), { target: { value: 'none' } });
+          }
+        }
+      }
+    }
+  });
+
+  it('has no English words in the clash warning of the natural 11th', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Constructor de acordes' }));
+    fireEvent.change(getByLabelText('Oncena'), { target: { value: 'natural' } });
+    expect(container.querySelectorAll('.builder-warning')).toHaveLength(1);
+    expectNoEnglish(container, 'builder tab (warning)');
+  });
+});
+
 const OLD_ENGLISH = [
   'Guitar fretboard', 'Mode', 'Key information', 'Interval', 'Function', 'Tonic', 'Dominant',
   'Subdominant', 'Note names', '1st inversion', 'Other bass note', 'Ideas on V',
@@ -238,6 +276,8 @@ const SPANISH = [
   'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
   'Ejercicio de práctica', 'Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).',
   'Raíz', 'Tipo de acorde', 'Grupo de cuerdas', 'Cuerdas 6-5-4', 'Explorador de tríadas', 'Mayor con 5.ª bemol',
+  'Constructor de acordes', 'Tipo base', 'Séptima', 'Novena', 'Oncena', 'Trecena', 'Ninguna', 'Disminuida (bb7)',
+  'Sostenida (#11)', 'Natural (13)', 'La 11.ª natural choca con la 3.ª mayor del acorde. Prueba con la 11.ª sostenida.',
   'Sin forma de hasta 5 trastes para la primera inversión en los primeros 12 trastes. Prueba con 24 trastes.',
 ];
 
