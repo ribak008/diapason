@@ -50,7 +50,7 @@ Consequences (to be asserted by tests):
 - 623 of the 1080 candidate prompts (6 strings x frets 0-11 x 5 qualities x 3 inversions) are playable. Playable per quality (root / first / second): maj 38 / 45 / 45, min 38 / 47 / 41, dim 34 / 43 / 41, aug 42 / 46 / 45, majb5 34 / 41 / 43.
 - Without the cap the minimal-span voicing is bimodal: spans 0 to 4 for 623 prompts and 9 to 11 for 73 (nothing in between), all with the root on fret 0, 1, 2, 3 or 11. The cap rejects exactly those wide voicings, for example E major root position from the open low E (`0 / 11 / 9`); any cap from 4 to 8 gives the same set.
 
-Worked example: `C#` major, root position, root on string 3 (G) fret 6 gives string 3 fret 6 (C#), string 2 fret 6 (E#), string 1 fret 4 (G#).
+Worked example: `C#` major, root position, root on string 3 (G) fret 6 gives string 3 fret 6 (C#), string 2 fret 6 (E#), string 1 fret 4 (G#). The app spells this root `Db` (`rootNameFor`), so the owner sees "nota Db" and the chord Db with tones Db, F, Ab; the positions are identical.
 
 ## 4. UI
 

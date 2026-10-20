@@ -126,6 +126,7 @@ Content and wording (all are taste or teaching choices, not errors):
 16. Triad marking: is the pink ring readable on the real screen? If not, change `--mark` in `src/app/styles.css`.
 17. Triad marking: should the legend also list the frets (for example "traste 6, 6 y 4")?
 18. Follow-up, not adopted: voicings are capped at a span of 4 frets (5 counted inclusively), which removed 73 wide shapes such as E major root position from the open low E (`0 / 11 / 9`). Excluding open strings from the span (a real player uses them freely) would keep 26 more prompts (649 instead of 623). Adopt it?
+19. Triad marking: the pink ring on string 6 touches the fret numbers drawn below the board. Acceptable, or move the numbers down a few units?
 
 ## 10. How to resume in a new session
 

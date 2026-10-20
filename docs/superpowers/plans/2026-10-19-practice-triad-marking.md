@@ -973,17 +973,29 @@ git commit -m "docs: record practice triad marking state and owner checks"
 | 2026-10-20 | Task 2 | done (fbdf5a8) | marked highlights, .note-ring, --mark; suite 25 / 641 |
 | 2026-10-20 | Task 3 | done (56a7b2f) | PracticePanel marking, markLegend, Spanish guard; suite 25 / 649 |
 | 2026-10-20 | Task 4 | done (this commit) | STATUS.md and practice-design amendment; owner acceptance pending |
+| 2026-10-20 | Final review | done | Opus whole-branch review: no Critical; brute-force oracle matched all 1080 prompts; docs fixes applied in the commit after 217903b |
 
 ### Rulings made during execution
 
-- (none yet)
+- Draw-order worry (a later neighbouring dot painting over an earlier ring) closed by the final review: the string gap (30) is larger than ring outer radius 15.25 plus dot radius 12, so nothing overlaps. Cost if wrong: a visual tweak.
+- Ring vs fret numbers: the ring crossing the fret numbers under string-6 notes was not changed in code, because a layout tweak needs the owner's eye on the real screen (owner question 4). Cost if wrong: a small follow-up commit.
+- Span cap = 4 was applied before this execution, on the owner's example (a diminished triad on string 6 covers 5 frets), because the measured spans are bimodal (caps 4 to 8 give identical results). Cost if wrong: a one-constant change.
 
 ### Questions for the owner
 
 1. Is the pink ring readable on the real screen (`--mark`)?
 2. Should the legend also list the frets?
 3. Follow-up: exclude open strings from the span (649 prompts instead of 623)?
+4. The pink ring on string 6 touches the fret numbers drawn below the board. Acceptable, or move the numbers down a few units?
 
 ### Deferred minors (not fixed)
 
-- (none yet)
+- Task 1: `answerFor` runs before the string-set bounds check in `triadVoicing` (performance nit in redraw loops).
+- Task 1: `MAX_BASS_FRET` still says "bass" though it bounds every voicing note (plan-mandated name).
+- Task 1: two tests overlap (root position strings 1-2 versus string set does not fit).
+- Task 2: the second CSS selector `.note-dot.root circle.note-ring` is redundant (defensive).
+- Task 2: draw-order worry, closed by the final review (string gap 30 > ring 15.25 + dot 12).
+- Task 3: `markLegend` is unguarded for fewer than 2 strings (unreachable; `triadVoicing` always returns 3; plan-mandated form).
+- Task 3: `triad.some` runs per highlight (negligible); test constants mirror `Fretboard.tsx`.
+- Final review: the ring (outer radius 15.25) crosses the top of the fret numbers under notes on string 6 (owner question 4).
+- Final review: two rings on adjacent strings at the same fret overlap by 0.5 units (intended).
