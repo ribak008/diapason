@@ -55,7 +55,7 @@ Before the `v0.1.0` release `main` held only the Vite scaffold, the early core a
 
 | 12 | `feat/interval-practice` | (this branch, on top of `feat/desktop-app`) | The "Intervalos" tab (random ascending interval, synthesized sound, Repetir / Siguiente) and the Práctica prompt change (no open-string note, highlighted note and chord quality) | 35 / 940 |
 
-After the release: `feat/desktop-app` (based on `main`, 31 files / 894 tests) adds the Tauri desktop shell and the Windows installer; the built installer was checked by launching the program (window title, rendered page) and was then installed by the owner on 2026-10-20 (the rest of owner check A.11 is pending).
+After the release: `feat/desktop-app` (based on `main`, 31 files / 894 tests) adds the Tauri desktop shell and the Windows installer; the built installer was checked by launching the program (window title, rendered page) and was then installed by the owner on 2026-10-20 (the rest of owner check A.11 is pending). The `0.2.0` installer (`Diappason_0.2.0_x64-setup.exe`, 1.89 MiB) was built on 2026-10-20 after the release but not launched by an agent; the owner still has to install it and run A.11 and A.12.
 
 Integration is undecided. Suggested: merge in stack order (1 -> 11) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` holds only the spec; its ideas are implemented on `feat/aug-dim-ideas` (`src/core/harmony.ts` and the tests that list ideas).
 
