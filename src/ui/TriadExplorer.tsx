@@ -29,7 +29,11 @@ export function TriadExplorer({ labelMode, fretCount }: TriadExplorerProps) {
   const highlights = useMemo(() => shapeHighlights(shapes, labelMode), [shapes, labelMode]);
   const boardShapes = useMemo(
     (): FretboardShape[] =>
-      shapes.map((shape) => ({ label: capitalize(INVERSION_NAMES[shape.inversion]), positions: shape.positions })),
+      shapes.map((shape) => ({
+        label: capitalize(INVERSION_NAMES[shape.inversion]),
+        positions: shape.positions,
+        starred: shape.inversion === 'root',
+      })),
     [shapes],
   );
   const missing = PRACTICE_INVERSIONS.filter((inversion) => !shapes.some((shape) => shape.inversion === inversion));

@@ -31,6 +31,8 @@ const STRING_INDEXES = Array.from({ length: STRING_COUNT }, (_, i) => i);
 export interface FretboardShape {
   /** Text tag drawn above the shape. */
   readonly label: string;
+  /** Draws a decorative gold star before the label. */
+  readonly starred?: boolean;
   /** Core positions of the shape (0 = lowest string), at least one. */
   readonly positions: readonly { readonly string: number; readonly fret: number }[];
 }
@@ -177,7 +179,7 @@ export function Fretboard({ fretCount, highlights, shapes, openMarks, onPosition
         </g>
       ))}
 
-      {shapes?.map(({ label, positions }, index) => {
+      {shapes?.map(({ label, positions, starred }, index) => {
         const tag = tags[index] as PlacedTag;
         const highest = Math.min(...positions.map(({ string }) => y(string)));
         return (
@@ -187,6 +189,11 @@ export function Fretboard({ fretCount, highlights, shapes, openMarks, onPosition
             x={tag.x}
             y={highest - TAG_OFFSET - Math.min(tag.row, TAG_ROWS - 1) * TAG_ROW_HEIGHT}
           >
+            {starred && (
+              <tspan className="shape-star" aria-hidden="true">
+                {'★ '}
+              </tspan>
+            )}
             {label}
           </text>
         );

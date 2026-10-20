@@ -2,6 +2,8 @@ import { noteCenterX } from './geometry';
 
 /** Estimated width of one character of a shape tag (11px semi-bold sans-serif), in board units. */
 export const TAG_CHAR_WIDTH = 6.5;
+/** Characters a star adds to a tag (the star and the space after it). */
+const STAR_CHARS = 2;
 /** Clear space kept between two tags on the same row. */
 export const TAG_GAP = 6;
 /** Clear space kept between a tag and the edge of the drawing. */
@@ -15,6 +17,8 @@ export const TAG_OFFSET = 24;
 
 export interface TagSource {
   readonly label: string;
+  /** The tag carries a star before its label, which makes it two characters wider. */
+  readonly starred?: boolean;
   /** At least one position. */
   readonly positions: readonly { readonly fret: number }[];
 }
@@ -38,7 +42,8 @@ export function layoutTags(
   maxX: number,
 ): PlacedTag[] {
   const boxes = shapes.map((shape) => {
-    const half = (shape.label.length * TAG_CHAR_WIDTH) / 2;
+    const chars = shape.label.length + (shape.starred ? STAR_CHARS : 0);
+    const half = (chars * TAG_CHAR_WIDTH) / 2;
     const centre =
       shape.positions.reduce((sum, p) => sum + noteCenterX(p.fret, fretCount, boardWidth), 0) / shape.positions.length;
     const x = Math.min(Math.max(centre, minX + EDGE_MARGIN + half), maxX - EDGE_MARGIN - half);

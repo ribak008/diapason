@@ -6,6 +6,7 @@
   --muted: #9aa8bd;
   --line: #3a4760;
   --accent: #4cc2ff;
+  --gold: #ffd24a;
   --root: #ffb347;
   --dot: #8ee0a1;
   --mark: #ff6fb5;
@@ -64,6 +65,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
   fill: var(--accent); stroke: var(--panel); stroke-width: 3; paint-order: stroke;
   font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central;
 }
+.fretboard .shape-star { fill: var(--gold); }
 .fretboard .open-mark.open { fill: none; stroke: var(--dot); stroke-width: 2; }
 .fretboard .open-mark.muted {
   fill: var(--muted); font-size: 18px; text-anchor: middle; dominant-baseline: central;

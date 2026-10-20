@@ -183,6 +183,21 @@ describe('Fretboard shapes', () => {
     expect(container.querySelectorAll('.shape-tag')).toHaveLength(0);
   });
 
+  it('puts a decorative star before the label of a starred shape and leaves the label text alone', () => {
+    const { container } = render(
+      <Fretboard fretCount={12} highlights={[]} shapes={[{ ...ROOT_SHAPE, starred: true }, FIRST_SHAPE]} />,
+    );
+    const [rootTag, firstTag] = [...container.querySelectorAll('.shape-tag')];
+    const stars = rootTag?.querySelectorAll('.shape-star') ?? [];
+    expect(stars).toHaveLength(1);
+    expect(stars[0]?.getAttribute('aria-hidden')).toBe('true');
+    expect(stars[0]?.textContent).toBe('★ ');
+    expect(rootTag?.textContent).toBe('★ Posición fundamental');
+    expect(rootTag?.lastChild?.textContent).toBe('Posición fundamental');
+    expect(firstTag?.querySelectorAll('.shape-star')).toHaveLength(0);
+    expect(container.querySelectorAll('.shape-star')).toHaveLength(1);
+  });
+
   it('draws one outline and one tag per shape, with the given labels', () => {
     const { container } = render(<Fretboard fretCount={12} highlights={[]} shapes={[ROOT_SHAPE, FIRST_SHAPE]} />);
     expect(container.querySelectorAll('.shape-outline')).toHaveLength(2);

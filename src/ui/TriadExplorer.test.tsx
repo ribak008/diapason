@@ -22,7 +22,11 @@ describe('TriadExplorer', () => {
     expect((getByLabelText('Raíz') as HTMLSelectElement).value).toBe('0');
     expect((getByLabelText('Tipo de acorde') as HTMLSelectElement).value).toBe('maj');
     expect((getByLabelText('Grupo de cuerdas') as HTMLSelectElement).value).toBe('0');
-    expect(texts(container, '.shape-tag')).toEqual(['Posición fundamental', 'Primera inversión', 'Segunda inversión']);
+    expect(texts(container, '.shape-tag')).toEqual([
+      '★ Posición fundamental',
+      'Primera inversión',
+      'Segunda inversión',
+    ]);
     expect(container.querySelectorAll('.shape-outline')).toHaveLength(3);
     expect(container.querySelectorAll('.note-dot')).toHaveLength(9);
     expect(emptyLines(container)).toEqual([]);
@@ -122,5 +126,27 @@ describe('TriadExplorer', () => {
     expect(container.querySelectorAll('.shape-outline')).toHaveLength(5);
     rerender(<TriadExplorer labelMode="names" fretCount={12} />);
     expect(emptyLines(container)).toHaveLength(1);
+  });
+
+  it('marks only the root position tag with one decorative star', () => {
+    const { container } = renderExplorer();
+    const [rootTag, firstTag, secondTag] = [...container.querySelectorAll('.shape-tag')];
+    expect(container.querySelectorAll('.shape-star')).toHaveLength(1);
+    expect(rootTag?.querySelectorAll('.shape-star')).toHaveLength(1);
+    expect(rootTag?.querySelector('.shape-star')?.getAttribute('aria-hidden')).toBe('true');
+    expect(rootTag?.lastChild?.textContent).toBe('Posición fundamental');
+    expect(firstTag?.querySelector('.shape-star')).toBeNull();
+    expect(secondTag?.querySelector('.shape-star')).toBeNull();
+  });
+
+  it('stars every root position shape on 24 frets, and only those', () => {
+    const { container } = renderExplorer('names', 24);
+    const tags = [...container.querySelectorAll('.shape-tag')];
+    const rootTags = tags.filter((tag) => tag.textContent?.endsWith('Posición fundamental'));
+    expect(rootTags.length).toBeGreaterThan(1);
+    expect(container.querySelectorAll('.shape-star')).toHaveLength(rootTags.length);
+    for (const tag of tags) {
+      expect(tag.querySelectorAll('.shape-star')).toHaveLength(rootTags.includes(tag) ? 1 : 0);
+    }
   });
 });

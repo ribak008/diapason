@@ -220,7 +220,7 @@ describe('App triad explorer', () => {
     expect(getByRole('tab', { name: 'Tríadas' }).getAttribute('aria-selected')).toBe('true');
     expect(
       [...container.querySelectorAll('.shape-tag')].map((tag) => tag.textContent),
-    ).toEqual(['Posición fundamental', 'Primera inversión', 'Segunda inversión']);
+    ).toEqual(['★ Posición fundamental', 'Primera inversión', 'Segunda inversión']);
     expect(container.querySelectorAll('.note-dot')).toHaveLength(9);
     expect(getByLabelText('Raíz')).toBeTruthy();
     expect(getByLabelText('Tipo de acorde')).toBeTruthy();

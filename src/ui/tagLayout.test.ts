@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { PRACTICE_QUALITIES, TRIAD_STRING_SETS, triadShapes } from '../core/practice';
 import { noteCenterX } from './geometry';
 import { INVERSION_NAMES, capitalize } from './practiceText';
-import { TAG_CHAR_WIDTH, TAG_ROWS, layoutTags } from './tagLayout';
+import { TAG_CHAR_WIDTH, TAG_ROWS, TagSource, layoutTags } from './tagLayout';
 
 const BOARD_WIDTH = 1000;
 const MIN_X = -50;
 const MAX_X = 1020;
 
 const shape = (label: string, ...frets: number[]) => ({ label, positions: frets.map((fret) => ({ fret })) });
-const layout = (shapes: readonly ReturnType<typeof shape>[], fretCount: 12 | 24 = 12) =>
+const layout = (shapes: readonly TagSource[], fretCount: 12 | 24 = 12) =>
   layoutTags(shapes, fretCount, BOARD_WIDTH, MIN_X, MAX_X);
 
 describe('layoutTags', () => {
@@ -69,5 +69,30 @@ describe('layoutTags', () => {
       }
     }
     expect(secondRowOn24).toBeGreaterThan(0);
+  });
+
+  describe('starred tags', () => {
+    const starred = (label: string, ...frets: number[]) => ({ ...shape(label, ...frets), starred: true });
+
+    it('treats a starred tag as two characters wider, so a neighbour that just fit is pushed to the second row', () => {
+      const gap = noteCenterX(5, 12, BOARD_WIDTH) - noteCenterX(3, 12, BOARD_WIDTH);
+      const label = 'x'.repeat(Math.floor((gap - 6) / TAG_CHAR_WIDTH)); // the widest label that still fits next to its neighbour
+      expect(layout([shape(label, 3), shape(label, 5)]).map((tag) => tag.row)).toEqual([0, 0]);
+      expect(layout([starred(label, 3), shape(label, 5)]).map((tag) => tag.row)).toEqual([0, 1]);
+    });
+
+    it('keeps a starred tag inside the board at the nut and at the last fret', () => {
+      const label = 'Posición fundamental';
+      const half = ((label.length + 2) * TAG_CHAR_WIDTH) / 2;
+      const [atNut] = layout([starred(label, 0, 0, 0)]);
+      const [atEnd] = layout([starred(label, 12, 12, 12)]);
+      expect((atNut?.x as number) - half).toBeGreaterThanOrEqual(MIN_X);
+      expect((atEnd?.x as number) + half).toBeLessThanOrEqual(MAX_X);
+    });
+
+    it('does not change the layout of unstarred tags', () => {
+      const plain = layout([shape('Primera inversión', 5, 4, 2)]);
+      expect(layout([{ ...shape('Primera inversión', 5, 4, 2), starred: false }])).toEqual(plain);
+    });
   });
 });
