@@ -824,6 +824,8 @@ git commit -m "docs: record augmented and diminished ideas state and owner check
 | Date | Item | Status | Notes |
 |---|---|---|---|
 | 2026-10-20 | Plan | written | Baseline on feat/aug-dim-ideas: 27 test files, 720 tests passing |
+| 2026-10-20 | Task 1 | done (8346fb7) | nine ideas in harmony.ts, tests for lists, counts, invariants and the English guard; suite 27 files / 746 tests |
+| 2026-10-20 | Task 2 | done (this commit) | STATUS.md, spec status and section 8; owner acceptance pending |
 
 ### Rulings made during planning
 
