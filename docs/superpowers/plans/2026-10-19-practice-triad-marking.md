@@ -968,7 +968,11 @@ git commit -m "docs: record practice triad marking state and owner checks"
 
 | Date | Item | Status | Notes |
 |---|---|---|---|
-| 2026-10-19 | Plan | written | Not started: no task has been executed |
+| 2026-10-19 | Plan | written | Baseline on feat/practice: 25 test files, 599 tests passing |
+| 2026-10-20 | Task 1 | done (288d368) | triadVoicing, isPlayable = voicing exists; suite 25 files / 638 tests |
+| 2026-10-20 | Task 2 | done (fbdf5a8) | marked highlights, .note-ring, --mark; suite 25 / 641 |
+| 2026-10-20 | Task 3 | done (56a7b2f) | PracticePanel marking, markLegend, Spanish guard; suite 25 / 649 |
+| 2026-10-20 | Task 4 | done (this commit) | STATUS.md and practice-design amendment; owner acceptance pending |
 
 ### Rulings made during execution
 

@@ -1,6 +1,6 @@
 # Diapason: status and handoff
 
-Written: 2026-10-19, on branch `feat/practice` (the top of the branch stack, so it contains everything built).
+Written: 2026-10-19; updated 2026-10-20 on branch `feat/practice-triad-marking` (the top of the branch stack, so it contains everything built).
 Purpose: let a fresh session (or the owner) continue without any chat history. Read this first, then the spec and plan of whatever you work on.
 
 ## 1. What Diapason is
@@ -18,7 +18,7 @@ npx tsc --noEmit
 npm run build
 ```
 
-Current state on `feat/practice` (verified 2026-10-19): 25 test files, 599 tests pass; `tsc` clean; build ok. Nobody has looked at the app in a browser yet (agents cannot); owner acceptance is pending.
+Current state on `feat/practice-triad-marking`: 25 test files, 649 tests pass (`feat/practice` had 599); `tsc` clean; build ok. Nobody has looked at the app in a browser yet (agents cannot); owner acceptance is pending.
 
 ## 3. The branch stack (nothing is merged to `main`)
 
@@ -32,15 +32,16 @@ Current state on `feat/practice` (verified 2026-10-19): 25 test files, 599 tests
 | 4 | `feat/spanish-ui` | `c69aa30` | Whole interface in Spanish, plural-aware wording, `lang="es"`, no-English guard test | 22 / 504 |
 | 5 | `feat/more-ideas` | `20423de` | **Spec only** (9 more augmented/diminished ideas); not implemented | (no code) |
 | 6 | `feat/practice` | `fe67f6c` | Guitarist string numbering, practice core and screen, fourth tab "Práctica", `majb5` chord quality | 25 / 599 |
+| 7 | `feat/practice-triad-marking` | (this branch) | Práctica answer marks, with a pink ring, the one closed triad on three adjacent strings that matches the prompt, plus a legend line; prompts with no such triad are no longer generated | 25 / 649 |
 
-Integration is undecided. Suggested: merge in stack order (1 -> 6) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` has no code yet; if it is implemented later it will touch `src/core/harmony.ts` and tests that list ideas.
+Integration is undecided. Suggested: merge in stack order (1 -> 7) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` has no code yet; if it is implemented later it will touch `src/core/harmony.ts` and tests that list ideas.
 
 ## 4. What exists, by tab
 
 - **Notas y escalas:** pick a root and a scale (or a single note); all positions drawn; labels as note names, degrees or intervals; 12 or 24 frets.
 - **Detector de acordes:** click one fret per string (open/muted/unset via the column left of the nut); the app names the chord (inversions and slash chords such as `Am/C`, alternatives), lists its tones with degree and interval and the inversion. A complete inversion ranks above a chord missing its fifth.
 - **Explorador de tonalidad:** clickable circle of fifths (outer major, inner relative minor), signature, relative/IV/V keys, the key's seven notes on the fretboard; degree table with function, triad and seventh; ideas per degree (19 major, 12 natural minor) with reasons and "tends to"; choose a chord to draw its notes; explanation of IV and V.
-- **Práctica:** random prompt "Cuerda N (open note), nota X" (X is the chord root); chord types major, minor, diminished, augmented, major with flat 5th; root position, first and second inversion; "Mostrar respuesta" shows the chord, tones, bass note and draws it; "Acerté/Fallé" counter; settings as checkboxes (never empty, apply to the next prompt).
+- **Práctica:** random prompt "Cuerda N (open note), nota X" (X is the chord root); chord types major, minor, diminished, augmented, major with flat 5th; root position, first and second inversion; "Mostrar respuesta" shows the chord, tones, bass note and draws every chord note, with a pink ring on the three notes of the closed triad (adjacent strings) that matches the prompt and a legend naming its strings; "Acerté/Fallé" counter; settings as checkboxes (never empty, apply to the next prompt).
 
 Code layout: `src/core` (pure TypeScript, no React/DOM), `src/ui` (components and pure UI helpers), `src/app` (App, styles, tests that span tabs).
 
@@ -53,7 +54,7 @@ Code layout: `src/core` (pure TypeScript, no React/DOM), `src/ui` (components an
 - **String 1 is always the thinnest (high E), string 6 the thickest** in every label and prompt. Internally the code uses index 0 = lowest string (see `src/core/tuning.ts`); only the displayed number is flipped.
 - Chord input: one fret per string, with open and muted.
 - Minor keys are natural minor in the explorer.
-- Practice: free voicing; only playable prompts (an inversion needs a bass tone able to sound lower than the root on another string); frets 0-11; the root is spelled with the fewest accidentals (C#m, G#m, Gbaug); self-graded.
+- Practice: the answer is a closed triad on three adjacent strings (inversion named by the bottom note); only prompts that have such a triad are generated (root position with the root on strings 6-3, first inversion 4-1, second inversion 5-2, and a valid voicing within frets 0-12 spanning at most 5 frets counted inclusively, `MAX_TRIAD_SPAN = 4`), which supersedes the earlier "free voicing" rule; 623 of the 1080 candidate prompts are playable; frets 0-11; the root is spelled with the fewest accidentals (C#m, G#m, Gbaug); self-graded.
 - Theory text is generated by the assistant as rules of thumb; the owner wants any factual error reported even in approved text, and should check it against the course.
 
 ## 6. How we work (process)
@@ -67,8 +68,8 @@ Code layout: `src/core` (pure TypeScript, no React/DOM), `src/ui` (components an
 
 ## 7. Document index
 
-Specs (`docs/superpowers/specs/`): `2026-10-19-diapason-design.md` (original), `key-explorer-design`, `key-harmony-design`, `spanish-ui-design`, `more-ideas-design` (not implemented), `practice-design` (section 10 holds the final-review amendments).
-Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`, `key-harmony`, `spanish-ui`, `practice`. Each ends with a Progress log: task commits, review findings, rulings, owner questions, deferred minors. Read the log of a plan to know what was decided and why.
+Specs (`docs/superpowers/specs/`): `2026-10-19-diapason-design.md` (original), `key-explorer-design`, `key-harmony-design`, `spanish-ui-design`, `more-ideas-design` (not implemented), `practice-design` (section 10 holds the final-review amendments), `practice-triad-marking-design`.
+Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`, `key-harmony`, `spanish-ui`, `practice`, `practice-triad-marking`. Each ends with a Progress log: task commits, review findings, rulings, owner questions, deferred minors. Read the log of a plan to know what was decided and why.
 
 ## 8. Pending work
 
@@ -78,8 +79,9 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 2. Play the practice prompts on the real guitar and say whether they feel right.
 3. Review and approve (or correct) the spec `2026-10-19-more-ideas-design.md`, section 4 (9 new augmented/diminished ideas and their Spanish wording). Then it needs a plan and execution.
 4. Answer the open questions in section 9.
-5. Decide how to integrate the six branches into `main` (merge in order, or PRs).
+5. Decide how to integrate the seven branches into `main` (merge in order, or PRs).
 6. For a real desktop app: install Rust (rustup) and Visual Studio Build Tools (C++ workload). Then the Tauri shell and installer can be planned.
+7. Run `npm run dev`, open "Práctica", press "Mostrar respuesta" and check the pink ring: is it readable on your screen, does it sit on the notes you would play, and do the voicings feel right on the guitar (every shape spans at most 5 frets)?
 
 ### B. Implementation queue (after the owner's approvals)
 
@@ -121,10 +123,13 @@ Content and wording (all are taste or teaching choices, not errors):
 13. Practice answer: also show slash notation (`Daug/F#`) and mark the prompted root on the fretboard?
 14. Do you use the keyboard? If yes, focus management after buttons disable themselves should be added.
 15. Integration order and base branch for the stack (section 3).
+16. Triad marking: is the pink ring readable on the real screen? If not, change `--mark` in `src/app/styles.css`.
+17. Triad marking: should the legend also list the frets (for example "traste 6, 6 y 4")?
+18. Follow-up, not adopted: voicings are capped at a span of 4 frets (5 counted inclusively), which removed 73 wide shapes such as E major root position from the open low E (`0 / 11 / 9`). Excluding open strings from the span (a real player uses them freely) would keep 26 more prompts (649 instead of 623). Adopt it?
 
 ## 10. How to resume in a new session
 
-1. `git switch feat/practice` and `git pull`; run `npm test` to confirm the baseline (25 files / 599 tests).
+1. `git switch feat/practice-triad-marking` and `git pull`; run `npm test` to confirm the baseline (25 files / 649 tests).
 2. Read this file, then the Progress log at the end of the relevant plan.
 3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.1 (ideas aumentadas/disminuidas)", or give the owner's answers to section 9.
 4. Follow the process in section 6. New work starts with a spec, not with code.
