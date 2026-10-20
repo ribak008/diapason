@@ -1,0 +1,78 @@
+# Diappason
+
+Diappason is a personal study app for guitar. It draws a horizontal fretboard and uses it to teach notes, scales and intervals, name chords you play, explore the harmony of a key, practise closed triads on adjacent strings, and build chords with extensions. It is a web app (Vite + React + TypeScript) that runs in the browser; a Windows desktop shell with Tauri is planned but not built. The interface is in Spanish; code and documentation are in English. The app was renamed from Diapason on 2026-10-20; the folder and the GitHub repository (`ribak008/diapason`, private) keep the old name.
+
+## The six tabs
+
+- **Notas y escalas**: pick a root and a scale (or a single note) and see every position on the fretboard, labelled as note names, degrees or intervals.
+- **Detector de acordes**: click one fret per string (or mark open and muted strings) and the app names the chord, including inversions and slash chords such as `Am/C`.
+- **Explorador de tonalidad**: a clickable circle of fifths (24 keys) with the key signature, the degree table, diatonic triads and sevenths, 40 chord ideas (23 in major keys, 17 in natural minor keys) and an explanation of IV and V.
+- **Práctica**: a random prompt such as "Cuerda 5 (A), nota D" for a closed triad; you click the three notes on the fretboard and press "Comprobar". You can limit the chord types, inversions and string sets.
+- **Tríadas**: a reference screen that shows the three inversions of a closed triad on a chosen string set, with an outline and a text tag for each (the root position tag has a gold star).
+- **Constructor de acordes**: build a free chord (root, base type, 7th, 9th, 11th, 13th) and see its name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard.
+
+## Quick start
+
+```
+npm install
+npm run dev          # Vite dev server; if port 5173 is busy, Vite prints another port
+npm test             # vitest run
+npx tsc --noEmit     # type check
+npm run build        # type check, then production build into dist/
+```
+
+Expected today: `npm test` reports 29 test files and 881 tests passing; `tsc` prints nothing; the build succeeds.
+
+## Tech stack
+
+Versions are the ranges in `package.json` (the exact installed versions are in `package-lock.json`).
+
+| Part | Package | Version |
+|---|---|---|
+| UI | `react`, `react-dom` | ^19.3.1 |
+| Language | `typescript` | ^7.0.2 |
+| Bundler / dev server | `vite` | ^8.3.4 |
+| React plugin | `@vitejs/plugin-react` | ^6.1.2 |
+| Tests | `vitest` | ^5.0.5 |
+| Component tests | `@testing-library/react` | ^16.3.3 |
+| Component tests | `@testing-library/dom` | ^10.4.2 |
+| DOM for tests | `jsdom` | ^30.1.3 |
+| Types | `@types/react`, `@types/react-dom` | ^19.3.0 |
+
+TypeScript runs in strict mode with `noUncheckedIndexedAccess`, `noUnusedLocals` and `noUnusedParameters`.
+
+## Project layout
+
+```
+src/core/   pure TypeScript music theory (no React, no DOM): notes, tuning, fretboard, intervals,
+            scales, chords, keys, harmony, practice, extensions
+src/ui/     React components and pure UI helpers (highlights, geometry, Spanish text helpers)
+src/app/    App.tsx (tabs and shared state), styles.css, tests that span several tabs
+docs/       MAINTENANCE.md and docs/superpowers/ (specs, plans, STATUS.md)
+```
+
+Tests sit next to the file they test (`foo.ts` and `foo.test.ts`). Tests that need a DOM start with the line `// @vitest-environment jsdom`; the default test environment is `node`.
+
+## Key conventions
+
+- Note names are letters (`C`, `F#`, `Am/C`), never solfège. There is no language switch.
+- String numbering in the UI and in prompts: string 1 is the thinnest (high E), string 6 the thickest. In code (`src/core`), string index 0 is the lowest string; only the displayed number is flipped.
+- Interval notation: `J` (perfect), `M`, `m`, `aug`, `dis`.
+- The fretboard is horizontal, nut on the left, highest string on top. The default is 12 frets; 24 is selectable.
+- Spelling is letter-faithful: a 9th is a second above the root letter, so double accidentals (`Bbb`, `C##`) can appear.
+- The interface is neutral Spanish in the tú form (never voseo). Code, identifiers, comments, test titles, commit messages and documents are English.
+- Interface text lives in the `src/ui` components and helpers; ids and types stay English and the UI maps them to Spanish labels.
+- `src/core` stays pure: no React, no DOM, no module state.
+- Commits use conventional commits (`feat:`, `fix:`, `docs:`, `test:`) with no AI attribution.
+- Scratch scripts never go inside the project, and the `VIDEOS/` folder is never committed.
+
+## Documentation
+
+- `docs/superpowers/STATUS.md`: the single handoff document (current state, decisions, pending work, open questions for the owner). Read it first.
+- `docs/MAINTENANCE.md`: how to verify, extend, upgrade and release the app.
+- `docs/superpowers/specs/` and `docs/superpowers/plans/`: one design spec and one implementation plan per feature. Each plan ends with a Progress log.
+- `CHANGELOG.md`: what changed in each version.
+
+## Current status
+
+Version 0.1.0. All six tabs are built and tested. The work lives on a stack of feature branches that has not been merged to `main` yet; the top branch contains everything. The owner has not yet reviewed the app in a browser, and the Tauri desktop app is blocked on installing Rust and the Visual Studio Build Tools. See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
