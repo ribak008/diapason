@@ -1595,6 +1595,10 @@ git commit -m "docs: record chord builder state and owner checks"
 | Date | Item | Status | Notes |
 |---|---|---|---|
 | 2026-10-20 | Plan | written | Baseline on feat/chord-builder: 27 test files, 746 tests passing |
+| 2026-10-20 | Task 1 | done (8a15396) | extensions core: buildExtendedChord, name table, warnings, distinctPitchTones; suite 28 files / 794 tests |
+| 2026-10-20 | Task 2 | done (08b4db9) | ChordBuilder, Spanish copy, ToneList keyed by degree; suite 29 / 804 |
+| 2026-10-20 | Task 3 | done (82b88ad) | sixth tab, tab tests, Spanish guard; suite 29 / 822 |
+| 2026-10-20 | Task 4 | done (this commit) | STATUS.md, spec status and section 9; owner acceptance pending |
 
 ### Rulings made during planning
 

@@ -2,6 +2,7 @@
 
 Date: 2026-10-20. Base branch: `feat/aug-dim-ideas`. Work branch: `feat/chord-builder`.
 Implements "piece 3" announced in `2026-10-19-key-explorer-design.md` (extensions) and `2026-10-19-key-harmony-design.md` (a free chord-extension builder with the 11th clash warning).
+Status: Approved by the owner on 2026-10-20. Implemented on `feat/chord-builder` by `docs/superpowers/plans/2026-10-20-chord-builder.md`; section 9 records what planning found. Sections 1 to 8 were not changed.
 
 ## 1. Purpose
 
@@ -102,3 +103,13 @@ UI:
 2. A diminished 7th is allowed on any base type (for example `7(bb7)` on a major chord). Keep it, or restrict it to the diminished base type?
 3. Only one warning exists (natural 11th over a major third). Which other clashes do you want flagged (for example a natural 13th with a flat 13th, or a sharp 9th over a minor third)?
 4. Root spelling follows the Práctica rule (`Db` rather than `C#` for major). Do you prefer the other spelling for some roots?
+
+## 9. Findings while planning (2026-10-20)
+
+Found while writing `docs/superpowers/plans/2026-10-20-chord-builder.md` and checked by running the real `buildChord` and `rootNameFor` code over all 8640 chords (12 roots x 5 base types x 144 combinations of extensions). No rule, name, interval label or Spanish text of sections 1 to 8 changes.
+
+- **Confirmed.** The semitone table, the degree and interval labels, the tone order and the 20 name cells hold; the spec's examples spell as expected (`Cdim7` has `Bbb`, `Cmaj7(9,#11)` is C E G B D F#, `C7(b9,13)` is C E G Bb Db A, `Faug7` is F A C# Eb). Every chord has the right number of tones, 144 different names per (root, base type) and no triple accidental.
+- **Repeated pitch classes.** The "documented enharmonic overlaps" of section 7 are: `bb7` with `13` (all base types), `b3` with `#9` (`min`, `dim`), `b5` with `#11` (`dim`, `majb5`), `#5` with `b13` (`aug`). They affect 3312 tones. The list keys by pitch class and the board keys dots by position, so the plan keys the list by degree and draws one dot per pitch class (`distinctPitchTones`, the earlier tone wins). Section 5 says the board uses `computeChordHighlights(tones, ...)` directly; that call now receives the distinct tones.
+- **Double accidentals are common.** 2448 of the 8640 chords contain a double accidental (for example `Db(addb9)` has `Ebb`, `B(add#9)` has `C##`, `G#dim(maj7)` has `F##`). The Práctica spelling is chosen from the triad only; for 506 chords the other spelling of the root needs fewer accidentals. Open items 1 to 4 of section 8 are unchanged and become STATUS questions 28 to 31; the board rule above is question 32.
+- **`intervalFromDegree` lacks the extension degrees** (`b9`, `#9`, `11`, `b13`, `13`), so the extension module has its own table; `intervals.ts` is untouched.
+- **Tab tests and layout.** One existing App test lists exactly five tabs and changes by one line; the tab row now wraps (`flex-wrap`) so six tabs fit narrow windows.
