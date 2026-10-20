@@ -56,6 +56,14 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .fretboard .note-dot text {
   fill: #0b1220; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
 }
+/* Triad shapes: a translucent rounded band through the three dot centres (stroke only) and a text tag above it. */
+.fretboard .shape-outline {
+  stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 30; stroke-linejoin: round; stroke-linecap: round;
+}
+.fretboard .shape-tag {
+  fill: var(--accent); stroke: var(--panel); stroke-width: 3; paint-order: stroke;
+  font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central;
+}
 .fretboard .open-mark.open { fill: none; stroke: var(--dot); stroke-width: 2; }
 .fretboard .open-mark.muted {
   fill: var(--muted); font-size: 18px; text-anchor: middle; dominant-baseline: central;

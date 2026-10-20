@@ -9,6 +9,7 @@ import {
   stringY,
 } from './geometry';
 import { HighlightedPosition } from './highlights';
+import { PlacedTag, TAG_OFFSET, TAG_ROWS, TAG_ROW_HEIGHT, layoutTags } from './tagLayout';
 import { OpenMark } from './voicingState';
 
 const BOARD_WIDTH = 1000;
@@ -16,6 +17,8 @@ const BOARD_HEIGHT = 150;
 const PAD_LEFT = 50;
 const PAD_RIGHT = 20;
 const PAD_TOP = 24;
+// Room for the shape tags (two rows of text above the highest string, see tagLayout.ts); reserved only when shapes are given.
+const PAD_TOP_WITH_TAGS = TAG_OFFSET + TAG_ROW_HEIGHT * (TAG_ROWS - 1) + 10;
 const PAD_BOTTOM = 36;
 // Clears the pink ring on the lowest string (reaches about +15.25 below the board).
 const FRET_NUMBER_Y_OFFSET = 26;
@@ -25,9 +28,18 @@ const HIT_HEIGHT = 24;
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
 const STRING_INDEXES = Array.from({ length: STRING_COUNT }, (_, i) => i);
 
+export interface FretboardShape {
+  /** Text tag drawn above the shape. */
+  readonly label: string;
+  /** Core positions of the shape (0 = lowest string), at least one. */
+  readonly positions: readonly { readonly string: number; readonly fret: number }[];
+}
+
 export interface FretboardProps {
   fretCount: 12 | 24;
   highlights: readonly HighlightedPosition[];
+  /** Shapes drawn as an outline under the dots plus a text tag; the notes themselves come from `highlights`. */
+  shapes?: readonly FretboardShape[];
   openMarks?: readonly OpenMark[];
   onPositionClick?: (string: number, fret: number) => void;
 }
@@ -41,10 +53,12 @@ function hitLabel(string: number, fret: number): string {
   return fret === 0 ? `${base}, al aire` : `${base}, traste ${fret}`;
 }
 
-export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }: FretboardProps) {
+export function Fretboard({ fretCount, highlights, shapes, openMarks, onPositionClick }: FretboardProps) {
   const lineX = (fret: number) => fretLineX(fret, fretCount, BOARD_WIDTH);
   const centerX = (fret: number) => noteCenterX(fret, fretCount, BOARD_WIDTH);
   const y = (string: number) => stringY(string, STRING_COUNT, BOARD_HEIGHT);
+  const padTop = shapes ? PAD_TOP_WITH_TAGS : PAD_TOP;
+  const tags: PlacedTag[] = shapes ? layoutTags(shapes, fretCount, BOARD_WIDTH, -PAD_LEFT, BOARD_WIDTH + PAD_RIGHT) : [];
 
   const hitTargets = onPositionClick
     ? STRING_INDEXES.flatMap((string) =>
@@ -78,8 +92,8 @@ export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }:
   return (
     <svg
       className="fretboard"
-      viewBox={`${-PAD_LEFT} ${-PAD_TOP} ${BOARD_WIDTH + PAD_LEFT + PAD_RIGHT} ${
-        BOARD_HEIGHT + PAD_TOP + PAD_BOTTOM
+      viewBox={`${-PAD_LEFT} ${-padTop} ${BOARD_WIDTH + PAD_LEFT + PAD_RIGHT} ${
+        BOARD_HEIGHT + padTop + PAD_BOTTOM
       }`}
       role="group"
       aria-label="Diapasón de guitarra"
@@ -141,6 +155,18 @@ export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }:
         );
       })}
 
+      {shapes?.map(({ positions }, index) => (
+        <path
+          key={`outline-${index}`}
+          className="shape-outline"
+          aria-hidden="true"
+          fill="none"
+          d={positions
+            .map(({ string, fret }, i) => `${i === 0 ? 'M' : 'L'}${centerX(fret)} ${y(string)}`)
+            .join(' ')}
+        />
+      ))}
+
       {highlights.map(({ string, fret, label, role, marked }) => (
         <g key={`dot-${string}-${fret}`} className={`note-dot ${role}`}>
           <circle cx={centerX(fret)} cy={y(string)} r={DOT_RADIUS} />
@@ -150,6 +176,21 @@ export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }:
           </text>
         </g>
       ))}
+
+      {shapes?.map(({ label, positions }, index) => {
+        const tag = tags[index] as PlacedTag;
+        const highest = Math.min(...positions.map(({ string }) => y(string)));
+        return (
+          <text
+            key={`tag-${index}`}
+            className="shape-tag"
+            x={tag.x}
+            y={highest - TAG_OFFSET - Math.min(tag.row, TAG_ROWS - 1) * TAG_ROW_HEIGHT}
+          >
+            {label}
+          </text>
+        );
+      })}
 
       {hitTargets}
     </svg>

@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Fretboard } from './Fretboard';
+import { noteCenterX, stringY } from './geometry';
+import { TAG_CHAR_WIDTH, TAG_ROW_HEIGHT } from './tagLayout';
 
 afterEach(cleanup);
 
@@ -142,5 +144,147 @@ describe('Fretboard', () => {
       <Fretboard fretCount={24} highlights={[{ string: 0, fret: 3, label: 'G', role: 'root' }]} />,
     );
     expect(container.querySelectorAll('.note-ring')).toHaveLength(0);
+  });
+});
+
+describe('Fretboard shapes', () => {
+  const BOARD_WIDTH = 1000; // mirrors Fretboard.tsx
+  const BOARD_HEIGHT = 150;
+  const STRING_COUNT = 6;
+  const ROOT_SHAPE = {
+    label: 'Posición fundamental',
+    positions: [
+      { string: 0, fret: 8 },
+      { string: 1, fret: 7 },
+      { string: 2, fret: 5 },
+    ],
+  };
+  const FIRST_SHAPE = {
+    label: 'Primera inversión',
+    positions: [
+      { string: 0, fret: 12 },
+      { string: 1, fret: 10 },
+      { string: 2, fret: 10 },
+    ],
+  };
+  const numbersIn = (path: string | null) => (path?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const viewBoxOf = (container: HTMLElement) =>
+    (container.querySelector('svg')?.getAttribute('viewBox') ?? '').split(' ').map(Number);
+  const tagsOf = (container: HTMLElement) =>
+    [...container.querySelectorAll('.shape-tag')].map((tag) => ({
+      text: tag.textContent ?? '',
+      x: Number(tag.getAttribute('x')),
+      y: Number(tag.getAttribute('y')),
+    }));
+
+  it('draws no outline and no tag without shapes', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[{ string: 0, fret: 8, label: 'C', role: 'root' }]} />);
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(0);
+    expect(container.querySelectorAll('.shape-tag')).toHaveLength(0);
+  });
+
+  it('draws one outline and one tag per shape, with the given labels', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} shapes={[ROOT_SHAPE, FIRST_SHAPE]} />);
+    expect(container.querySelectorAll('.shape-outline')).toHaveLength(2);
+    expect(tagsOf(container).map((tag) => tag.text)).toEqual(['Posición fundamental', 'Primera inversión']);
+  });
+
+  it('runs each outline through the three dot centres, lowest string first, without a fill', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} shapes={[ROOT_SHAPE]} />);
+    const outline = container.querySelector('.shape-outline') as Element;
+    expect(outline.tagName).toBe('path');
+    expect(outline.getAttribute('fill')).toBe('none');
+    expect(outline.getAttribute('d')?.startsWith('M')).toBe(true);
+    expect(numbersIn(outline.getAttribute('d'))).toEqual(
+      ROOT_SHAPE.positions.flatMap(({ string, fret }) => [
+        noteCenterX(fret, 12, BOARD_WIDTH),
+        stringY(string, STRING_COUNT, BOARD_HEIGHT),
+      ]),
+    );
+  });
+
+  it('draws the outlines under the dots and leaves the dots as they are', () => {
+    const highlights = [
+      { string: 0, fret: 8, label: 'C', role: 'root' as const },
+      { string: 1, fret: 7, label: 'E', role: 'other' as const },
+      { string: 2, fret: 5, label: 'G', role: 'other' as const },
+    ];
+    const { container } = render(<Fretboard fretCount={12} highlights={highlights} shapes={[ROOT_SHAPE]} />);
+    const outline = container.querySelector('.shape-outline') as Element;
+    const dots = [...container.querySelectorAll('.note-dot')];
+    expect(dots).toHaveLength(3);
+    for (const dot of dots) {
+      expect(outline.compareDocumentPosition(dot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(container.querySelectorAll('.note-dot.root')).toHaveLength(1);
+    expect(dots.map((dot) => dot.querySelector('text')?.textContent)).toEqual(['C', 'E', 'G']);
+    expect(container.querySelectorAll('.note-ring')).toHaveLength(0);
+  });
+
+  it('puts each tag above the highest string of its shape', () => {
+    const lowStrings = render(<Fretboard fretCount={12} highlights={[]} shapes={[ROOT_SHAPE]} />);
+    const [low] = tagsOf(lowStrings.container);
+    expect(low?.y).toBe(stringY(2, STRING_COUNT, BOARD_HEIGHT) - 24);
+    cleanup();
+    const highStrings = render(
+      <Fretboard
+        fretCount={12}
+        highlights={[]}
+        shapes={[{ label: 'Segunda inversión', positions: [{ string: 3, fret: 0 }, { string: 4, fret: 1 }, { string: 5, fret: 0 }] }]}
+      />,
+    );
+    const [high] = tagsOf(highStrings.container);
+    expect(high?.y).toBe(-24);
+  });
+
+  it('reserves room above the board for the tags only when shapes are given', () => {
+    const without = render(<Fretboard fretCount={12} highlights={[]} />);
+    const withoutBox = viewBoxOf(without.container);
+    cleanup();
+    const withEmpty = render(<Fretboard fretCount={12} highlights={[]} shapes={[]} />);
+    const withBox = viewBoxOf(withEmpty.container);
+    expect(withBox[1]).toBeLessThan(withoutBox[1] as number);
+    expect(withBox[3]).toBeGreaterThan(withoutBox[3] as number);
+    // The tag row on the top string stays inside the drawing: its text is about 11 units high.
+    expect(-(withBox[1] as number)).toBeGreaterThanOrEqual(24 + TAG_ROW_HEIGHT + 6);
+  });
+
+  it('keeps a tag that sits at the nut or at the last fret inside the drawing', () => {
+    const atNut = { label: 'Posición fundamental', positions: [{ string: 0, fret: 0 }, { string: 1, fret: 0 }, { string: 2, fret: 0 }] };
+    const atEnd = { label: 'Segunda inversión', positions: [{ string: 0, fret: 12 }, { string: 1, fret: 12 }, { string: 2, fret: 12 }] };
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} shapes={[atNut, atEnd]} />);
+    const [minX, , width] = viewBoxOf(container) as [number, number, number];
+    const [first, second] = tagsOf(container);
+    expect((first?.x as number) - (atNut.label.length * TAG_CHAR_WIDTH) / 2).toBeGreaterThanOrEqual(minX);
+    expect((second?.x as number) + (atEnd.label.length * TAG_CHAR_WIDTH) / 2).toBeLessThanOrEqual(minX + width);
+  });
+
+  it('stacks tags that would touch on a second row, and never overlaps two tags on one row', () => {
+    // C major on strings 6-5-4 with 24 frets: the tags of neighbouring inversions sit close together.
+    const shape = (label: string, ...frets: number[]) => ({
+      label,
+      positions: frets.map((fret, string) => ({ string, fret })),
+    });
+    const shapes = [
+      shape('Posición fundamental', 8, 7, 5),
+      shape('Posición fundamental', 20, 19, 17),
+      shape('Primera inversión', 12, 10, 10),
+      shape('Primera inversión', 24, 22, 22),
+      shape('Segunda inversión', 3, 3, 2),
+      shape('Segunda inversión', 15, 15, 14),
+    ];
+    const { container } = render(<Fretboard fretCount={24} highlights={[]} shapes={shapes} />);
+    const tags = tagsOf(container);
+    expect(tags).toHaveLength(6);
+    expect(new Set(tags.map((tag) => tag.y)).size).toBe(2);
+    expect(Math.abs(tags[0]!.y - tags.find((tag) => tag.y !== tags[0]!.y)!.y)).toBe(TAG_ROW_HEIGHT);
+    for (const a of tags) {
+      for (const b of tags) {
+        if (a === b || a.y !== b.y) continue;
+        expect(Math.abs(a.x - b.x), `${a.text} / ${b.text}`).toBeGreaterThanOrEqual(
+          ((a.text.length + b.text.length) * TAG_CHAR_WIDTH) / 2,
+        );
+      }
+    }
   });
 });
