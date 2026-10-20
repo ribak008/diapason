@@ -8,6 +8,7 @@ class FakeOscillator {
   stoppedAt: number | undefined;
   stopCalls = 0;
   disconnected = false;
+  onended: (() => void) | null = null;
   connect() {}
   disconnect() {
     this.disconnected = true;
@@ -24,6 +25,8 @@ class FakeOscillator {
 class FakeGain {
   calls: Array<[string, number, number]> = [];
   gain = {
+    value: 0.3,
+    cancelScheduledValues: (time: number) => void this.calls.push(['cancel', 0, time]),
     setValueAtTime: (value: number, time: number) => this.calls.push(['set', value, time]),
     linearRampToValueAtTime: (value: number, time: number) => this.calls.push(['linear', value, time]),
     exponentialRampToValueAtTime: (value: number, time: number) => this.calls.push(['exp', value, time]),
@@ -98,20 +101,33 @@ describe('createWebAudioPlayer', () => {
     expect((context.gains[0] as FakeGain).calls[0]?.[1]).toBe(0);
   });
 
-  it('cuts the previous pair when a new one starts', () => {
+  it('fades out and stops the previous pair when a new one starts', () => {
     const { context, player } = setup();
     player.playPair(220, 440);
     player.playPair(330, 660);
     const firstPair = context.oscillators.slice(0, 2);
-    expect(firstPair.every((o) => o.stopCalls >= 1 && o.disconnected)).toBe(true);
+    // Cut at the current time plus a short fade, instead of the scheduled end of the note.
+    expect(firstPair.every((o) => o.stopCalls === 2 && Math.abs((o.stoppedAt ?? 0) - 10.02) < 1e-9)).toBe(true);
+    const fade = (context.gains[0] as FakeGain).calls.map(([kind]) => kind);
+    expect(fade).toEqual(['set', 'linear', 'exp', 'cancel', 'set', 'linear']);
     expect(context.oscillators).toHaveLength(4);
   });
 
-  it('stop() silences the active oscillators', () => {
+  it('stop() fades out the active oscillators and disconnects them when they end', () => {
     const { context, player } = setup();
     player.playPair(220, 440);
     player.stop();
-    expect(context.oscillators.every((o) => o.stopCalls >= 1 && o.disconnected)).toBe(true);
+    expect(context.oscillators.every((o) => o.stopCalls === 2 && Math.abs((o.stoppedAt ?? 0) - 10.02) < 1e-9)).toBe(true);
+    expect(context.oscillators.every((o) => !o.disconnected)).toBe(true);
+    context.oscillators.forEach((o) => o.onended?.());
+    expect(context.oscillators.every((o) => o.disconnected)).toBe(true);
+  });
+
+  it('disconnects a note when it ends by itself', () => {
+    const { context, player } = setup();
+    player.playPair(220, 440);
+    context.oscillators.forEach((o) => o.onended?.());
+    expect(context.oscillators.every((o) => o.disconnected)).toBe(true);
   });
 
   it('resumes a suspended context and survives a rejected resume', async () => {
@@ -135,7 +151,7 @@ describe('createWebAudioPlayer', () => {
     player.playPair(220, 440);
     player.dispose();
     player.dispose();
-    expect(context.oscillators.every((o) => o.stopCalls >= 1)).toBe(true);
+    expect(context.oscillators.every((o) => o.stopCalls === 2 && Math.abs((o.stoppedAt ?? 0) - 10.02) < 1e-9)).toBe(true);
     expect(context.closeCalls).toBe(1);
     await new Promise((resolve) => setTimeout(resolve, 0));
   });

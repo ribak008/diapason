@@ -10,7 +10,7 @@ Documentation map: [README.md](../../README.md) (what the app is, quick start, c
 Everything built so far is recorded in this file, in `CHANGELOG.md` and in the plans' Progress logs. To resume without chat history:
 
 - `main` holds `v0.1.0` (six tabs, 881 tests), pushed to `origin` with its tag.
-- `feat/interval-practice` (35 test files, 927 tests; based on `feat/desktop-app`, not pushed, not merged) adds the "Intervalos" tab and the Práctica prompt highlight; the owner still has to listen to it (A.12).
+- `feat/interval-practice` (35 test files, 928 tests; based on `feat/desktop-app`, not pushed, not merged) adds the "Intervalos" tab and the Práctica prompt highlight; the owner still has to listen to it (A.12).
 - `feat/desktop-app` (31 test files, 894 tests) adds the Tauri desktop shell and the Windows installer. It is pushed to `origin` (2026-10-20) but **not merged to `main`**, and it has no release tag yet. The owner installed the installer on 2026-10-20.
 - Next steps, in order: (1) the owner finishes the acceptance checks (A.11) and answers the open questions (section 9); (2) merge `feat/desktop-app` into `main`, update the version in `package.json` and `CHANGELOG.md`, tag it (see `docs/MAINTENANCE.md`, release section) and push; (3) saved progress in Práctica (B.4); (4) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
 - Pushing to `origin`, merging into `main` and creating tags need the owner's explicit permission each time (the auto-mode classifier blocked them once until the owner said yes).
@@ -35,7 +35,7 @@ npm run desktop:dev     # desktop window on the dev server (port 1420; needs Rus
 npm run desktop:build   # Windows installer: src-tauri/target/release/bundle/nsis/Diappason_0.1.0_x64-setup.exe
 ```
 
-Current state on `feat/interval-practice`: 35 test files, 927 tests pass (`feat/desktop-app` had 894) (`main` at `v0.1.0` had 881, `feat/practice-clicks` had 880, `feat/chord-builder` had 823, `feat/aug-dim-ideas` had 746, `feat/triad-explorer` had 720, `feat/practice-triad-marking` had 650); `tsc` clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
+Current state on `feat/interval-practice`: 35 test files, 928 tests pass (`feat/desktop-app` had 894) (`main` at `v0.1.0` had 881, `feat/practice-clicks` had 880, `feat/chord-builder` had 823, `feat/aug-dim-ideas` had 746, `feat/triad-explorer` had 720, `feat/practice-triad-marking` had 650); `tsc` clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
 
 ## 3. The branch stack (all merged to `main` in `v0.1.0`)
 
@@ -55,7 +55,7 @@ Before the `v0.1.0` release `main` held only the Vite scaffold, the early core a
 | 10 | `feat/chord-builder` | `0dc4e54` | The "Constructor de acordes" tab: pick a root, a base type (the five Práctica types) and a 7th, 9th, 11th and 13th with their alterations; the chord name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard | 29 / 823 |
 | 11 | `feat/practice-clicks` | (this branch) | Práctica: a "Grupo de cuerdas" setting limits the prompts to the string sets 6-5-4, 5-4-3, 4-3-2 and 3-2-1 (several can be on); the owner answers by clicking the three notes of the triad on the fretboard and pressing "Comprobar" (the self-graded "Acerté / Fallé" buttons are gone); the first check of a prompt counts in "Aciertos" | 29 / 876 |
 
-| 12 | `feat/interval-practice` | (this branch, on top of `feat/desktop-app`) | The "Intervalos" tab (random ascending interval, synthesized sound, Repetir / Siguiente) and the Práctica prompt change (no open-string note, highlighted note and chord quality) | 35 / 927 |
+| 12 | `feat/interval-practice` | (this branch, on top of `feat/desktop-app`) | The "Intervalos" tab (random ascending interval, synthesized sound, Repetir / Siguiente) and the Práctica prompt change (no open-string note, highlighted note and chord quality) | 35 / 928 |
 
 After the release: `feat/desktop-app` (based on `main`, 31 files / 894 tests) adds the Tauri desktop shell and the Windows installer; the built installer was checked by launching the program (window title, rendered page) and was then installed by the owner on 2026-10-20 (the rest of owner check A.11 is pending).
 

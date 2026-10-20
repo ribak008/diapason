@@ -24,7 +24,7 @@ npm run desktop:dev  # desktop window on the dev server (port 1420); needs Rust
 npm run desktop:build  # Windows installer in src-tauri/target/release/bundle/nsis/
 ```
 
-Expected today: `npm test` reports 35 test files and 927 tests passing; `tsc` prints nothing; the build succeeds.
+Expected today: `npm test` reports 35 test files and 928 tests passing; `tsc` prints nothing; the build succeeds.
 
 The desktop commands need Rust (rustup, stable MSVC toolchain) and the Visual Studio Build Tools with the "Desktop development with C++" workload. The first `desktop:build` takes a few minutes and writes about 1.2 GB into `src-tauri/target/` (ignored by git). The installer is unsigned, so Windows SmartScreen asks for confirmation the first time. See `docs/MAINTENANCE.md`, section 10.
 

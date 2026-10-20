@@ -12,6 +12,8 @@ const LEAD_SECONDS = 0.05;
 const ATTACK_SECONDS = 0.02;
 const PEAK_GAIN = 0.3;
 const SILENT_GAIN = 0.001;
+const CUT_FADE_SECONDS = 0.015;
+const CUT_STOP_SECONDS = 0.02;
 
 const defaultContextFactory = (): AudioContext => {
   if (typeof AudioContext === 'undefined') throw new Error('Web Audio is not available');
@@ -42,18 +44,25 @@ export function createWebAudioPlayer(createContext: () => AudioContext = default
     gain.connect(context.destination);
     oscillator.start(start);
     oscillator.stop(start + NOTE_SECONDS);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      gain.disconnect();
+    };
     active.push({ oscillator, gain });
   };
 
+  /** Fades the active notes out quickly instead of cutting them, so an interrupted note does not pop. */
   const stop = () => {
+    const now = context.currentTime;
     for (const { oscillator, gain } of active) {
       try {
-        oscillator.stop();
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(0, now + CUT_FADE_SECONDS);
+        oscillator.stop(now + CUT_STOP_SECONDS);
       } catch {
         // Already ended: nothing left to silence.
       }
-      oscillator.disconnect();
-      gain.disconnect();
     }
     active = [];
   };
