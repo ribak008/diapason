@@ -113,7 +113,7 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 
 Content and wording (all are taste or teaching choices, not errors):
 
-1. Roots that need a double sharp in "passing diminished" ideas (`#I°7` in F# major shows `Gdim7`; `#vii°7` in D# minor shows `Ddim7`): keep the plain names or show `F##dim7` / `C##dim7`? The 9 new ideas add 13 more such cases in 7 keys (for example `#II°7` in F# major shows `Adim7` instead of `G##dim7`, and `#iv°7` in C# minor shows `Gdim7` instead of `F##dim7`).
+1. Roots that need a double sharp in "passing diminished" ideas (`#I°7` in F# major shows `Gdim7`; `#vii°7` in D# minor shows `Ddim7`): keep the plain names or show `F##dim7` / `C##dim7`? (See also question 27: the fallback makes sound-alike pairs look unrelated.) The 9 new ideas add 13 more such cases in 7 keys (for example `#II°7` in F# major shows `Adim7` instead of `G##dim7`, and `#iv°7` in C# minor shows `Gdim7` instead of `F##dim7`).
 2. The IV/V explanation and its headings use major-key numerals ("Dominante (V)", "V → I") even in minor keys, where the numerals are i, iv, v. Adapt per mode?
 3. `viim7b5` says it "tends to I, iii": is `iii` a destination you teach?
 4. Check every idea reason and "tends to" against the course.
@@ -139,7 +139,7 @@ Content and wording (all are taste or teaching choices, not errors):
 24. Triad explorer: when no shape fits in the visible frets the line used to say "... en este grupo de cuerdas.", which was false for the 58 of 720 combinations whose shape exists just past fret 12. The wording was changed to "Sin forma de hasta 5 trastes para la <inversión> en los primeros 12 trastes. Prueba con 24 trastes." Does it read well?
 25. Triad explorer: root, type and string set reset when you leave the tab (Práctica behaves the same; the key explorer keeps its selection). Keep them in the app state instead?
 26. Augmented ideas: the `IIIaug` reason says "y todo el acorde conduce hacia i", but `Caug` and `Am` share two notes (C and E); only the G# moves (to A). Keep the wording, or drop "todo"?
-27. Passing diminished chords that sound identical: a diminished seventh repeats every 3 semitones, so in one key several ideas share exactly the same four pitches (C major: `#II°7` `D#dim7` = `#IV°7` `F#dim7`, and `#V°7` `G#dim7` = `vii°7` `Bdim7`; A minor: `#i°7` = `#III°7` and `#iv°7` = `#VI°7`). Only the spelling and the chord they lead to differ. Keep them as separate ideas, or add a note such as "suena igual que ..." to each reason?
+27. Passing diminished chords that sound identical: a diminished seventh repeats every 3 semitones, so in one key several ideas share exactly the same four pitches. The final review showed this happens in ALL 24 keys, two pairs per key (48 in all); the examples below are only C major and A minor (C major: `#II°7` `D#dim7` = `#IV°7` `F#dim7`, and `#V°7` `G#dim7` = `vii°7` `Bdim7`; A minor: `#i°7` = `#III°7` and `#iv°7` = `#VI°7`). Only the spelling and the chord they lead to differ. The double-sharp fallback of question 1 makes some pairs look unrelated: in E major `#II°7` shows `Gdim7` and `#IV°7` shows `A#dim7` (same pitches), and in F# major `#II°7` shows `Adim7` and `#IV°7` shows `B#dim7`, so the fretboard shows flat-spelled dots in a sharp key. Keep them as separate ideas, or add a note such as "suena igual que ..." to each reason?
 
 ## 10. How to resume in a new session
 

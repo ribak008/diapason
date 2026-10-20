@@ -71,9 +71,9 @@ For `rootShift: +1` the root is written with a sharp on the key's note. If that 
 
 ## 7. Open items
 
-1. Owner review of section 4 (wording and the choice of ideas).
+1. Owner review of section 4: done, approved 2026-10-20 and implemented on `feat/aug-dim-ideas`.
 2. The earlier open questions remain open (double-sharp roots, minor-key numerals in the IV/V text, "tends to iii", wording of raíz/fundamental, tablist label "Modo").
-3. Visual result not yet seen by anyone; five stacked branches are unmerged.
+3. Visual result not yet seen by anyone; nine stacked branches are unmerged.
 
 ## 8. Findings while planning (2026-10-20)
 
@@ -82,6 +82,6 @@ Found while writing `docs/superpowers/plans/2026-10-20-aug-dim-ideas.md` and che
 - **Confirmed.** The notes and the "tends to" of section 4 are correct in C major, A minor and all 24 keys; the counts of section 1 hold (23 and 17, so 40 ideas in all); chord tones keep letter-faithful spelling with at most two accidentals; in every key a passing diminished chord has its root a semitone below the root of the chord it leads to and each of its notes is at most a whole step from a note of that triad; the raised fifth of each new augmented chord rises a semitone into the chord it leads to.
 - **Branch.** The work lives on `feat/aug-dim-ideas`, created from `feat/triad-explorer`; `feat/more-ideas` holds only this spec.
 - **Fallback roots are common.** Section 5 presents the double-sharp fallback as existing behaviour. The new ideas add 13 more fallback roots in 7 keys (E, B and F# major; F#, C#, G# and D# minor): `#II°7` in F# major is `Adim7` (not `G##dim7`) and `#iv°7` in C# minor is `Gdim7` (not `F##dim7`). Open owner question 1 now covers 16 roots, not 3.
-- **Identical sounds.** A diminished seventh repeats every three semitones, so several dim7 ideas of one key contain the same four pitches: in C major `#II°7` (`D#dim7`) and `#IV°7` (`F#dim7`) are the same chord, as are `#V°7` (`G#dim7`) and the existing `vii°7` (`Bdim7`); in A minor `#i°7` equals `#III°7` and `#iv°7` equals `#VI°7`. They differ only in spelling and in the chord they lead to, which the reasons say. Not an error; STATUS question 27 asks whether to add a note.
+- **Identical sounds.** A diminished seventh repeats every three semitones, so several dim7 ideas of one key contain the same four pitches: in C major `#II°7` (`D#dim7`) and `#IV°7` (`F#dim7`) are the same chord, as are `#V°7` (`G#dim7`) and the existing `vii°7` (`Bdim7`); in A minor `#i°7` equals `#III°7` and `#iv°7` equals `#VI°7`. The final review showed the identical-chord pairs occur in ALL 24 keys, two pairs per key (48 in all), not only in these two. The double-sharp fallback makes some pairs look unrelated: in E major `#II°7` shows `Gdim7` and `#IV°7` shows `A#dim7` (same pitches); in F# major `#II°7` shows `Adim7` and `#IV°7` shows `B#dim7`, so the fretboard shows flat-spelled dots in a sharp key. They differ only in spelling and in the chord they lead to, which the reasons say. Not an error; STATUS question 27 asks whether to add a note.
 - **One overstatement.** The `IIIaug` reason says "y todo el acorde conduce hacia i", but `Caug` and `Am` share C and E; only G# moves (to A). Left as approved (STATUS question 26).
 - **Baseline.** STATUS gave 714 tests; the suite had 720 after the gold star change on the root position tag. STATUS is corrected.

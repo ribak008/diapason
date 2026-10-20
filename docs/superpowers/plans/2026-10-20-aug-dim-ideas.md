@@ -847,4 +847,6 @@ git commit -m "docs: record augmented and diminished ideas state and owner check
 - The idea list of a degree is now up to five buttons with a paragraph each and no grouping by family (extension, borrowed, dominant, diminished); if more ideas are added, group them.
 - `AUG_DIM_IDEAS` in `harmony.test.ts` repeats the ids and labels that `harmony.ts` also holds; this is deliberate (an independent oracle), but a change must be made in both.
 - The "every note at most a whole step from the target triad" check is a necessary condition for stepwise motion, not a voice-leading proof.
+- Tests detect the idea kind with `label.includes('°7')` / `'aug'`; the labels are pinned exactly in the same tests, so a relabel fails loudly (optional: add the quality to the `AUG_DIM_IDEAS` tuples).
+- The invariants test name says "adds the nine ideas" but it also checks the target numeral; split it for readability.
 - The exact-text table now covers 16 of 40 reasons; the other 24 rely on the English guard and the one-time script check.
