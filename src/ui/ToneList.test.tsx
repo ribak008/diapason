@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NO_EXTENSIONS, buildExtendedChord } from '../core/extensions';
 import { buildChord } from '../core/harmony';
 import { ToneList } from './ToneList';
 
@@ -20,5 +21,18 @@ describe('ToneList', () => {
       'M3',
       'aug5',
     ]);
+  });
+
+  it('renders every tone, one row each, when two tones share a pitch class', () => {
+    const chord = buildExtendedChord('C', 'min', { ...NO_EXTENSIONS, ninth: 'sharp' }); // Eb and D# are the same key
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { container } = render(<ToneList name={chord.name} tones={chord.tones} />);
+      const rows = [...container.querySelectorAll('.chord-tone')];
+      expect(rows.map((r) => r.querySelector('.tone-note')?.textContent)).toEqual(['C', 'Eb', 'G', 'D#']);
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
   });
 });
