@@ -18,6 +18,7 @@ const PAD_RIGHT = 20;
 const PAD_TOP = 24;
 const PAD_BOTTOM = 36;
 const DOT_RADIUS = 12;
+const RING_RADIUS = DOT_RADIUS + 2;
 const HIT_HEIGHT = 24;
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
 const STRING_INDEXES = Array.from({ length: STRING_COUNT }, (_, i) => i);
@@ -138,9 +139,10 @@ export function Fretboard({ fretCount, highlights, openMarks, onPositionClick }:
         );
       })}
 
-      {highlights.map(({ string, fret, label, role }) => (
+      {highlights.map(({ string, fret, label, role, marked }) => (
         <g key={`dot-${string}-${fret}`} className={`note-dot ${role}`}>
           <circle cx={centerX(fret)} cy={y(string)} r={DOT_RADIUS} />
+          {marked && <circle className="note-ring" cx={centerX(fret)} cy={y(string)} r={RING_RADIUS} />}
           <text x={centerX(fret)} y={y(string)}>
             {label}
           </text>

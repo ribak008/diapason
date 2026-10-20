@@ -13,6 +13,8 @@ export interface HighlightedPosition {
   readonly fret: number;
   readonly label: string;
   readonly role: HighlightRole;
+  /** Drawn with a ring on top of the dot (the triad a practice prompt asks for). */
+  readonly marked?: boolean;
 }
 
 /** Label for each pitch class that is part of the selection. A string root fixes the note spelling. */

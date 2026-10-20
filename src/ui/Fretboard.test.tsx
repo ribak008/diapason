@@ -89,4 +89,45 @@ describe('Fretboard', () => {
     fireEvent.click(getByLabelText('Cuerda 1 (E), traste 12'));
     expect(onClick).toHaveBeenLastCalledWith(5, 12);
   });
+
+  it('draws a ring only on marked highlights and leaves dots and labels as they are', () => {
+    const { container } = render(
+      <Fretboard
+        fretCount={12}
+        highlights={[
+          { string: 1, fret: 5, label: 'D', role: 'root', marked: true },
+          { string: 2, fret: 7, label: 'A', role: 'other' },
+          { string: 3, fret: 2, label: 'F#', role: 'other', marked: false },
+        ]}
+      />,
+    );
+    expect(container.querySelectorAll('.note-dot')).toHaveLength(3);
+    expect(container.querySelectorAll('.note-dot.root')).toHaveLength(1);
+    expect([...container.querySelectorAll('.note-dot text')].map((t) => t.textContent)).toEqual(['D', 'A', 'F#']);
+    const rings = container.querySelectorAll('.note-ring');
+    expect(rings).toHaveLength(1);
+    expect(rings[0]?.parentElement?.classList.contains('root')).toBe(true);
+  });
+
+  it('centres the ring on its dot, with a larger radius, between the dot and the label', () => {
+    const { container } = render(
+      <Fretboard fretCount={12} highlights={[{ string: 4, fret: 0, label: 'B', role: 'other', marked: true }]} />,
+    );
+    const group = container.querySelector('.note-dot') as Element;
+    const [dot, ring, label] = [...group.children];
+    expect(dot?.tagName).toBe('circle');
+    expect(dot?.classList.contains('note-ring')).toBe(false);
+    expect(ring?.classList.contains('note-ring')).toBe(true);
+    expect(label?.tagName).toBe('text');
+    expect(ring?.getAttribute('cx')).toBe(dot?.getAttribute('cx'));
+    expect(ring?.getAttribute('cy')).toBe(dot?.getAttribute('cy'));
+    expect(Number(ring?.getAttribute('r'))).toBeGreaterThan(Number(dot?.getAttribute('r')));
+  });
+
+  it('draws no ring when no highlight is marked', () => {
+    const { container } = render(
+      <Fretboard fretCount={24} highlights={[{ string: 0, fret: 3, label: 'G', role: 'root' }]} />,
+    );
+    expect(container.querySelectorAll('.note-ring')).toHaveLength(0);
+  });
 });

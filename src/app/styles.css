@@ -8,6 +8,7 @@
   --accent: #4cc2ff;
   --root: #ffb347;
   --dot: #8ee0a1;
+  --mark: #ff6fb5;
 }
 
 * { box-sizing: border-box; }
@@ -49,6 +50,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .fretboard .fret-number { fill: var(--muted); font-size: 12px; text-anchor: middle; }
 .fretboard .note-dot circle { fill: var(--dot); }
 .fretboard .note-dot.root circle { fill: var(--root); }
+/* Must stay after the dot rules: `.note-dot.root circle` has the same specificity, so the later rule keeps the ring unfilled. */
+.fretboard .note-dot circle.note-ring,
+.fretboard .note-dot.root circle.note-ring { fill: none; stroke: var(--mark); stroke-width: 2.5; }
 .fretboard .note-dot text {
   fill: #0b1220; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
 }
