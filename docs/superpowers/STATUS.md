@@ -54,11 +54,11 @@ Before the `v0.1.0` release `main` held only the Vite scaffold, the early core a
 | 11 | `feat/practice-clicks` | (this branch) | Práctica: a "Grupo de cuerdas" setting limits the prompts to the string sets 6-5-4, 5-4-3, 4-3-2 and 3-2-1 (several can be on); the owner answers by clicking the three notes of the triad on the fretboard and pressing "Comprobar" (the self-graded "Acerté / Fallé" buttons are gone); the first check of a prompt counts in "Aciertos" | 29 / 876 |
 
 | 12 | `feat/interval-practice` | (this branch, on top of `feat/desktop-app`) | The "Intervalos" tab (random ascending interval, synthesized sound, Repetir / Siguiente) and the Práctica prompt change (no open-string note, highlighted note and chord quality) | 35 / 940 |
-| 13 | `feat/voice-leading` | (this branch, on top of `main`) | The "Conducción de voces" tab (mark a chord progression on a string set, check which changes were the closest, listen to yours and the recommended one) | 43 / 1067 |
+| 13 | `feat/voice-leading` | (this branch, on top of `main`) | The "Conducción de voces" tab (mark a chord progression on a string set, check which changes were the closest, listen to yours and the recommended one) | 43 / 1073 |
 
 After the release: `feat/desktop-app` (based on `main`, 31 files / 894 tests) adds the Tauri desktop shell and the Windows installer; the built installer was checked by launching the program (window title, rendered page) and was then installed by the owner on 2026-10-20 (the rest of owner check A.11 is pending). The `0.2.0` installer (`Diappason_0.2.0_x64-setup.exe`, 1.89 MiB) was built on 2026-10-20 after the release but not launched by an agent; the owner still has to install it and run A.11 and A.12.
 
-Integration is undecided. Suggested: merge in stack order (1 -> 11) into `main` once the owner has looked at the app, or open a PR per branch. Because the branches are stacked, merging the top one into `main` brings everything. `feat/more-ideas` holds only the spec; its ideas are implemented on `feat/aug-dim-ideas` (`src/core/harmony.ts` and the tests that list ideas).
+Integration: rows 1 to 12 are merged into `main`, so the stack is closed; new work branches from `main` (row 13, `feat/voice-leading`, is the first). `feat/more-ideas` holds only the spec; its ideas are implemented on `feat/aug-dim-ideas` (`src/core/harmony.ts` and the tests that list ideas).
 
 ## 4. What exists, by tab
 
