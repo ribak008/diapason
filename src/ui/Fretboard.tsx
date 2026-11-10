@@ -1,4 +1,5 @@
 import { pitchClassOf, preferredNoteName } from '../core/notes';
+import { FretPosition } from '../core/fretboard';
 import { STANDARD_GUITAR } from '../core/tuning';
 import {
   fretLabelFrets,
@@ -42,6 +43,8 @@ export interface FretboardProps {
   highlights: readonly HighlightedPosition[];
   /** Shapes drawn as an outline under the dots plus a text tag; the notes themselves come from `highlights`. */
   shapes?: readonly FretboardShape[];
+  /** Dashed, unlabelled circles for notes that are no longer sounding, e.g. the previous chord. */
+  ghosts?: readonly FretPosition[];
   openMarks?: readonly OpenMark[];
   onPositionClick?: (string: number, fret: number) => void;
 }
@@ -55,7 +58,7 @@ function hitLabel(string: number, fret: number): string {
   return fret === 0 ? `${base}, al aire` : `${base}, traste ${fret}`;
 }
 
-export function Fretboard({ fretCount, highlights, shapes, openMarks, onPositionClick }: FretboardProps) {
+export function Fretboard({ fretCount, highlights, shapes, ghosts, openMarks, onPositionClick }: FretboardProps) {
   const lineX = (fret: number) => fretLineX(fret, fretCount, BOARD_WIDTH);
   const centerX = (fret: number) => noteCenterX(fret, fretCount, BOARD_WIDTH);
   const y = (string: number) => stringY(string, STRING_COUNT, BOARD_HEIGHT);
@@ -169,8 +172,19 @@ export function Fretboard({ fretCount, highlights, shapes, openMarks, onPosition
         />
       ))}
 
-      {highlights.map(({ string, fret, label, role, marked }) => (
-        <g key={`dot-${string}-${fret}`} className={`note-dot ${role}`}>
+      {ghosts?.map(({ string, fret }) => (
+        <circle
+          key={`ghost-${string}-${fret}`}
+          className="ghost-dot"
+          aria-hidden="true"
+          cx={centerX(fret)}
+          cy={y(string)}
+          r={DOT_RADIUS}
+        />
+      ))}
+
+      {highlights.map(({ string, fret, label, role, marked, variant }) => (
+        <g key={`dot-${string}-${fret}`} className={variant ? `note-dot ${role} ${variant}` : `note-dot ${role}`}>
           <circle cx={centerX(fret)} cy={y(string)} r={DOT_RADIUS} />
           {marked && <circle className="note-ring" cx={centerX(fret)} cy={y(string)} r={RING_RADIUS} />}
           <text x={centerX(fret)} y={y(string)}>

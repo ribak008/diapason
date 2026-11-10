@@ -302,4 +302,17 @@ describe('Fretboard shapes', () => {
       }
     }
   });
+
+  it('draws ghost dots as dashed circles without labels', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} ghosts={[{ string: 3, fret: 9 }]} />);
+    expect(container.querySelectorAll('.ghost-dot')).toHaveLength(1);
+    expect(container.querySelectorAll('.note-dot')).toHaveLength(0);
+  });
+
+  it('adds the variant to the dot class', () => {
+    const { container } = render(
+      <Fretboard fretCount={12} highlights={[{ string: 3, fret: 9, label: 'E', role: 'other', variant: 'recommended' }]} />,
+    );
+    expect(container.querySelector('.note-dot')?.getAttribute('class')).toBe('note-dot other recommended');
+  });
 });

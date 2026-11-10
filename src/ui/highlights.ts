@@ -16,6 +16,8 @@ export interface HighlightedPosition {
   readonly role: HighlightRole;
   /** Drawn with a ring on top of the dot (the triad a practice prompt asks for). */
   readonly marked?: boolean;
+  /** Extra class on the dot: the closest voicing a wrong change should have used. */
+  readonly variant?: 'recommended';
 }
 
 /** Label for each pitch class that is part of the selection. A string root fixes the note spelling. */
@@ -63,7 +65,7 @@ export function computeHighlights(
 }
 
 /** Name, degree or interval of a chord tone; degree and interval are relative to the chord root. */
-function toneLabel(tone: ChordTone, mode: DisplayMode): string {
+export function toneLabel(tone: ChordTone, mode: DisplayMode): string {
   return mode === 'names' ? tone.note : mode === 'degrees' ? tone.degree : tone.interval;
 }
 
