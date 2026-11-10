@@ -43,7 +43,7 @@ export interface PracticePanelProps {
 }
 
 /** Adds or removes `item` keeping the canonical order; never leaves the list empty. */
-function toggle<T>(all: readonly T[], current: readonly T[], item: T): readonly T[] {
+export function toggle<T>(all: readonly T[], current: readonly T[], item: T): readonly T[] {
   const next = current.includes(item)
     ? current.filter((x) => x !== item)
     : all.filter((x) => x === item || current.includes(x));
