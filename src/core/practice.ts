@@ -200,43 +200,53 @@ export interface TriadShape {
   readonly tones: readonly ChordTone[];
 }
 
-/** Lower shapes first: by lowest fret, then highest fret, then the frets of the lowest and the middle string. */
-function byLowestFret(a: VoicingCandidate, b: VoicingCandidate): number {
+/** The one ordering rule of triad shapes: lowest fret first, then highest fret, then the frets of the lowest and the middle string. */
+export function compareTriadShapes(a: TriadShape, b: TriadShape): number {
+  const frets = (shape: TriadShape) => shape.positions.map((position) => position.fret);
+  const [aFrets, bFrets] = [frets(a), frets(b)];
   return (
-    a.lowest - b.lowest ||
-    a.highest - b.highest ||
-    (a.frets[0] as number) - (b.frets[0] as number) ||
-    (a.frets[1] as number) - (b.frets[1] as number)
+    Math.min(...aFrets) - Math.min(...bFrets) ||
+    Math.max(...aFrets) - Math.max(...bFrets) ||
+    (aFrets[0] as number) - (bFrets[0] as number) ||
+    (aFrets[1] as number) - (bFrets[1] as number)
   );
 }
 
 /**
- * Every closed triad of a chord on one set of three adjacent strings (`lowestString` 0-3), for the three
- * inversions in PRACTICE_INVERSIONS order, each inversion ordered by the lowest fret of the shape. Frets run from
- * 0 to `fretCount`. The chord is spelled like Practice does. An inversion without any shape contributes nothing;
- * a `lowestString` outside TRIAD_STRING_SETS gives an empty array.
+ * Every closed triad of a triad chord (`chord.tones` = root, third, fifth) on one set of three adjacent strings
+ * (`lowestString` 0-3), for the three inversions in PRACTICE_INVERSIONS order, each inversion ordered by
+ * `compareTriadShapes`. Frets run from 0 to `fretCount`. The tones keep the chord's own spelling. An inversion
+ * without any shape contributes nothing; a `lowestString` outside TRIAD_STRING_SETS gives an empty array.
  */
-export function triadShapes(
-  rootPitchClass: PitchClass,
-  quality: PracticeQuality,
+export function chordTriadShapes(
+  chord: HarmonyChord,
   lowestString: number,
   fretCount: 12 | 24,
 ): readonly TriadShape[] {
   if (!TRIAD_STRING_SETS.includes(lowestString)) return [];
-  const chord = buildChord(rootNameFor(rootPitchClass, quality), quality);
   return PRACTICE_INVERSIONS.flatMap((inversion) => {
     const tones = VOICING_ORDER[inversion].map((toneIndex) => chord.tones[toneIndex] as ChordTone);
     const pitchClasses = tones.map((tone) => tone.pitchClass);
     return triadCombinations(pitchClasses, lowestString, fretCount)
-      .sort(byLowestFret)
       .map(
         (candidate): TriadShape => ({
           inversion,
           positions: candidate.frets.map((fret, slot) => ({ string: lowestString + slot, fret })),
           tones,
         }),
-      );
+      )
+      .sort(compareTriadShapes);
   });
+}
+
+/** `chordTriadShapes` for a chord spelled like Practice does (see `rootNameFor`). */
+export function triadShapes(
+  rootPitchClass: PitchClass,
+  quality: PracticeQuality,
+  lowestString: number,
+  fretCount: 12 | 24,
+): readonly TriadShape[] {
+  return chordTriadShapes(buildChord(rootNameFor(rootPitchClass, quality), quality), lowestString, fretCount);
 }
 
 /** A prompt is playable when a closed triad on three adjacent strings matches it (see `triadVoicing`). */

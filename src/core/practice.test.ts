@@ -17,6 +17,8 @@ import {
   answerFor,
   buildPrompt,
   checkAnswer,
+  chordTriadShapes,
+  compareTriadShapes,
   generatePrompt,
   isPlayable,
   promptStringSet,
@@ -918,5 +920,29 @@ describe('checkAnswer', () => {
       // on 24 frets 621 have two and two have three.
       expect(tally).toEqual({ accepted12: 625, accepted24: 1248, moreThanOne12: 2, moreThanOne24: 623 });
     });
+  });
+});
+
+describe('chordTriadShapes', () => {
+  it('spells the tones from the given chord, not with the Práctica root spelling', () => {
+    const aSharp = buildChord('A#', 'maj'); // the harmonic V of D# minor
+    const shapes = chordTriadShapes(aSharp, 3, 12);
+    expect(shapes.length).toBeGreaterThan(0);
+    expect(shapes[0]?.tones.map((t) => t.note)).toEqual(['A#', 'C##', 'E#']);
+  });
+  it('finds the same positions as triadShapes for the same pitch classes', () => {
+    const positions = (s: readonly TriadShape[]) => s.map((x) => [x.inversion, x.positions.map((p) => p.fret)]);
+    expect(positions(chordTriadShapes(buildChord('C', 'maj'), 3, 24))).toEqual(positions(triadShapes(0, 'maj', 3, 24)));
+  });
+  it('lists C major first inversion on strings 3-2-1 as frets 9, 8, 8 only within 12 frets', () => {
+    const first = chordTriadShapes(buildChord('C', 'maj'), 3, 12).filter((s) => s.inversion === 'first');
+    expect(first.map((s) => s.positions.map((p) => p.fret))).toEqual([[9, 8, 8]]);
+  });
+  it('orders shapes by the lowest fret first', () => {
+    const [a, b] = chordTriadShapes(buildChord('G', 'maj'), 3, 12).filter((s) => s.inversion !== 'first'); // [12,12,10] root, [7,8,7] second
+    expect(compareTriadShapes(b!, a!)).toBeLessThan(0);
+  });
+  it('gives nothing for a string set outside TRIAD_STRING_SETS', () => {
+    expect(chordTriadShapes(buildChord('C', 'maj'), 4, 12)).toEqual([]);
   });
 });
