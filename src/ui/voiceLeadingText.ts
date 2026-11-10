@@ -76,7 +76,16 @@ export function stepLabel(name: string, state: StepState): string {
   return `${name} ${state === 'incorrect' ? '✗' : '✓'}`;
 }
 
-/** What the board's marks mean for the change being shown. */
-export function boardLegend(fromName: string, toName: string, withRecommended: boolean): string {
-  return `Contorno discontinuo: tu ${fromName}. Puntos llenos: tu ${toName}.${withRecommended ? ' Azul: la más cercana.' : ''} Círculo rosa: notas que se quedan.`;
+/**
+ * What the board's marks mean for the change being shown. The dashed outline is the owner's chord, or the closest
+ * voicing for it when the owner's chord was not a valid shape (`outlineIsClosest`).
+ */
+export function boardLegend(
+  fromName: string,
+  toName: string,
+  withRecommended: boolean,
+  outlineIsClosest: boolean,
+): string {
+  const outline = outlineIsClosest ? `la más cercana para tu ${fromName}` : `tu ${fromName}`;
+  return `Contorno discontinuo: ${outline}. Puntos llenos: tu ${toName}.${withRecommended ? ' Azul: la más cercana.' : ''} Círculo rosa: notas que se quedan.`;
 }

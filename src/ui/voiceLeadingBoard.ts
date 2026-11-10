@@ -47,21 +47,27 @@ export function markingView(
   return { highlights, ghosts, shapes: [] };
 }
 
-/** One change: the owner's chord before as ghosts, the chord after labelled, and the closest voicing when the change was wrong. */
+/**
+ * One change: the chord before as ghosts, the chord after labelled, and the closest voicing when the change was wrong.
+ * The ghosts are the owner's marks when that chord was a valid shape (`ownerChordValid`); otherwise they are the
+ * reference the judge measured from, so the board always shows the chord the result line talks about.
+ */
 export function changeView(
   prompt: VoiceLeadingPrompt,
   marks: readonly ChordMarks[],
   change: ChangeResult,
   mode: DisplayMode,
+  ownerChordValid: boolean,
 ): BoardView {
   const chord = prompt.chords[change.index + 1] as HarmonyChord;
-  const ghosts = marksOf(prompt, marks, change.index);
+  const ghosts = ownerChordValid ? marksOf(prompt, marks, change.index) : [...change.reference.positions];
+  const isGhost = (string: number, fret: number): boolean => ghosts.some((g) => g.string === string && g.fret === fret);
   const highlights: HighlightedPosition[] = marksOf(prompt, marks, change.index + 1).map(
     ({ string, fret }): HighlightedPosition => ({
       string,
       fret,
       ...positionLabel(chord, string, fret, mode),
-      ...(ghosts.some((g) => g.string === string && g.fret === fret) ? { marked: true } : {}),
+      ...(isGhost(string, fret) ? { marked: true } : {}),
     }),
   );
   if (change.correct) return { highlights, ghosts, shapes: [] };
@@ -76,6 +82,7 @@ export function changeView(
       label: toneLabel(tone, mode),
       role: tone.degree === '1' ? 'root' : 'other',
       variant: 'recommended',
+      ...(isGhost(string, fret) ? { marked: true } : {}),
     });
   });
   return { highlights, ghosts, shapes: [{ label: RECOMMENDED_TAG, positions }] };

@@ -91,6 +91,12 @@ export function VoiceLeadingPanel({
     // Runs on mount and unmount only.
   }, []);
 
+  useEffect(() => {
+    // The prompt and the marks are replaced when the board changes size, so the sound of the old ones must stop.
+    player?.stop();
+    // Keyed on the fret count only: the player is set once and stopping it on mount is a no-op.
+  }, [fretCount]);
+
   const resetAttempt = (next: VoiceLeadingPrompt) => {
     setMarks(emptyMarks(next.chords.length));
     setActive(0);
@@ -162,7 +168,7 @@ export function VoiceLeadingPanel({
 
   const shownChange = result && selected !== null ? result.changes[selected] : undefined;
   const view: BoardView = shownChange
-    ? changeView(prompt, marks, shownChange, labelMode)
+    ? changeView(prompt, marks, shownChange, labelMode, result!.chords[shownChange.index] !== undefined)
     : markingView(prompt, marks, active, result ? { mode: labelMode } : null);
   const allComplete = marks.every(isComplete);
 
@@ -234,6 +240,7 @@ export function VoiceLeadingPanel({
             prompt.chords[shownChange.index]!.name,
             prompt.chords[shownChange.index + 1]!.name,
             !shownChange.correct,
+            result!.chords[shownChange.index] === undefined,
           )}
         </p>
       )}

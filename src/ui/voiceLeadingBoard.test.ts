@@ -45,7 +45,7 @@ describe('markingView', () => {
 describe('changeView', () => {
   it('rings the common notes of a selected change', () => {
     const r = judgeProgression(prompt, CORRECT_MARKS, 12);
-    const v = changeView(prompt, CORRECT_MARKS, r.changes[0]!, 'names');
+    const v = changeView(prompt, CORRECT_MARKS, r.changes[0]!, 'names', true);
     expect(v.highlights.filter((h) => h.marked).map((h) => [h.string, h.fret])).toEqual([[5, 8]]);
     expect(v.ghosts).toEqual([
       { string: 3, fret: 9 },
@@ -54,16 +54,36 @@ describe('changeView', () => {
     ]);
     expect(v.shapes).toEqual([]);
   });
+  it('draws the ghosts and rings from the reference when the chord before is not valid', () => {
+    // [9, 8, 9] is no C shape in first inversion, so the change starts from the recommended C: [9, 8, 8].
+    const marks = [[9, 8, 9], [10, 10, 8], NONE, NONE] as const;
+    const change = judgeProgression(prompt, marks, 12).changes[0]!;
+    const v = changeView(prompt, marks, change, 'names', false);
+    expect(v.ghosts).toEqual([
+      { string: 3, fret: 9 },
+      { string: 4, fret: 8 },
+      { string: 5, fret: 8 },
+    ]);
+    expect(v.highlights.filter((h) => h.marked).map((h) => [h.string, h.fret])).toEqual([[5, 8]]);
+  });
+  it('rings a recommended-only dot that sits on a ghost position', () => {
+    // The owner's F misses the shared note on string 1; the recommended F brings it back on the ghost.
+    const marks = [[9, 8, 8], [10, 10, 3], NONE, NONE] as const;
+    const change = judgeProgression(prompt, marks, 12).changes[0]!;
+    const v = changeView(prompt, marks, change, 'names', true);
+    const recommended = v.highlights.filter((h) => h.variant === 'recommended');
+    expect(recommended.map((h) => [h.string, h.fret, h.marked])).toEqual([[5, 8, true]]);
+  });
   it('adds the recommended voicing of a wrong change in its own variant, once per position', () => {
     const marks = [[9, 8, 8], [10, 10, 8], [4, 3, 3], [5, 5, 3]] as const;
-    const v = changeView(prompt, marks, judgeProgression(prompt, marks, 12).changes[1]!, 'names');
+    const v = changeView(prompt, marks, judgeProgression(prompt, marks, 12).changes[1]!, 'names', true);
     expect(v.highlights.filter((h) => h.variant === 'recommended').map((h) => h.fret)).toEqual([7, 8, 7]);
     expect(new Set(v.highlights.map((h) => `${h.string}:${h.fret}`)).size).toBe(v.highlights.length);
     expect(v.shapes[0]?.label).toBe('La más cercana');
   });
   it('does not repeat a recommended position the owner already marked', () => {
     const marks = [[9, 8, 8], [10, 10, 8], [7, 8, 8], [9, 8, 8]] as const;
-    const v = changeView(prompt, marks, judgeProgression(prompt, marks, 12).changes[1]!, 'names');
+    const v = changeView(prompt, marks, judgeProgression(prompt, marks, 12).changes[1]!, 'names', true);
     expect(new Set(v.highlights.map((h) => `${h.string}:${h.fret}`)).size).toBe(v.highlights.length);
     // [7, 8, 8] shares strings 3 and 4 with the recommended [7, 8, 7]; only the last string adds a dot.
     expect(v.highlights.filter((h) => h.variant === 'recommended').map((h) => [h.string, h.fret])).toEqual([[5, 7]]);

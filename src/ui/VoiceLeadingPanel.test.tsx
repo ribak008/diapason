@@ -320,6 +320,24 @@ describe('VoiceLeadingPanel', () => {
     expect(text('.practice-title')).toBe('C – F – G – C');
   });
 
+  it('explains that the outline is the closest voicing when the chord before was not valid', () => {
+    markAll([[9, 8, 8], [10, 10, 8], [1, 1, 1], [5, 5, 3]]);
+    click('Comprobar progresión');
+    fireEvent.click(resultButton(2));
+    expect(text('.voice-legend')).toBe(
+      'Contorno discontinuo: la más cercana para tu G. Puntos llenos: tu C. Azul: la más cercana. Círculo rosa: notas que se quedan.',
+    );
+    expect(container.querySelectorAll('.ghost-dot')).toHaveLength(3);
+  });
+
+  it('stops the sound when the fret count changes', () => {
+    markAll(CORRECT_MARKS);
+    click('Comprobar progresión');
+    const stops = player.stopCalls;
+    update({ fretCount: 12 });
+    expect(player.stopCalls).toBe(stops + 1);
+  });
+
   it('replaces a prompt that no longer fits when the board shrinks to 12 frets', () => {
     cleanup();
     mount({ random: drawsThen(WIDE_ONLY_PROMPT_DRAWS, lcg(7)) });

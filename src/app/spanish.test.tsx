@@ -366,6 +366,7 @@ const SPANISH = [
   'F → G: tu G movía 18 trastes en total; la más cercana mueve 6 (G en segunda inversión).',
   'Tu tercer acorde no es G.', 'El primer acorde debía ser C en primera inversión.',
   'Contorno discontinuo: tu C. Puntos llenos: tu F. Azul: la más cercana. Círculo rosa: notas que se quedan.',
+  'Contorno discontinuo: la más cercana para tu F. Puntos llenos: tu G. Azul: la más cercana. Círculo rosa: notas que se quedan.',
   'i–VII–VI–V · la cadencia andaluza (V mayor) · A menor',
   'ii–V–I · típica del jazz (aquí en tríadas) · C mayor',
   'I–IV–I–V · típica del rock y el folk · C mayor',

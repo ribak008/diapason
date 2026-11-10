@@ -86,9 +86,15 @@ describe('voice-leading text', () => {
   });
 
   it('writes the board legend with and without the recommended voicing', () => {
-    expect(boardLegend('F', 'G', false)).toBe('Contorno discontinuo: tu F. Puntos llenos: tu G. Círculo rosa: notas que se quedan.');
-    expect(boardLegend('F', 'G', true)).toBe(
+    expect(boardLegend('F', 'G', false, false)).toBe('Contorno discontinuo: tu F. Puntos llenos: tu G. Círculo rosa: notas que se quedan.');
+    expect(boardLegend('F', 'G', true, false)).toBe(
       'Contorno discontinuo: tu F. Puntos llenos: tu G. Azul: la más cercana. Círculo rosa: notas que se quedan.',
+    );
+  });
+
+  it('says the outline is the closest voicing when the chord before was not valid', () => {
+    expect(boardLegend('F', 'G', true, true)).toBe(
+      'Contorno discontinuo: la más cercana para tu F. Puntos llenos: tu G. Azul: la más cercana. Círculo rosa: notas que se quedan.',
     );
   });
 
