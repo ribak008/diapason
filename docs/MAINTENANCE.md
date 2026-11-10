@@ -168,7 +168,7 @@ npm install <package>@latest          # or a specific version
 npm test
 npx tsc --noEmit
 npm run build
-npm run dev                           # open the app and click through all seven tabs
+npm run dev                           # open the app and click through all eight tabs
 ```
 
 If anything fails, revert (`git checkout -- package.json package-lock.json` then `npm install`) and read the release notes before trying again.

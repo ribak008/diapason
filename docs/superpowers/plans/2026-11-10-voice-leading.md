@@ -735,3 +735,4 @@ git commit -m "feat: add the Conducción de voces tab and document it"
 ## Progress log
 
 - 2026-11-10: plan written; not started.
+- 2026-11-10: Tasks 1-9 implemented on `feat/voice-leading`; Task 9 wired the eighth tab and extended the Spanish guard. Full suite: 43 test files, 1067 tests; `tsc` and `npm run build` clean. Owner sound check (STATUS section 8.A item 13) pending.

@@ -1,6 +1,6 @@
 # Voice-leading practice: design
 
-Date: 2026-11-10. Status: draft, waiting for the owner's approval.
+Date: 2026-11-10. Status: approved by the owner on 2026-11-10.
 
 ## 1. Intent
 

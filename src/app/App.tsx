@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { detectChord, voicingPitches } from '../core/chords';
 import { DEFAULT_TIMER, IntervalTimerSettings } from '../core/intervalPractice';
 import { pitchClassOf } from '../core/notes';
+import { DEFAULT_VOICE_LEADING_SETTINGS, VoiceLeadingSettings } from '../core/progressions';
 import { getScale } from '../core/scales';
 import { CircleSelection } from '../ui/CircleOfFifths';
 import { ChordPanel } from '../ui/ChordPanel';
@@ -13,6 +14,7 @@ import { computeHighlights, DisplayMode } from '../ui/highlights';
 import { KeyExplorer } from '../ui/KeyExplorer';
 import { PracticePanel } from '../ui/PracticePanel';
 import { TriadExplorer } from '../ui/TriadExplorer';
+import { EMPTY_VOICE_LEADING_SCORE, VoiceLeadingPanel, VoiceLeadingScore } from '../ui/VoiceLeadingPanel';
 import {
   cycleOpenString,
   EMPTY_VOICING_STATE,
@@ -23,12 +25,14 @@ import {
   VoicingState,
 } from '../ui/voicingState';
 
-type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'triads' | 'builder' | 'intervals';
+type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'triads' | 'builder' | 'intervals' | 'voices';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
   const [fretCount, setFretCount] = useState<12 | 24>(12);
   const [intervalTimer, setIntervalTimer] = useState<IntervalTimerSettings>(DEFAULT_TIMER);
+  const [voiceSettings, setVoiceSettings] = useState<VoiceLeadingSettings>(DEFAULT_VOICE_LEADING_SETTINGS);
+  const [voiceScore, setVoiceScore] = useState<VoiceLeadingScore>(EMPTY_VOICE_LEADING_SCORE);
   const [root, setRoot] = useState(0);
   const [scaleId, setScaleId] = useState('');
   const [mode, setMode] = useState<DisplayMode>('names');
@@ -126,6 +130,14 @@ export function App() {
         >
           Intervalos
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'voices'}
+          onClick={() => setTab('voices')}
+        >
+          Conducción de voces
+        </button>
       </div>
 
       {tab !== 'intervals' && (
@@ -140,7 +152,7 @@ export function App() {
               onModeChange={setMode}
             />
           )}
-          {(tab === 'key' || tab === 'practice' || tab === 'triads' || tab === 'builder') && (
+          {(tab === 'key' || tab === 'practice' || tab === 'triads' || tab === 'builder' || tab === 'voices') && (
             <LabelModeControl mode={mode} onModeChange={setMode} />
           )}
           <FretCountControl fretCount={fretCount} onFretCountChange={changeFretCount} />
@@ -165,6 +177,17 @@ export function App() {
       {tab === 'builder' && <ChordBuilder labelMode={mode} fretCount={fretCount} />}
 
       {tab === 'intervals' && <IntervalPractice timer={intervalTimer} onTimerChange={setIntervalTimer} />}
+
+      {tab === 'voices' && (
+        <VoiceLeadingPanel
+          labelMode={mode}
+          fretCount={fretCount}
+          settings={voiceSettings}
+          onSettingsChange={setVoiceSettings}
+          score={voiceScore}
+          onScoreChange={setVoiceScore}
+        />
+      )}
 
       {tab === 'chords' && (
         <>

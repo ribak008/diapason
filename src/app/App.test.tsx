@@ -295,6 +295,7 @@ describe('App chord builder', () => {
       'Tríadas',
       'Constructor de acordes',
       'Intervalos',
+      'Conducción de voces',
     ]);
   });
 
@@ -390,5 +391,60 @@ describe('App interval practice', () => {
     fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
     expect((getByLabelText('Temporizador') as HTMLInputElement).checked).toBe(true);
     expect((getByLabelText('Segundos') as HTMLInputElement).value).toBe('20');
+  });
+});
+
+describe('App voice leading', () => {
+  it('adds Conducción de voces as the eighth tab', () => {
+    const { getAllByRole } = render(<App />);
+    expect(getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Notas y escalas',
+      'Detector de acordes',
+      'Explorador de tonalidad',
+      'Práctica',
+      'Tríadas',
+      'Constructor de acordes',
+      'Intervalos',
+      'Conducción de voces',
+    ]);
+  });
+
+  it('shows the label and fret controls in Conducción de voces', () => {
+    const { getByRole, getByLabelText, queryByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
+    expect(getByRole('tab', { name: 'Conducción de voces' }).getAttribute('aria-selected')).toBe('true');
+    expect(getByLabelText('Etiquetas')).toBeTruthy();
+    expect(getByLabelText('Trastes')).toBeTruthy();
+    expect(queryByLabelText('Nota raíz')).toBeNull();
+  });
+
+  it('keeps the string sets when leaving and returning to the tab', () => {
+    const { getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
+    expect((getByLabelText('Cuerdas 6-5-4') as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(getByLabelText('Cuerdas 6-5-4'));
+    expect((getByLabelText('Cuerdas 6-5-4') as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
+    expect((getByLabelText('Cuerdas 6-5-4') as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('keeps the voice-leading score when leaving and returning to the tab', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
+    for (const label of ['Cuerdas 6-5-4', 'Cuerdas 5-4-3', 'Cuerdas 4-3-2']) fireEvent.click(getByLabelText(label));
+    fireEvent.click(getByRole('button', { name: 'Siguiente' })); // a new prompt, now on strings 3-2-1 only
+    for (const step of Array.from(container.querySelectorAll<HTMLButtonElement>('.voice-step'))) {
+      fireEvent.click(step);
+      for (const name of ['Cuerda 3 (G), al aire', 'Cuerda 2 (B), al aire', 'Cuerda 1 (E), al aire']) {
+        fireEvent.click(getByLabelText(name));
+      }
+    }
+    fireEvent.click(getByRole('button', { name: 'Comprobar progresión' }));
+    const score = container.querySelector('.practice-score')?.textContent;
+    expect(score).toMatch(/^Aciertos: [01] de 1$/);
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
+    expect(container.querySelector('.practice-score')?.textContent).toBe(score);
   });
 });

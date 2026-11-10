@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PracticePanel } from '../ui/PracticePanel';
+import { VoiceLeadingPanel } from '../ui/VoiceLeadingPanel';
 import { App } from './App';
 
 afterEach(cleanup);
@@ -276,6 +277,52 @@ describe('the chord builder tab is in Spanish', () => {
   });
 });
 
+describe('the voice-leading tab is in Spanish', () => {
+  it('has no English words across 25 prompts, before and after the check, in every result', () => {
+    const { container, getByRole, getByLabelText } = render(
+      <VoiceLeadingPanel
+        labelMode="names"
+        fretCount={12}
+        settings={{ stringSets: [3] }}
+        onSettingsChange={() => {}}
+        score={{ correct: 0, total: 0 }}
+        onScoreChange={() => {}}
+        random={seeded(11)}
+        createPlayer={() => null}
+      />,
+    );
+    for (let i = 0; i < 25; i++) {
+      expectNoEnglish(container, `voice prompt ${i} (before marking)`);
+      const steps = container.querySelectorAll<HTMLButtonElement>('.voice-step');
+      expect(steps.length, `prompt ${i} has chord steps`).toBeGreaterThan(1);
+      for (const step of Array.from(steps)) {
+        fireEvent.click(step);
+        for (const name of ['Cuerda 3 (G), al aire', 'Cuerda 2 (B), al aire', 'Cuerda 1 (E), al aire']) {
+          fireEvent.click(getByLabelText(name));
+        }
+      }
+      fireEvent.click(getByRole('button', { name: 'Comprobar progresión' }));
+      expectNoEnglish(container, `voice prompt ${i} (checked)`);
+      const results = container.querySelectorAll<HTMLButtonElement>('.voice-results button');
+      expect(results.length, `prompt ${i} lists the changes`).toBeGreaterThan(0);
+      for (const button of Array.from(results)) {
+        fireEvent.click(button);
+        expectNoEnglish(container, `voice prompt ${i} (change ${button.textContent ?? ''})`);
+      }
+      fireEvent.click(getByRole('button', { name: 'Siguiente' }));
+    }
+  }, 120000);
+
+  it('has no English words in the tab inside the app, in every label mode', () => {
+    const { container, getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
+    for (const mode of ['names', 'degrees', 'intervals']) {
+      fireEvent.change(getByLabelText('Etiquetas'), { target: { value: mode } });
+      expectNoEnglish(container, `voice tab, ${mode}`);
+    }
+  });
+});
+
 const OLD_ENGLISH = [
   'Guitar fretboard', 'Mode', 'Key information', 'Interval', 'Function', 'Tonic', 'Dominant',
   'Subdominant', 'Note names', '1st inversion', 'Other bass note', 'Ideas on V',
@@ -312,6 +359,16 @@ const SPANISH = [
   'Acorde mayor con 5.ª bemol, segunda inversión (la 5.ª bemol en el bajo)',
   'Ejercicio de práctica', 'Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1).',
   'Raíz', 'Tipo de acorde', 'Grupo de cuerdas', 'Cuerdas 6-5-4', 'Explorador de tríadas', 'Mayor con 5.ª bemol',
+  'Conducción de voces', 'Comprobar progresión', 'Repetir progresión', 'Escuchar la mía',
+  'Escuchar la recomendada',
+  'Lleva cada voz a la nota más cercana del acorde siguiente; las notas comunes se quedan quietas.',
+  'C → F: correcto. E sube 1 traste, G sube 2, C se queda. Total: 3 trastes.',
+  'F → G: tu G movía 18 trastes en total; la más cercana mueve 6 (G en segunda inversión).',
+  'Tu tercer acorde no es G.', 'El primer acorde debía ser C en primera inversión.',
+  'Contorno discontinuo: tu C. Puntos llenos: tu F. Azul: la más cercana. Círculo rosa: notas que se quedan.',
+  'i–VII–VI–V · la cadencia andaluza (V mayor) · A menor',
+  'ii–V–I · típica del jazz (aquí en tríadas) · C mayor',
+  'I–IV–I–V · típica del rock y el folk · C mayor',
   'Constructor de acordes', 'Tipo base', 'Séptima', 'Novena', 'Oncena', 'Trecena', 'Ninguna', 'Disminuida (bb7)',
   'Sostenida (#11)', 'Natural (13)', 'La 11.ª natural choca con la 3.ª mayor del acorde. Prueba con la 11.ª sostenida.',
   'Sin forma de hasta 5 trastes para la primera inversión en los primeros 12 trastes. Prueba con 24 trastes.',
