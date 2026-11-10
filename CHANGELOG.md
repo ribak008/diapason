@@ -8,7 +8,7 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 - New "Conducción de voces" tab (the eighth): a random chord progression is shown with a string set and the first chord's inversion; you mark each chord as a closed triad on three adjacent strings. "Comprobar progresión" compares every change with the closest chain (fewest frets moved, common notes staying put), marks each step and lists one line per change; clicking a line shows your chord, the recommended one and the notes that stay on the fretboard.
 - The progression is played with a synthesized plucked-string sound (Web Audio); when a change is not the closest, a pause and the recommended progression follow. "Escuchar la mía", "Escuchar la recomendada", "Repetir progresión" and "Siguiente" are available, "Grupo de cuerdas" limits the string sets and "Aciertos" counts the first check of each prompt. Settings and score are kept while the app is open, not between sessions.
-- The Spanish guard test covers the new tab; 43 test files, 1067 tests.
+- The Spanish guard test covers the new tab; 43 test files, 1073 tests.
 
 ### Pending work
 
