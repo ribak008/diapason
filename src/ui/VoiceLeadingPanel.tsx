@@ -224,7 +224,7 @@ export function VoiceLeadingPanel({
         fretCount={fretCount}
         highlights={view.highlights}
         ghosts={view.ghosts}
-        shapes={view.shapes.length > 0 ? view.shapes : undefined}
+        shapes={view.shapes}
         onPositionClick={result ? undefined : onBoardClick}
       />
 

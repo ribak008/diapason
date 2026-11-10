@@ -245,11 +245,29 @@ describe('VoiceLeadingPanel', () => {
   });
 
   it('Siguiente resets the counted flag so the next prompt counts again', () => {
+    const SECOND_PROMPT_DRAWS = [0, 0.5, 0.9, 0.4];
+    cleanup();
+    mount({ random: drawsThen([...C_MAJOR_PROMPT_DRAWS, ...SECOND_PROMPT_DRAWS], lcg(5)) });
     markAll(CORRECT_MARKS);
     click('Comprobar progresión');
-    click('Siguiente');
     expect(text('.practice-score')).toBe('Aciertos: 1 de 1');
-    expect(check().disabled).toBe(true);
+    click('Siguiente');
+    expect(text('.practice-title')).not.toBe('C – F – G – C');
+    // Any complete marks on the new prompt are a wrong progression: it must count as a second, failed attempt.
+    stepButtons().forEach(() => mark(1, 1, 1));
+    expect(check().disabled).toBe(false);
+    click('Comprobar progresión');
+    expect(text('.practice-score')).toBe('Aciertos: 1 de 2');
+  });
+
+  it('keeps the board height when a wrong change shows its closest voicing', () => {
+    const viewBox = () => container.querySelector('svg')?.getAttribute('viewBox');
+    const before = viewBox();
+    markAll([[9, 8, 8], [10, 10, 8], [4, 3, 3], [5, 5, 3]]);
+    click('Comprobar progresión');
+    fireEvent.click(resultButton(1));
+    expect(container.querySelectorAll('.note-dot.recommended')).toHaveLength(3);
+    expect(viewBox()).toBe(before);
   });
 
   it('replays each progression with its button', () => {
