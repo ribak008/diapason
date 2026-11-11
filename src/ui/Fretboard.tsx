@@ -15,6 +15,8 @@ import { OpenMark } from './voicingState';
 
 const BOARD_WIDTH = 1000;
 const BOARD_HEIGHT = 150;
+/** Lightning bolt about 12 wide and 22 tall, centred on the origin. */
+const BOLT_PATH = 'M2 -11 L-6 2 L-1 2 L-3 11 L6 -2 L1 -2 Z';
 const PAD_LEFT = 50;
 const PAD_RIGHT = 20;
 const PAD_TOP = 24;
@@ -105,14 +107,16 @@ export function Fretboard({ fretCount, highlights, shapes, ghosts, openMarks, on
     >
       {markerFrets(fretCount).map(({ fret, double }) => {
         const x = (lineX(fret - 1) + lineX(fret)) / 2;
-        return double ? (
-          <g key={`inlay-${fret}`} className="inlay">
-            <circle cx={x} cy={BOARD_HEIGHT * 0.25} r={5} />
-            <circle cx={x} cy={BOARD_HEIGHT * 0.75} r={5} />
-          </g>
-        ) : (
-          <circle key={`inlay-${fret}`} className="inlay" cx={x} cy={BOARD_HEIGHT / 2} r={5} />
-        );
+        const ys = double ? [BOARD_HEIGHT * 0.25, BOARD_HEIGHT * 0.75] : [BOARD_HEIGHT / 2];
+        return ys.map((cy) => (
+          <path
+            key={`inlay-${fret}-${cy}`}
+            className="inlay"
+            d={BOLT_PATH}
+            transform={`translate(${x} ${cy})`}
+            aria-hidden="true"
+          />
+        ));
       })}
 
       {Array.from({ length: fretCount + 1 }, (_, fret) => (

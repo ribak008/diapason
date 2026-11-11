@@ -2,12 +2,29 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Fretboard } from './Fretboard';
-import { noteCenterX, stringY } from './geometry';
+import { fretLineX, noteCenterX, stringY } from './geometry';
 import { TAG_CHAR_WIDTH, TAG_ROW_HEIGHT } from './tagLayout';
 
 afterEach(cleanup);
 
 describe('Fretboard', () => {
+  it('draws the fret markers as lightning bolts, two at the double markers', () => {
+    const { container } = render(<Fretboard fretCount={24} highlights={[]} />);
+    expect(container.querySelectorAll('circle.inlay, .inlay circle')).toHaveLength(0);
+    const bolts = [...container.querySelectorAll('path.inlay')];
+    expect(bolts).toHaveLength(8 + 2 * 2);
+    for (const bolt of bolts) {
+      expect(bolt.getAttribute('aria-hidden')).toBe('true');
+      expect(bolt.textContent).toBe('');
+    }
+    const positions = bolts.map((bolt) => bolt.getAttribute('transform'));
+    const lineX = (fret: number) => fretLineX(fret, 24, 1000);
+    const x12 = (lineX(11) + lineX(12)) / 2;
+    expect(positions).toContain(`translate(${x12} 37.5)`);
+    expect(positions).toContain(`translate(${x12} 112.5)`);
+    expect(positions).toContain(`translate(${(lineX(2) + lineX(3)) / 2} 75)`);
+  });
+
   it('renders fret numbers 1..fretCount', () => {
     const { container, rerender } = render(<Fretboard fretCount={24} highlights={[]} />);
     expect(container.querySelectorAll('.fret-number')).toHaveLength(24);

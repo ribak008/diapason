@@ -49,7 +49,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .fretboard .nut { stroke: var(--text); stroke-width: 4; }
 .fretboard .fret-line { stroke: var(--line); stroke-width: 2; }
 .fretboard .string-line { stroke: var(--muted); stroke-width: 1.5; }
-.fretboard .inlay { fill: var(--line); }
+.fretboard .inlay { fill: var(--muted); }
 .fretboard .fret-number { fill: var(--muted); font-size: 12px; text-anchor: middle; }
 .fretboard .note-dot circle { fill: var(--dot); }
 .fretboard .note-dot.root circle { fill: var(--root); }
