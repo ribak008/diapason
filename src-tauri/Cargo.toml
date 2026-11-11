@@ -1,6 +1,6 @@
 [package]
 name = "diappason"
-version = "0.2.0"
+version = "0.3.0"
 description = "Diappason: a guitar fretboard study app"
 edition = "2021"
 

@@ -4,13 +4,6 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
-### Voice leading (`feat/voice-leading`)
-
-- New "Conducción de voces" tab (the eighth): a random chord progression is shown with a string set and the first chord's inversion; you mark each chord as a closed triad on three adjacent strings. "Comprobar progresión" compares every change with the closest chain (fewest frets moved, common notes staying put), marks each step and lists one line per change; clicking a line shows your chord, the recommended one and the notes that stay on the fretboard.
-- The progression is played with a synthesized plucked-string sound (Web Audio); when a change is not the closest, a pause and the recommended progression follow. "Escuchar la mía", "Escuchar la recomendada", "Repetir progresión" and "Siguiente" are available, "Grupo de cuerdas" limits the string sets and "Aciertos" counts the first check of each prompt. Settings and score are kept while the app is open, not between sessions.
-- Each result lists the string, the note it leaves and the note it reaches ("Cuerda 4: C# → A#, baja 3 trastes"), and a hint above the results says they can be clicked. The fret markers of every fretboard are now lightning bolts in a brighter colour.
-- The Spanish guard test covers the new tab; 43 test files, 1086 tests.
-
 ### Pending work
 
 As listed in `docs/superpowers/STATUS.md`:
@@ -18,6 +11,15 @@ As listed in `docs/superpowers/STATUS.md`:
 - Saved progress in Práctica (score and history kept between sessions).
 - Desktop app: the owner installed it on 2026-10-20; still to report: starting it from the Start menu, the six tabs, the icon and uninstalling (acceptance). Code signing and auto-update are not planned.
 - Owner acceptance: the owner has tried the app in a browser, but the open questions (numbered 1-41 in `docs/superpowers/STATUS.md`, section 9) still wait for answers.
+
+## [0.3.0] - 2026-11-10
+
+### Voice leading (`feat/voice-leading`)
+
+- New "Conducción de voces" tab (the eighth): a random chord progression is shown with a string set and the first chord's inversion; you mark each chord as a closed triad on three adjacent strings. "Comprobar progresión" compares every change with the closest chain (fewest frets moved, common notes staying put), marks each step and lists one line per change; clicking a line shows your chord, the recommended one and the notes that stay on the fretboard.
+- The progression is played with a synthesized plucked-string sound (Web Audio); when a change is not the closest, a pause and the recommended progression follow. "Escuchar la mía", "Escuchar la recomendada", "Repetir progresión" and "Siguiente" are available, "Grupo de cuerdas" limits the string sets and "Aciertos" counts the first check of each prompt. Settings and score are kept while the app is open, not between sessions.
+- Each result lists the string, the note it leaves and the note it reaches ("Cuerda 4: C# → A#, baja 3 trastes"), and a hint above the results says they can be clicked. The fret markers of every fretboard are now lightning bolts in a brighter colour.
+- The Spanish guard test covers the new tab; 43 test files, 1086 tests.
 
 ## [0.2.0] - 2026-10-20
 
