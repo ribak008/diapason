@@ -21,6 +21,7 @@ import { stringSetLabel } from './practiceText';
 import { type BoardView, changeView, markingView } from './voiceLeadingBoard';
 import { advanceAfterClick, clickMark, emptyMarks, isComplete } from './voiceLeadingMarks';
 import {
+  CHANGES_HINT,
   CHECK_PROGRESSION,
   LISTEN_MINE,
   LISTEN_RECOMMENDED,
@@ -29,6 +30,7 @@ import {
   VOICE_LEADING_REMINDER,
   boardLegend,
   changeLine,
+  changeVoiceLines,
   firstChordLine,
   progressionSubtitle,
   progressionTitle,
@@ -245,6 +247,7 @@ export function VoiceLeadingPanel({
         </p>
       )}
 
+      {result && <p className="voice-hint">{CHANGES_HINT}</p>}
       {result && (
         <ol className="voice-results">
           {result.chords[0] === undefined && <li>{firstChordLine(prompt)}</li>}
@@ -259,7 +262,12 @@ export function VoiceLeadingPanel({
                   setActive(change.index + 1);
                 }}
               >
-                {changeLine(prompt, change)}
+                <span className="result-summary">{changeLine(prompt, change)}</span>
+                {changeVoiceLines(prompt, change).map((line) => (
+                  <span key={line} className="result-string">
+                    {line}
+                  </span>
+                ))}
               </button>
             </li>
           ))}

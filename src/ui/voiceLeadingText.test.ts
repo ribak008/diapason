@@ -10,7 +10,9 @@ import {
   REPEAT_PROGRESSION,
   VOICE_LEADING_REMINDER,
   boardLegend,
+  CHANGES_HINT,
   changeLine,
+  changeVoiceLines,
   firstChordLine,
   progressionSubtitle,
   progressionTitle,
@@ -47,7 +49,7 @@ describe('voice-leading text', () => {
 
   it('describes a correct change with its moves', () => {
     expect(changeLine(prompt, correct.changes[0]!)).toBe(
-      'C → F: correcto. E sube 1 traste, G sube 2, C se queda. Total: 3 trastes.',
+      'C → F: correcto. Total: 3 trastes.',
     );
   });
 
@@ -64,8 +66,8 @@ describe('voice-leading text', () => {
 
   it('describes a change where voices go down and up', () => {
     const r = judgeProgression(prompt, [[9, 8, 8], [10, 10, 8], [7, 8, 7], [9, 8, 8]], 12);
-    expect(changeLine(prompt, r.changes[1]!)).toBe('F → G: correcto. F baja 3 trastes, A baja 2, C baja 1. Total: 6 trastes.');
-    expect(changeLine(prompt, r.changes[2]!)).toBe('G → C: correcto. D sube 2 trastes, G se queda, B sube 1. Total: 3 trastes.');
+    expect(changeLine(prompt, r.changes[1]!)).toBe('F → G: correcto. Total: 6 trastes.');
+    expect(changeLine(prompt, r.changes[2]!)).toBe('G → C: correcto. Total: 3 trastes.');
   });
 
   it('puts the unit on the first number even when the first voice stays', () => {
@@ -75,7 +77,53 @@ describe('voice-leading text', () => {
       positions: base.reference.positions.map((p, i) => (i === 1 ? { ...p, fret: p.fret + 1 } : p)),
     };
     const change: ChangeResult = { ...base, owner, ownerTotal: 1, minimum: 1, correct: true };
-    expect(changeLine(prompt, change)).toBe('C → F: correcto. E se queda, G sube 1 traste, C se queda. Total: 1 traste.');
+    expect(changeLine(prompt, change)).toBe('C → F: correcto. Total: 1 traste.');
+  });
+
+  it('lists one line per string with the from and to notes', () => {
+    expect(changeVoiceLines(prompt, correct.changes[0]!)).toEqual([
+      'Cuerda 3: E → F, sube 1 traste',
+      'Cuerda 2: G → A, sube 2 trastes',
+      'Cuerda 1: C se queda',
+    ]);
+  });
+
+  it('lists going down and up, lowest string first', () => {
+    const r = judgeProgression(prompt, [[9, 8, 8], [10, 10, 8], [7, 8, 7], [9, 8, 8]], 12);
+    expect(changeVoiceLines(prompt, r.changes[1]!)).toEqual([
+      'Cuerda 3: F → D, baja 3 trastes',
+      'Cuerda 2: A → G, baja 2 trastes',
+      'Cuerda 1: C → B, baja 1 traste',
+    ]);
+  });
+
+  it('lists the owner moves of a wrong change', () => {
+    expect(changeVoiceLines(prompt, wrong.changes[1]!)).toEqual([
+      'Cuerda 3: F → B, baja 6 trastes',
+      'Cuerda 2: A → D, baja 7 trastes',
+      'Cuerda 1: C → G, baja 5 trastes',
+    ]);
+  });
+
+  it('gives no string lines when the chord is not valid', () => {
+    const invalid = judgeProgression(prompt, [[9, 8, 8], [10, 10, 8], [7, 8, 8], [9, 8, 8]], 12);
+    expect(changeVoiceLines(prompt, invalid.changes[1]!)).toEqual([]);
+  });
+
+  it('uses the singular for one fret and keeps a staying voice without arrow', () => {
+    const base = correct.changes[0]!;
+    const owner = {
+      ...base.reference,
+      positions: base.reference.positions.map((p, i) => (i === 1 ? { ...p, fret: p.fret + 1 } : p)),
+    };
+    const change: ChangeResult = { ...base, owner, ownerTotal: 1, minimum: 1, correct: true };
+    const lines = changeVoiceLines(prompt, change);
+    expect(lines[0]).toBe('Cuerda 3: E se queda');
+    expect(lines[1]).toMatch(/^Cuerda 2: G → .+, sube 1 traste$/);
+  });
+
+  it('exposes the hint about clicking a change', () => {
+    expect(CHANGES_HINT).toBe('Haz clic en un cambio para verlo en el diapasón.');
   });
 
   it('labels the steps by state', () => {
@@ -124,7 +172,20 @@ describe('voice-leading text', () => {
     const marks = chain.map((shape) => shape.positions.map((position) => position.fret));
     const line = changeLine(sharp, judgeProgression(sharp, marks, 12).changes[2]!);
     expect(line).toMatch(/^A# → D#m: correcto\. /);
-    expect(line).toMatch(/C##/);
+    expect(changeVoiceLines(sharp, judgeProgression(sharp, marks, 12).changes[2]!).join('|')).toMatch(/C##/);
+  });
+
+  it('keeps double accidentals on both sides of the arrow', () => {
+    const sharp = buildVoiceLeadingPrompt(6, 'minor', 'minor-classical', 0, 'root');
+    const chain = judgeProgression(sharp, [[], [], [], []], 12).recommendedChain;
+    const marks = chain.map((shape) => shape.positions.map((position) => position.fret));
+    const changes = judgeProgression(sharp, marks, 12).changes;
+    expect(changeVoiceLines(sharp, changes[1]!)).toEqual([
+      'Cuerda 6: D# → C##, baja 1 traste',
+      'Cuerda 5: G# → E#, baja 3 trastes',
+      'Cuerda 4: B → A#, baja 1 traste',
+    ]);
+    expect(changeVoiceLines(sharp, changes[2]!)[0]).toBe('Cuerda 6: C## → D#, sube 1 traste');
   });
 
   it('uses posición fundamental for a root-position start', () => {

@@ -92,7 +92,11 @@ const markAll = (all: readonly (readonly number[])[]) => all.forEach(([a, b, c])
 const stepButtons = () => [...container.querySelectorAll<HTMLButtonElement>('.voice-steps button')];
 const stepTexts = () => stepButtons().map((b) => b.textContent);
 const activeStepText = () => container.querySelector('.voice-steps [aria-current="step"]')?.textContent;
-const resultTexts = () => [...container.querySelectorAll('.voice-results li')].map((li) => li.textContent);
+const resultTexts = () =>
+  [...container.querySelectorAll('.voice-results li')].map((li) =>
+    [...li.querySelectorAll('.result-summary, .result-string')].map((line) => line.textContent),
+  );
+const summaries = () => resultTexts().map((lines) => lines[0]);
 const resultButton = (i: number) => container.querySelectorAll<HTMLElement>('.voice-results li button')[i]!;
 const dots = () => container.querySelectorAll('.note-dot');
 const dotLabels = () => [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent);
@@ -158,10 +162,16 @@ describe('VoiceLeadingPanel', () => {
   it('reports every change and counts a right progression', () => {
     markAll(CORRECT_MARKS);
     click('Comprobar progresión');
-    expect(resultTexts()).toEqual([
-      'C → F: correcto. E sube 1 traste, G sube 2, C se queda. Total: 3 trastes.',
-      'F → G: correcto. F baja 3 trastes, A baja 2, C baja 1. Total: 6 trastes.',
-      'G → C: correcto. D sube 2 trastes, G se queda, B sube 1. Total: 3 trastes.',
+    expect(summaries()).toEqual([
+      'C → F: correcto. Total: 3 trastes.',
+      'F → G: correcto. Total: 6 trastes.',
+      'G → C: correcto. Total: 3 trastes.',
+    ]);
+    expect(resultTexts()[0]).toEqual([
+      'C → F: correcto. Total: 3 trastes.',
+      'Cuerda 3: E → F, sube 1 traste',
+      'Cuerda 2: G → A, sube 2 trastes',
+      'Cuerda 1: C se queda',
     ]);
     expect(stepTexts()).toEqual(['C ✓', 'F ✓', 'G ✓', 'C ✓']);
     expect(text('.practice-score')).toBe('Aciertos: 1 de 1');
@@ -172,9 +182,12 @@ describe('VoiceLeadingPanel', () => {
   it('shows the closer voicing of a wrong change and plays both progressions', () => {
     markAll([[9, 8, 8], [10, 10, 8], [4, 3, 3], [5, 5, 3]]);
     click('Comprobar progresión');
-    expect(resultTexts()[1]).toBe(
+    expect(resultTexts()[1]).toEqual([
       'F → G: tu G movía 18 trastes en total; la más cercana mueve 6 (G en segunda inversión).',
-    );
+      'Cuerda 3: F → B, baja 6 trastes',
+      'Cuerda 2: A → D, baja 7 trastes',
+      'Cuerda 1: C → G, baja 5 trastes',
+    ]);
     expect(stepTexts()).toEqual(['C ✓', 'F ✓', 'G ✗', 'C ✓']);
     expect(text('.practice-score')).toBe('Aciertos: 0 de 1');
     expect(player.calls[0]?.length).toBe(9);
@@ -187,10 +200,17 @@ describe('VoiceLeadingPanel', () => {
     );
   });
 
+  it('shows the click hint only after the check', () => {
+    markAll(CORRECT_MARKS);
+    expect(container.textContent).not.toContain('Haz clic en un cambio para verlo en el diapasón.');
+    click('Comprobar progresión');
+    expect(text('.voice-hint')).toBe('Haz clic en un cambio para verlo en el diapasón.');
+  });
+
   it('names a wrong first chord and an invalid later chord', () => {
     markAll([[5, 5, 3], [10, 10, 8], [7, 8, 8], [9, 8, 8]]);
     click('Comprobar progresión');
-    const lines = resultTexts();
+    const lines = [...container.querySelectorAll('.voice-results li')].map((li) => li.textContent);
     expect(lines).toHaveLength(4);
     expect(lines[0]).toBe('El primer acorde debía ser C en primera inversión.');
     expect(lines[2]).toBe('Tu tercer acorde no es G.');

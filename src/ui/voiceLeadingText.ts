@@ -1,5 +1,6 @@
 import type { VoiceLeadingPrompt } from '../core/progressions';
 import { type ChangeResult, voiceMoves } from '../core/voiceLeading';
+import { STANDARD_GUITAR } from '../core/tuning';
 import { INVERSION_NAMES, stringSetLabel } from './practiceText';
 
 export const CHECK_PROGRESSION = 'Comprobar progresión';
@@ -8,8 +9,12 @@ export const LISTEN_MINE = 'Escuchar la mía';
 export const LISTEN_RECOMMENDED = 'Escuchar la recomendada';
 export const RECOMMENDED_TAG = 'La más cercana';
 
+export const CHANGES_HINT = 'Haz clic en un cambio para verlo en el diapasón.';
+
 export const VOICE_LEADING_REMINDER =
   'Lleva cada voz a la nota más cercana del acorde siguiente; las notas comunes se quedan quietas.';
+
+const STRING_COUNT = STANDARD_GUITAR.strings.length;
 
 const ORDINALS = ['primer', 'segundo', 'tercer', 'cuarto'] as const;
 
@@ -38,24 +43,7 @@ export function firstChordLine(prompt: VoiceLeadingPrompt): string {
   return `El primer acorde debía ser ${chordName(prompt, 0)} en ${INVERSION_NAMES[prompt.firstInversion]}.`;
 }
 
-/** "E sube 1 traste, G sube 2, C se queda": only the first number carries the unit. */
-function movesText(change: ChangeResult): string {
-  const owner = change.owner;
-  if (!owner) return '';
-  let unitPending = true;
-  return voiceMoves(change.reference, owner)
-    .map((move, slot) => {
-      const tone = change.reference.tones[slot]?.note ?? '';
-      if (move.delta === 0) return `${tone} se queda`;
-      const amount = Math.abs(move.delta);
-      const text = unitPending ? withUnit(amount) : String(amount);
-      unitPending = false;
-      return `${tone} ${move.delta > 0 ? 'sube' : 'baja'} ${text}`;
-    })
-    .join(', ');
-}
-
-/** What the owner did in one change, in one of three forms: invalid chord, correct, or not the closest. */
+/** The summary of one change, in one of three forms: invalid chord, correct, or not the closest. */
 export function changeLine(prompt: VoiceLeadingPrompt, change: ChangeResult): string {
   const from = chordName(prompt, change.index);
   const to = chordName(prompt, change.index + 1);
@@ -63,9 +51,25 @@ export function changeLine(prompt: VoiceLeadingPrompt, change: ChangeResult): st
     return `Tu ${ORDINALS[change.index + 1]} acorde no es ${to}.`;
   }
   if (change.correct) {
-    return `${from} → ${to}: correcto. ${movesText(change)}. Total: ${withUnit(change.ownerTotal)}.`;
+    return `${from} → ${to}: correcto. Total: ${withUnit(change.ownerTotal)}.`;
   }
   return `${from} → ${to}: tu ${to} movía ${withUnit(change.ownerTotal)} en total; la más cercana mueve ${change.minimum} (${to} en ${INVERSION_NAMES[change.recommended.inversion]}).`;
+}
+
+/**
+ * One line per string of the owner's change, lowest string first: "Cuerda 4: C# → A#, baja 3 trastes" or
+ * "Cuerda 3: D# se queda". Empty when the owner's chord is not a valid shape.
+ */
+export function changeVoiceLines(_prompt: VoiceLeadingPrompt, change: ChangeResult): string[] {
+  const owner = change.owner;
+  if (!owner) return [];
+  return voiceMoves(change.reference, owner).map((move, slot) => {
+    const label = `Cuerda ${STRING_COUNT - move.string}`;
+    const from = change.reference.tones[slot]?.note ?? '';
+    if (move.delta === 0) return `${label}: ${from} se queda`;
+    const to = owner.tones[slot]?.note ?? '';
+    return `${label}: ${from} → ${to}, ${move.delta > 0 ? 'sube' : 'baja'} ${withUnit(Math.abs(move.delta))}`;
+  });
 }
 
 export type StepState = 'open' | 'complete' | 'correct' | 'incorrect';

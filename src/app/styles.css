@@ -177,6 +177,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
   border-radius: 6px; padding: 6px 10px; font: inherit; text-align: left; cursor: pointer;
 }
 .voice-results button[aria-pressed="true"] { border-width: 2px; }
+.voice-results .result-summary, .voice-results .result-string { display: block; }
+.voice-results .result-string { margin-top: 2px; }
+.voice-hint { margin: 0 0 8px; color: var(--muted); }
 
 .triad-explorer { display: grid; gap: 16px; }
 .triad-explorer .controls { margin-bottom: 0; }
