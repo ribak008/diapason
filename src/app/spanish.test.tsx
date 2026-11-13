@@ -196,6 +196,14 @@ describe('the practice tab is in Spanish', () => {
   });
 });
 
+describe('the triad recognition tab is in Spanish', () => {
+  it('has no English words in the tab inside the app', () => {
+    const { container, getByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
+    expectNoEnglish(container, 'recognition tab');
+  });
+});
+
 describe('the triad explorer tab is in Spanish', () => {
   it('has no English words in the tab, for every chord type, string set, label mode and fret count', () => {
     const { container, getByRole, getByLabelText } = render(<App />);

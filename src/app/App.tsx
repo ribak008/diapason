@@ -14,6 +14,7 @@ import { computeHighlights, DisplayMode } from '../ui/highlights';
 import { KeyExplorer } from '../ui/KeyExplorer';
 import { PracticePanel } from '../ui/PracticePanel';
 import { TriadExplorer } from '../ui/TriadExplorer';
+import { TriadRecognition } from '../ui/TriadRecognition';
 import { EMPTY_VOICE_LEADING_SCORE, VoiceLeadingPanel, VoiceLeadingScore } from '../ui/VoiceLeadingPanel';
 import {
   cycleOpenString,
@@ -25,7 +26,7 @@ import {
   VoicingState,
 } from '../ui/voicingState';
 
-type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'triads' | 'builder' | 'intervals' | 'voices';
+type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'recognition' | 'triads' | 'builder' | 'intervals' | 'voices';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
@@ -109,6 +110,14 @@ export function App() {
         <button
           type="button"
           role="tab"
+          aria-selected={tab === 'recognition'}
+          onClick={() => setTab('recognition')}
+        >
+          Reconocer tríadas
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={tab === 'triads'}
           onClick={() => setTab('triads')}
         >
@@ -152,7 +161,12 @@ export function App() {
               onModeChange={setMode}
             />
           )}
-          {(tab === 'key' || tab === 'practice' || tab === 'triads' || tab === 'builder' || tab === 'voices') && (
+          {(tab === 'key' ||
+            tab === 'practice' ||
+            tab === 'recognition' ||
+            tab === 'triads' ||
+            tab === 'builder' ||
+            tab === 'voices') && (
             <LabelModeControl mode={mode} onModeChange={setMode} />
           )}
           <FretCountControl fretCount={fretCount} onFretCountChange={changeFretCount} />
@@ -171,6 +185,8 @@ export function App() {
       )}
 
       {tab === 'practice' && <PracticePanel labelMode={mode} fretCount={fretCount} />}
+
+      {tab === 'recognition' && <TriadRecognition labelMode={mode} fretCount={fretCount} />}
 
       {tab === 'triads' && <TriadExplorer labelMode={mode} fretCount={fretCount} />}
 

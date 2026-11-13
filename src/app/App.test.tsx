@@ -228,13 +228,14 @@ describe('App', () => {
 });
 
 describe('App triad explorer', () => {
-  it('adds "Tríadas" as the fifth tab, after the four that already existed', () => {
+  it('keeps "Tríadas" right after "Reconocer tríadas", after the four original tabs', () => {
     const { getAllByRole } = render(<App />);
-    expect(getAllByRole('tab').map((tab) => tab.textContent).slice(0, 5)).toEqual([
+    expect(getAllByRole('tab').map((tab) => tab.textContent).slice(0, 6)).toEqual([
       'Notas y escalas',
       'Detector de acordes',
       'Explorador de tonalidad',
       'Práctica',
+      'Reconocer tríadas',
       'Tríadas',
     ]);
   });
@@ -292,6 +293,7 @@ describe('App chord builder', () => {
       'Detector de acordes',
       'Explorador de tonalidad',
       'Práctica',
+      'Reconocer tríadas',
       'Tríadas',
       'Constructor de acordes',
       'Intervalos',
@@ -395,13 +397,14 @@ describe('App interval practice', () => {
 });
 
 describe('App voice leading', () => {
-  it('adds Conducción de voces as the eighth tab', () => {
+  it('keeps Conducción de voces as the last tab', () => {
     const { getAllByRole } = render(<App />);
     expect(getAllByRole('tab').map((t) => t.textContent)).toEqual([
       'Notas y escalas',
       'Detector de acordes',
       'Explorador de tonalidad',
       'Práctica',
+      'Reconocer tríadas',
       'Tríadas',
       'Constructor de acordes',
       'Intervalos',
@@ -446,5 +449,21 @@ describe('App voice leading', () => {
     fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
     fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
     expect(container.querySelector('.practice-score')?.textContent).toBe(score);
+  });
+});
+
+describe('App triad recognition', () => {
+  it('opens the "Reconocer tríadas" tab and shows its question', () => {
+    const { getByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
+    expect(getByRole('tab', { name: 'Reconocer tríadas' }).getAttribute('aria-selected')).toBe('true');
+    expect(getByRole('heading', { name: '¿Qué tríada es?' })).toBeTruthy();
+  });
+
+  it('shows the label and fret controls in "Reconocer tríadas"', () => {
+    const { getByRole, getByLabelText } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
+    expect(getByLabelText('Etiquetas')).toBeTruthy();
+    expect(getByLabelText('Trastes')).toBeTruthy();
   });
 });
