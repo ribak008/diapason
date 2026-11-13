@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
@@ -286,7 +286,7 @@ describe('App triad explorer', () => {
 });
 
 describe('App chord builder', () => {
-  it('keeps "Constructor de acordes" as the sixth tab, after "Tríadas"', () => {
+  it('keeps "Constructor de acordes" as the seventh tab, after "Tríadas"', () => {
     const { getAllByRole } = render(<App />);
     expect(getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Notas y escalas',
@@ -465,5 +465,26 @@ describe('App triad recognition', () => {
     fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
     expect(getByLabelText('Etiquetas')).toBeTruthy();
     expect(getByLabelText('Trastes')).toBeTruthy();
+  });
+
+  it('keeps the score and the filters when switching tabs and back', () => {
+    const { getByRole, getByLabelText, container } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
+    fireEvent.click(getByLabelText('Aumentado'));
+    fireEvent.click(getByLabelText('Cuerdas 6-5-4'));
+    const types = within(getByRole('group', { name: 'Tipo' })).getAllByRole('button');
+    const inversions = within(getByRole('group', { name: 'Inversión' })).getAllByRole('button');
+    fireEvent.click(types[0] as Element);
+    fireEvent.click(inversions[0] as Element);
+    fireEvent.click(getByRole('button', { name: 'Comprobar' }));
+    const score = container.querySelector('.practice-score')?.textContent ?? '';
+    expect(score).toMatch(/^Aciertos: [01] de 1/);
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
+    expect(container.querySelector('.practice-score')?.textContent).toBe(score);
+    expect((getByLabelText('Aumentado') as HTMLInputElement).checked).toBe(false);
+    expect((getByLabelText('Cuerdas 6-5-4') as HTMLInputElement).checked).toBe(false);
+    expect((getByLabelText('Mayor') as HTMLInputElement).checked).toBe(true);
+    expect((getByRole('radio', { name: 'Ver' }) as HTMLInputElement).checked).toBe(true);
   });
 });

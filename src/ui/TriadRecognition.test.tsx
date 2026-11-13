@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, generatePrompt, triadVoicing } from '../core/practice';
-import { recognitionSounds } from '../core/triadRecognition';
+import { EMPTY_SCORE, recognitionSounds } from '../core/triadRecognition';
+import type { RecognitionScore } from '../core/triadRecognition';
 import { TriadRecognition } from './TriadRecognition';
+import type { RecognitionMode, TriadRecognitionProps } from './TriadRecognition';
 import { INVERSION_NAMES, QUALITY_NAMES, capitalize } from './practiceText';
 
 afterEach(cleanup);
@@ -13,10 +16,29 @@ const prompt = generatePrompt(DEFAULT_SETTINGS, random);
 
 const fakePlayer = () => ({ playChords: vi.fn(), stop: vi.fn(), dispose: vi.fn() });
 
-const renderPanel = (player = fakePlayer()) => {
-  const utils = render(
-    <TriadRecognition labelMode="names" fretCount={12} random={random} createPlayer={() => player} />,
+/** Holds the state that App owns, so the panel can be exercised on its own. */
+function Harness(props: Pick<TriadRecognitionProps, 'createPlayer'> & Partial<TriadRecognitionProps>) {
+  const [mode, setMode] = useState<RecognitionMode>('both');
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [score, setScore] = useState<RecognitionScore>(EMPTY_SCORE);
+  return (
+    <TriadRecognition
+      labelMode="names"
+      fretCount={12}
+      random={random}
+      mode={mode}
+      onModeChange={setMode}
+      settings={settings}
+      onSettingsChange={setSettings}
+      score={score}
+      onScoreChange={setScore}
+      {...props}
+    />
   );
+}
+
+const renderPanel = (player = fakePlayer(), props: Partial<TriadRecognitionProps> = {}) => {
+  const utils = render(<Harness createPlayer={() => player} {...props} />);
   return { ...utils, player };
 };
 
@@ -147,11 +169,57 @@ describe('TriadRecognition', () => {
   });
 
   it('without Web Audio the sound modes are disabled', () => {
-    render(<TriadRecognition labelMode="names" fretCount={12} random={random} createPlayer={() => null} />);
+    render(<Harness createPlayer={() => null} />);
     expect((screen.getByRole('radio', { name: 'Escuchar' }) as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByRole('radio', { name: 'Ver y escuchar' }) as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByRole('radio', { name: 'Ver' }) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText('El sonido no está disponible en este equipo.')).toBeTruthy();
+  });
+
+  it('draws the mode from its props', () => {
+    renderPanel(fakePlayer(), { mode: 'hear' });
+    expect((screen.getByRole('radio', { name: 'Escuchar' }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('reveals labeled dots with a single root-role dot after checking in "Ver y escuchar"', () => {
+    const { container } = renderPanel();
+    answer(rightType(), rightInversion());
+    const found = dots(container);
+    expect(found).toHaveLength(3);
+    for (const dot of found) expect(dot.querySelector('text')?.textContent ?? '').not.toBe('');
+    expect(found.filter((dot) => dot.classList.contains('root'))).toHaveLength(1);
+  });
+
+  it('the revealed labels follow the label mode', () => {
+    const { container } = renderPanel(fakePlayer(), { labelMode: 'degrees' });
+    answer(rightType(), rightInversion());
+    const labels = dots(container).map((dot) => dot.querySelector('text')?.textContent);
+    expect(labels).toContain('1');
+  });
+
+  it('stops the sound when a new round starts and when the mode changes', () => {
+    const { player } = renderPanel();
+    expect(player.stop).not.toHaveBeenCalled();
+    answer(rightType(), rightInversion());
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(player.stop).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('radio', { name: 'Escuchar' }));
+    expect(player.stop).toHaveBeenCalledTimes(2);
+  });
+
+  it('unchecking all but one string set disables the last one', () => {
+    renderPanel();
+    for (const name of ['Cuerdas 5-4-3', 'Cuerdas 4-3-2', 'Cuerdas 3-2-1']) {
+      fireEvent.click(screen.getByRole('checkbox', { name }));
+    }
+    expect((screen.getByRole('checkbox', { name: 'Cuerdas 6-5-4' }) as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole('checkbox', { name: 'Cuerdas 5-4-3' }) as HTMLInputElement).disabled).toBe(false);
+  });
+
+  it('keeps the no-audio note outside the mode radio group', () => {
+    render(<Harness createPlayer={() => null} />);
+    const note = screen.getByText('El sonido no está disponible en este equipo.');
+    expect(note.closest('[role="radiogroup"]')).toBeNull();
   });
 
   it('disposes the player on unmount', () => {

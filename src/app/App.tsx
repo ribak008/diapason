@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { detectChord, voicingPitches } from '../core/chords';
+import { DEFAULT_SETTINGS, PracticeSettings } from '../core/practice';
 import { DEFAULT_TIMER, IntervalTimerSettings } from '../core/intervalPractice';
 import { pitchClassOf } from '../core/notes';
 import { DEFAULT_VOICE_LEADING_SETTINGS, VoiceLeadingSettings } from '../core/progressions';
 import { getScale } from '../core/scales';
+import { EMPTY_SCORE, RecognitionScore } from '../core/triadRecognition';
 import { CircleSelection } from '../ui/CircleOfFifths';
 import { ChordPanel } from '../ui/ChordPanel';
 import { FretCountControl, LabelModeControl, TheoryControls } from '../ui/Controls';
@@ -14,7 +16,7 @@ import { computeHighlights, DisplayMode } from '../ui/highlights';
 import { KeyExplorer } from '../ui/KeyExplorer';
 import { PracticePanel } from '../ui/PracticePanel';
 import { TriadExplorer } from '../ui/TriadExplorer';
-import { TriadRecognition } from '../ui/TriadRecognition';
+import { TriadRecognition, RecognitionMode } from '../ui/TriadRecognition';
 import { EMPTY_VOICE_LEADING_SCORE, VoiceLeadingPanel, VoiceLeadingScore } from '../ui/VoiceLeadingPanel';
 import {
   cycleOpenString,
@@ -34,6 +36,9 @@ export function App() {
   const [intervalTimer, setIntervalTimer] = useState<IntervalTimerSettings>(DEFAULT_TIMER);
   const [voiceSettings, setVoiceSettings] = useState<VoiceLeadingSettings>(DEFAULT_VOICE_LEADING_SETTINGS);
   const [voiceScore, setVoiceScore] = useState<VoiceLeadingScore>(EMPTY_VOICE_LEADING_SCORE);
+  const [recognitionMode, setRecognitionMode] = useState<RecognitionMode>('both');
+  const [recognitionSettings, setRecognitionSettings] = useState<PracticeSettings>(DEFAULT_SETTINGS);
+  const [recognitionScore, setRecognitionScore] = useState<RecognitionScore>(EMPTY_SCORE);
   const [root, setRoot] = useState(0);
   const [scaleId, setScaleId] = useState('');
   const [mode, setMode] = useState<DisplayMode>('names');
@@ -186,7 +191,18 @@ export function App() {
 
       {tab === 'practice' && <PracticePanel labelMode={mode} fretCount={fretCount} />}
 
-      {tab === 'recognition' && <TriadRecognition labelMode={mode} fretCount={fretCount} />}
+      {tab === 'recognition' && (
+        <TriadRecognition
+          labelMode={mode}
+          fretCount={fretCount}
+          mode={recognitionMode}
+          onModeChange={setRecognitionMode}
+          settings={recognitionSettings}
+          onSettingsChange={setRecognitionSettings}
+          score={recognitionScore}
+          onScoreChange={setRecognitionScore}
+        />
+      )}
 
       {tab === 'triads' && <TriadExplorer labelMode={mode} fretCount={fretCount} />}
 

@@ -24,6 +24,12 @@ export type RecognitionMode = 'see' | 'hear' | 'both';
 export interface TriadRecognitionProps {
   labelMode: DisplayMode;
   fretCount: 12 | 24;
+  mode: RecognitionMode;
+  onModeChange: (mode: RecognitionMode) => void;
+  settings: PracticeSettings;
+  onSettingsChange: (settings: PracticeSettings) => void;
+  score: RecognitionScore;
+  onScoreChange: (score: RecognitionScore) => void;
   /** Random source in [0, 1); injectable so tests can fix the prompts. */
   random?: () => number;
   /** Builds the chord player; may return null when there is no audio. */
@@ -37,12 +43,6 @@ const MODES: readonly { readonly mode: RecognitionMode; readonly label: string }
 ];
 
 const NO_SOUND_NOTE = 'El sonido no está disponible en este equipo.';
-
-const INITIAL_SETTINGS: PracticeSettings = {
-  qualities: PRACTICE_QUALITIES,
-  inversions: PRACTICE_INVERSIONS,
-  stringSets: TRIAD_STRING_SETS,
-};
 
 function feedbackLines(prompt: PracticePrompt, check: GuessCheck): string[] {
   const answer = `Es ${prompt.note} ${QUALITY_NAMES[prompt.quality]}, ${INVERSION_NAMES[prompt.inversion]}.`;
@@ -58,25 +58,28 @@ function feedbackLines(prompt: PracticePrompt, check: GuessCheck): string[] {
 export function TriadRecognition({
   labelMode,
   fretCount,
+  mode,
+  onModeChange,
+  settings,
+  onSettingsChange,
+  score,
+  onScoreChange,
   random = Math.random,
   createPlayer = createPluckPlayer,
 }: TriadRecognitionProps) {
-  const [mode, setMode] = useState<RecognitionMode>('both');
-  const [settings, setSettings] = useState<PracticeSettings>(INITIAL_SETTINGS);
-  const [prompt, setPrompt] = useState<PracticePrompt>(() => generatePrompt(INITIAL_SETTINGS, random));
+  const [prompt, setPrompt] = useState<PracticePrompt>(() => generatePrompt(settings, random));
   /** Bumped every time a round starts, so the sound plays once per round even if the prompt repeats. */
   const [round, setRound] = useState(0);
   const [quality, setQuality] = useState<PracticeQuality | null>(null);
   const [inversion, setInversion] = useState<PracticeInversion | null>(null);
   const [check, setCheck] = useState<GuessCheck | null>(null);
-  const [score, setScore] = useState<RecognitionScore>(EMPTY_SCORE);
   /** undefined until the player is built on mount; null when there is no audio. */
   const [player, setPlayer] = useState<ChordPlayer | null | undefined>(undefined);
 
   useEffect(() => {
     const created = createPlayer();
     setPlayer(created);
-    if (!created) setMode('see');
+    if (!created) onModeChange('see');
     return () => {
       created?.stop();
       created?.dispose();
@@ -94,9 +97,9 @@ export function TriadRecognition({
 
   const startRound = (nextSettings: PracticeSettings, nextMode: RecognitionMode = mode) => {
     player?.stop();
-    setSettings(nextSettings);
-    setMode(nextMode);
-    setPrompt((current) => generatePrompt(nextSettings, random, current));
+    onSettingsChange(nextSettings);
+    onModeChange(nextMode);
+    setPrompt(generatePrompt(nextSettings, random, prompt));
     setRound((r) => r + 1);
     setQuality(null);
     setInversion(null);
@@ -119,7 +122,7 @@ export function TriadRecognition({
     if (check || !quality || !inversion) return;
     const result = checkGuess(prompt, { quality, inversion });
     setCheck(result);
-    setScore((s) => addResult(s, result));
+    onScoreChange(addResult(score, result));
   };
 
   const toggleQuality = (item: PracticeQuality) =>
@@ -145,8 +148,8 @@ export function TriadRecognition({
             {label}
           </label>
         ))}
-        {player === null && <p className="practice-status">{NO_SOUND_NOTE}</p>}
       </div>
+      {player === null && <p className="practice-status">{NO_SOUND_NOTE}</p>}
 
       <div className="practice-prompt">
         <h3 className="practice-title">¿Qué tríada es?</h3>
@@ -200,7 +203,7 @@ export function TriadRecognition({
         <button
           type="button"
           onClick={() => {
-            setScore(EMPTY_SCORE);
+            onScoreChange(EMPTY_SCORE);
             startRound(settings);
           }}
         >
