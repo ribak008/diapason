@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PracticePanel } from '../ui/PracticePanel';
 import { VoiceLeadingPanel } from '../ui/VoiceLeadingPanel';
@@ -201,6 +201,20 @@ describe('the triad recognition tab is in Spanish', () => {
     const { container, getByRole } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
     expectNoEnglish(container, 'recognition tab');
+  });
+
+  it('has no English words after answering and checking, with feedback and every mode', () => {
+    const { container, getByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
+    const [firstType] = within(getByRole('group', { name: 'Tipo' })).getAllByRole('button');
+    const [firstInversion] = within(getByRole('group', { name: 'Inversión' })).getAllByRole('button');
+    fireEvent.click(firstType as Element);
+    fireEvent.click(firstInversion as Element);
+    expectNoEnglish(container, 'recognition tab (answer chosen)');
+    fireEvent.click(getByRole('button', { name: 'Comprobar' }));
+    expectNoEnglish(container, 'recognition tab (checked)');
+    fireEvent.click(getByRole('button', { name: 'Siguiente' }));
+    expectNoEnglish(container, 'recognition tab (next round)');
   });
 });
 
