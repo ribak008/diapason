@@ -7,8 +7,8 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 ### Triad recognition (`feat/triad-recognition`)
 
 - New "Reconocer tríadas" tab (the ninth, right after "Práctica"): the opposite of Práctica. The app presents a closed triad on adjacent strings and you name its quality and inversion, by sight ("Ver"), by ear ("Escuchar") or both ("Ver y escuchar"). "Comprobar" says which part was right, reveals the triad on the fretboard with its full name, and "Escuchar de nuevo" and "Siguiente" follow.
-- The triad sounds as a block chord and then arpeggiated low to high with the plucked-string sound (Web Audio). A session score counts the answers where both parts were right; it is kept while the app is open, not between sessions. Where there is no audio (for example jsdom), the panel falls back to "Ver" with a note.
-- The shared label and fret controls apply. The Spanish guard test covers the new tab; 45 test files, 1110 tests.
+- The triad sounds as a block chord and then arpeggiated low to high with the plucked-string sound (Web Audio). A session score counts the answers where both parts were right; it, the mode and the filters are kept across tab changes (they live in `App`), not between sessions. Where there is no audio (for example jsdom), the panel falls back to "Ver" with a note.
+- The shared label and fret controls apply. The Spanish guard test covers the new tab; 45 test files, 1118 tests.
 
 ### Pending work
 

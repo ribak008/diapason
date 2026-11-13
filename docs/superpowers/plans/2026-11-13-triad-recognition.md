@@ -121,3 +121,13 @@ Behaviour (copy is exact):
 - [ ] **Step 4: Run** `npm test`, `npx tsc --noEmit`, `npm run build`. Expected: all tests pass, no type errors, build ok.
 - [ ] **Step 5: Update docs**: CHANGELOG Unreleased entry "Nueva pestaña Reconocer tríadas" described in English like the other entries; STATUS.md: nine tabs, new test totals, next step "owner tries Reconocer tríadas"; README tab list if present.
 - [ ] **Step 6: Commit** `feat: add the "Reconocer tríadas" tab` (code and tests) and `docs: record the triad recognition tab` (docs).
+
+---
+
+## Progress log
+
+- 2026-11-13: plan written (`8728289`).
+- 2026-11-13: Task 1 (core: guess check, score, sound sequence) implemented in `9fdefc2`.
+- 2026-11-13: Task 2 (the recognition panel) implemented in `ecc8859`.
+- 2026-11-13: Task 3 (the tab wired into `App`) implemented in `2525f2c`; docs recorded in `27d32d8`.
+- 2026-11-13: final review fix wave (`eb71a10`, `4afac23`, `99dc72e`, plus a docs commit): score, mode and filters lifted into `App` like "Conducción de voces" (they were lost on every tab switch); the chosen answer is now visible (accent border and text, still legible when locked); the next prompt is computed outside the state updater; the panel uses `DEFAULT_SETTINGS`; the no-audio note sits outside the radio group; new tests for the revealed labels, `stop()` on a new round and on a mode change, the last-string-set filter, the tab-switch persistence and the Spanish guard after answering. Full suite: 45 test files, 1118 tests; `tsc` and `npm run build` clean. Owner check (by sight, by ear, both) pending.
