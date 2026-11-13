@@ -1,16 +1,16 @@
 # Diappason: status and handoff
 
-Written: 2026-10-19; updated 2026-10-20 on `main`. `v0.1.0` was released on 2026-10-20; `v0.2.0` (the desktop app, the Intervalos tab with its timer and the Práctica prompt highlight) was released and merged to `main` the same day.
+Written: 2026-10-19; updated 2026-11-13 on `main`. `v0.1.0` and `v0.2.0` were released on 2026-10-20; `v0.3.0` (the "Conducción de voces" tab, per-string result lines, lightning-bolt fret markers) was released on 2026-11-10.
 Purpose: let a fresh session (or the owner) continue without any chat history. Read this first, then the spec and plan of whatever you work on.
 
 Documentation map: [README.md](../../README.md) (what the app is, quick start, conventions), [CHANGELOG.md](../../CHANGELOG.md) (what changed per version) and [docs/MAINTENANCE.md](../MAINTENANCE.md) (how to verify, extend, upgrade and release).
 
-## Where we stopped (2026-10-20)
+## Where we stopped (2026-11-13)
 
 Everything built so far is recorded in this file, in `CHANGELOG.md` and in the plans' Progress logs. To resume without chat history:
 
-- `main` holds `v0.2.0` (seven tabs, the Tauri desktop shell and installer, 35 test files, 940 tests), pushed to `origin` with its tag. The feature branches `feat/desktop-app` and `feat/interval-practice` are merged into it.
-- Next steps, in order: (1) the owner finishes the acceptance checks (A.11, A.12) and answers the open questions (section 9); (2) done: `feat/desktop-app` and `feat/interval-practice` were merged into `main` and released as `v0.2.0`; (3) saved progress in Práctica (B.4); (4) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
+- `main` holds `v0.3.0` (eight tabs, the Tauri desktop shell and installer, 43 test files, 1086 tests), pushed to `origin` with its tag. The 0.3.0 installer (`Diappason_0.3.0_x64-setup.exe`, 1.90 MiB) was built on 2026-11-10 but not launched by an agent; the owner still has to install it.
+- Next steps, in order: (1) the owner installs the 0.3.0 installer and tries "Conducción de voces" (A.13: listen to the plucked sound), finishes the acceptance checks (A.11, A.12) and answers the open questions (section 9); (2) saved progress in Práctica (B.4); (3) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
 - Pushing to `origin`, merging into `main` and creating tags need the owner's explicit permission each time (the auto-mode classifier blocked them once until the owner said yes).
 - Rules for the next session: Superpowers flow (one question at a time, spec, approval, plan, subagent-driven execution), neutral Spanish with tú in the UI and in chat (never voseo), code and docs in English, no AI attribution in commits.
 
@@ -54,11 +54,11 @@ Before the `v0.1.0` release `main` held only the Vite scaffold, the early core a
 | 11 | `feat/practice-clicks` | (this branch) | Práctica: a "Grupo de cuerdas" setting limits the prompts to the string sets 6-5-4, 5-4-3, 4-3-2 and 3-2-1 (several can be on); the owner answers by clicking the three notes of the triad on the fretboard and pressing "Comprobar" (the self-graded "Acerté / Fallé" buttons are gone); the first check of a prompt counts in "Aciertos" | 29 / 876 |
 
 | 12 | `feat/interval-practice` | (this branch, on top of `feat/desktop-app`) | The "Intervalos" tab (random ascending interval, synthesized sound, Repetir / Siguiente) and the Práctica prompt change (no open-string note, highlighted note and chord quality) | 35 / 940 |
-| 13 | `feat/voice-leading` | (this branch, on top of `main`) | The "Conducción de voces" tab (mark a chord progression on a string set, check which changes were the closest, listen to yours and the recommended one) | 43 / 1086 |
+| 13 | `feat/voice-leading` (+ `feat/voice-leading-clarity`) | `063f9e5`, merged, released as `v0.3.0` | The "Conducción de voces" tab (mark a chord progression on a string set, check which changes were the closest, listen to yours and the recommended one) | 43 / 1086 |
 
 After the release: `feat/desktop-app` (based on `main`, 31 files / 894 tests) adds the Tauri desktop shell and the Windows installer; the built installer was checked by launching the program (window title, rendered page) and was then installed by the owner on 2026-10-20 (the rest of owner check A.11 is pending). The `0.2.0` installer (`Diappason_0.2.0_x64-setup.exe`, 1.89 MiB) was built on 2026-10-20 after the release but not launched by an agent; the owner still has to install it and run A.11 and A.12.
 
-Integration: rows 1 to 12 are merged into `main`, so the stack is closed; new work branches from `main` (row 13, `feat/voice-leading`, is the first). `feat/more-ideas` holds only the spec; its ideas are implemented on `feat/aug-dim-ideas` (`src/core/harmony.ts` and the tests that list ideas).
+Integration: rows 1 to 12 are merged into `main`, so the stack is closed; new work branches from `main` (row 13, `feat/voice-leading`, was the first; it is merged and released as `v0.3.0`). `feat/more-ideas` holds only the spec; its ideas are implemented on `feat/aug-dim-ideas` (`src/core/harmony.ts` and the tests that list ideas).
 
 ## 4. What exists, by tab
 
