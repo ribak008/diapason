@@ -2,12 +2,13 @@
 
 Diappason is a personal study app for guitar. It draws a horizontal fretboard and uses it to teach notes, scales and intervals, name chords you play, explore the harmony of a key, practise closed triads on adjacent strings, practise smooth voice leading across a progression, and build chords with extensions. It is a web app (Vite + React + TypeScript) that runs in the browser and also ships as a Windows desktop app (a Tauri 2 shell in `src-tauri/` with a per-user NSIS installer). The interface is in Spanish; code and documentation are in English. The app was renamed from Diapason on 2026-10-20; the folder and the GitHub repository (`ribak008/diapason`, private) keep the old name.
 
-## The eight tabs
+## The nine tabs
 
 - **Notas y escalas**: pick a root and a scale (or a single note) and see every position on the fretboard, labelled as note names, degrees or intervals.
 - **Detector de acordes**: click one fret per string (or mark open and muted strings) and the app names the chord, including inversions and slash chords such as `Am/C`.
 - **Explorador de tonalidad**: a clickable circle of fifths (24 keys) with the key signature, the degree table, diatonic triads and sevenths, 40 chord ideas (23 in major keys, 17 in natural minor keys) and an explanation of IV and V.
 - **Práctica**: a random prompt such as "Cuerda 5 (A), nota D" for a closed triad; you click the three notes on the fretboard and press "Comprobar". You can limit the chord types, inversions and string sets.
+- **Reconocer tríadas**: the opposite of Práctica. A closed triad is shown, played, or both, and you name its quality and inversion; "Comprobar" reveals the answer on the fretboard. The score counts answers where both parts are right.
 - **Tríadas**: a reference screen that shows the three inversions of a closed triad on a chosen string set, with an outline and a text tag for each (the root position tag has a gold star).
 - **Constructor de acordes**: build a free chord (root, base type, 7th, 9th, 11th, 13th) and see its name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard.
 - **Intervalos**: ear and name training with no fretboard; a random start note and ascending interval are shown and played (Web Audio), with "Repetir" and "Siguiente", plus an optional countdown that moves to the next interval by itself.
@@ -84,4 +85,4 @@ Tests sit next to the file they test (`foo.ts` and `foo.test.ts`). Tests that ne
 
 ## Current status
 
-Version 0.3.0 (on `main`; the tag `v0.3.0` waits for the owner). All eight tabs and the Windows desktop app are built and tested. The owner has tried the app in a browser and the Intervalos tab works; the remaining acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9). See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
+Version 0.3.0 (on `main`; the tag `v0.3.0` waits for the owner). All eight tabs and the Windows desktop app are built and tested; `feat/triad-recognition` adds a ninth tab, "Reconocer tríadas" (unreleased). The owner has tried the app in a browser and the Intervalos tab works; the remaining acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9). See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
