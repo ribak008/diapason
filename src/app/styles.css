@@ -199,3 +199,11 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
   width: 4.5em; background: var(--panel); color: var(--text); border: 1px solid var(--line);
   border-radius: 6px; padding: 6px 8px; font: inherit;
 }
+
+.recognition-answer { display: flex; flex-wrap: wrap; gap: 8px; }
+.recognition-answer button {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer;
+}
+.recognition-answer button[aria-pressed="true"] { border-width: 2px; }
+.recognition-feedback p { margin: 0; }
