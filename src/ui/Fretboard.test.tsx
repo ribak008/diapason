@@ -36,7 +36,7 @@ describe('Fretboard', () => {
     const { container } = render(<Fretboard fretCount={12} highlights={[]} />);
     const boardHeight = 150;
     const numberY = Number(container.querySelector('.fret-number')!.getAttribute('y'));
-    expect(numberY).toBe(boardHeight + 16 + 18);
+    expect(numberY).toBe(boardHeight + 14 + 18);
     const [, minY = 0, , height = 0] = container
       .querySelector('svg')!
       .getAttribute('viewBox')!
@@ -207,17 +207,30 @@ describe('Fretboard structure', () => {
         ghosts={[{ string: 2, fret: 3 }]}
       />,
     );
-    expect(container.querySelector('.note-dot > circle:not(.note-ring)')?.getAttribute('r')).toBe('14');
-    expect(container.querySelector('.note-ring')?.getAttribute('r')).toBe('16');
-    expect(container.querySelector('.ghost-dot')?.getAttribute('r')).toBe('14');
+    expect(container.querySelector('.note-dot > circle:not(.note-ring)')?.getAttribute('r')).toBe('13');
+    expect(container.querySelector('.note-ring')?.getAttribute('r')).toBe('14');
+    expect(container.querySelector('.ghost-dot')?.getAttribute('r')).toBe('13');
   });
 
   it('keeps the lowest ring clear of the fret numbers', () => {
-    const { container } = render(<Fretboard fretCount={12} highlights={[]} />);
+    const { container } = render(
+      <Fretboard fretCount={12} highlights={[{ string: 0, fret: 3, label: 'G', role: 'root', marked: true }]} />,
+    );
     const numberY = Number(container.querySelector('.fret-number')!.getAttribute('y'));
+    const ringR = Number(container.querySelector('.note-ring')!.getAttribute('r'));
     const lowestStringY = stringY(0, 6, 150);
-    // Ring radius 16 plus half of the number's text height (about 6).
-    expect(numberY - lowestStringY).toBeGreaterThanOrEqual(16 + 6);
+    // numberY is the text baseline; the digits rise about 9 above it.
+    expect(numberY - 9 - (lowestStringY + ringR + 1)).toBeGreaterThanOrEqual(4);
+  });
+
+  it('rings on adjacent strings do not overlap', () => {
+    const RING_STROKE = 2; // keep in sync with .note-ring stroke-width in styles.css
+    const { container } = render(
+      <Fretboard fretCount={12} highlights={[{ string: 0, fret: 3, label: 'G', role: 'root', marked: true }]} />,
+    );
+    const ringR = Number(container.querySelector('.note-ring')!.getAttribute('r'));
+    const spacing = stringY(0, 6, 150) - stringY(1, 6, 150);
+    expect(2 * (ringR + RING_STROKE / 2)).toBeLessThanOrEqual(Math.abs(spacing));
   });
 
   it('keeps open marks left of the nut', () => {

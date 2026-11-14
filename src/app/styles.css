@@ -144,16 +144,16 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .fretboard .ghost-dot { fill: none; stroke: var(--dot); stroke-width: 2; stroke-dasharray: 4 3; }
 /* Must stay after the dot rules: `.note-dot.root circle` has the same specificity, so the later rule keeps the ring unfilled. */
 .fretboard .note-dot circle.note-ring,
-.fretboard .note-dot.root circle.note-ring { fill: none; stroke: var(--mark); stroke-width: 2.5; }
+.fretboard .note-dot.root circle.note-ring { fill: none; stroke: var(--mark); stroke-width: 2; }
 .fretboard .note-dot text {
   fill: #0b1220; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
 }
 /* Triad shapes: a translucent rounded band through the three dot centres (stroke only) and a text tag above it. */
 .fretboard .shape-outline {
-  stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 30; stroke-linejoin: round; stroke-linecap: round;
+  stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 34; stroke-linejoin: round; stroke-linecap: round;
 }
 .fretboard .shape-tag {
-  fill: var(--accent); stroke: var(--panel); stroke-width: 3; paint-order: stroke;
+  fill: var(--accent); stroke: var(--panel-2); stroke-width: 3; paint-order: stroke;
   font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central;
 }
 .fretboard .shape-star { fill: var(--gold); }

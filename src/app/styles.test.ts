@@ -112,4 +112,14 @@ describe('design tokens and global styles', () => {
     expect(animation).not.toBeNull();
     expect(Number(animation?.[1])).toBeLessThanOrEqual(0.4);
   });
+
+  it('keeps the shape band wider than the dots so it stays visible', () => {
+    const rule = stylesText.match(/\.fretboard \.shape-outline \{([^}]*)\}/);
+    const width = Number((rule?.[1] ?? '').match(/stroke-width: ([\d.]+)/)?.[1]);
+    expect(width).toBeGreaterThanOrEqual(2 * 13 + 6);
+  });
+
+  it('haloes shape tags with the board colour', () => {
+    expect(stylesText).toMatch(/\.fretboard \.shape-tag \{[^}]*stroke: var\(--panel-2\)/);
+  });
 });

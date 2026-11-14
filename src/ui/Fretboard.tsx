@@ -22,8 +22,8 @@ const PAD_RIGHT = 20;
 const PAD_TOP = 24;
 // Room for the shape tags (two rows of text above the highest string, see tagLayout.ts); reserved only when shapes are given.
 const PAD_TOP_WITH_TAGS = TAG_OFFSET + TAG_ROW_HEIGHT * (TAG_ROWS - 1) + 10;
-const DOT_RADIUS = 14;
-const RING_RADIUS = DOT_RADIUS + 2;
+const DOT_RADIUS = 13;
+const RING_RADIUS = DOT_RADIUS + 1;
 // Sits below the ring of the lowest string with room to spare.
 const FRET_NUMBER_Y_OFFSET = RING_RADIUS + 18;
 // Keeps the fret numbers (about 12 tall) inside the viewBox.
