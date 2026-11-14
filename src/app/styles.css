@@ -281,3 +281,41 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 }
 .segmented button:hover { color: var(--text); }
 .segmented button[aria-checked='true'] { background: var(--raised); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+
+/* Practice header: title, score ring and streak chip. */
+.practice-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.practice-header h2 { margin: 0; font-size: 1.05rem; }
+.practice-progress { display: flex; align-items: center; gap: 12px; }
+.practice-score { margin: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.score-ring {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: conic-gradient(var(--ok) calc(var(--ratio, 0) * 1turn), var(--line) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  transition: background 0.4s var(--ease);
+}
+.streak {
+  display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 179, 71, 0.12); color: var(--root);
+  font-weight: 600; font-size: 0.85rem; font-variant-numeric: tabular-nums;
+}
+.streak.is-bumped { animation: bump 0.4s var(--ease); }
+@keyframes bump { 50% { transform: scale(1.15); } }
+
+/* Feedback banner; the icon is a CSS pseudo-element, never text or SVG. */
+.feedback {
+  display: flex; gap: 12px; align-items: flex-start; margin-top: 16px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-m);
+  animation: feedback-in 0.35s var(--ease);
+}
+.feedback p { margin: 0; }
+.feedback-correct { background: var(--ok-soft); border-color: rgba(79, 209, 139, 0.4); }
+.feedback-incorrect { background: var(--bad-soft); border-color: rgba(255, 107, 122, 0.4); animation: feedback-in 0.35s var(--ease), shake 0.4s 0.1s; }
+.feedback-correct::before, .feedback-incorrect::before {
+  width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-weight: 800; color: #0c111b;
+}
+.feedback-correct::before { content: '\2713'; background: var(--ok); }
+.feedback-incorrect::before { content: '\2715'; background: var(--bad); }
+@keyframes feedback-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
