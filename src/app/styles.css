@@ -124,12 +124,20 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .hint { color: var(--muted); margin: 0 0 8px; }
 
-.fretboard { width: 100%; height: auto; background: var(--panel); border-radius: 8px; }
-.fretboard .nut { stroke: var(--text); stroke-width: 4; }
+.fretboard { width: 100%; height: auto; background: var(--panel-2); border-radius: 8px; }
+.fretboard .nut { stroke: #e8e2d0; stroke-width: 6; }
 .fretboard .fret-line { stroke: var(--line); stroke-width: 2; }
-.fretboard .string-line { stroke: var(--muted); stroke-width: 1.5; }
+.fretboard .string-line { stroke: #c9d2e0; }
+/* The stroke width of a string comes from its SVG attribute; do not set stroke-width on .string-line. */
+.fretboard .string-line.wound { stroke: #b8a98a; }
+.fretboard .fret-line.octave { stroke: #8d9ab0; stroke-width: 3; }
 .fretboard .inlay { fill: var(--muted); }
 .fretboard .fret-number { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.fretboard .fret-number.octave { fill: var(--text); font-weight: 700; }
+.fretboard .note-dot {
+  animation: dot-pop 0.3s var(--ease); transform-box: fill-box; transform-origin: center;
+}
+@keyframes dot-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
 .fretboard .note-dot circle { fill: var(--dot); }
 .fretboard .note-dot.root circle { fill: var(--root); }
 .fretboard .note-dot.recommended circle { fill: var(--accent); }
@@ -138,7 +146,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .fretboard .note-dot circle.note-ring,
 .fretboard .note-dot.root circle.note-ring { fill: none; stroke: var(--mark); stroke-width: 2.5; }
 .fretboard .note-dot text {
-  fill: #0b1220; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
+  fill: #0b1220; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
 }
 /* Triad shapes: a translucent rounded band through the three dot centres (stroke only) and a text tag above it. */
 .fretboard .shape-outline {

@@ -4,6 +4,10 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Visual redesign, stage 3 (`feat/redesign-fretboard`)
+
+- Fretboard: graded and wound strings, ivory nut, octave frets emphasized, larger dots with a pop-in.
+
 ### Visual redesign, stage 2 (`feat/redesign-practice`)
 
 - Shared practice layout: the four practice tabs share a header, a prompt card and an action row; "Marcar tríadas", "Reconocer tríadas" and "Conducción de voces" add a score ring, a streak chip and a feedback banner ("Intervalos" has a title-only header).

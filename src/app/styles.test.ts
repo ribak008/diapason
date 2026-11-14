@@ -90,4 +90,26 @@ describe('design tokens and global styles', () => {
   it('defines .practice-score once', () => {
     expect(stylesText.match(/^\.practice-score \{/gm)).toHaveLength(1);
   });
+
+  it('styles the wound strings and the octave frets', () => {
+    expect(stylesText).toMatch(/\.fretboard \.string-line\.wound \{[^}]*stroke: #b8a98a/);
+    expect(stylesText).toMatch(/\.fretboard \.fret-line\.octave \{[^}]*stroke: #8d9ab0[^}]*stroke-width: 3/);
+    expect(stylesText).toMatch(/\.fretboard \.fret-number\.octave \{[^}]*font-weight: 700/);
+  });
+
+  it('does not override the string width', () => {
+    const rule = stylesText.match(/\.fretboard \.string-line \{([^}]*)\}/);
+    expect(rule).not.toBeNull();
+    expect(rule?.[1]).not.toContain('stroke-width');
+    expect(stylesText).not.toMatch(/\.string-line\.wound \{[^}]*stroke-width/);
+  });
+
+  it('pops the dots in', () => {
+    expect(stylesText).toContain('@keyframes dot-pop');
+    const rule = stylesText.match(/\.fretboard \.note-dot \{([^}]*)\}/);
+    expect(rule).not.toBeNull();
+    const animation = (rule?.[1] ?? '').match(/animation: dot-pop ([\d.]+)s/);
+    expect(animation).not.toBeNull();
+    expect(Number(animation?.[1])).toBeLessThanOrEqual(0.4);
+  });
 });
