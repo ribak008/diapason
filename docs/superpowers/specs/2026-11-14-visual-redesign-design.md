@@ -1,6 +1,6 @@
 # Visual redesign: design
 
-Date: 2026-11-14. Status: draft, waiting for the owner's approval.
+Date: 2026-11-14. Status: approved by the owner on 2026-11-14 (including the sidebar names "Tonalidad" and "Marcar tríadas").
 
 Reference mockup: `design/mockup-v1.html` (approved by the owner on 2026-11-14 as the visual direction). Serve it with `npm run dev` and open `/design/mockup-v1.html`; opened as a plain file its script does not run in the built-in browser.
 
