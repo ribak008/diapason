@@ -40,55 +40,51 @@ body {
 .app { min-width: 0; width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 32px 48px; }
 h1 { margin: 0 0 12px; font-size: 1.5rem; }
 
-/* Sidebar: brand, grouped navigation (a vertical tablist) and the shared settings. */
+/* Sidebar: brand, grouped navigation (a vertical tablist) and the shared settings.
+   Compact enough to fit a 600 px tall window without its own scrollbar. */
 .sidebar {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
-  display: flex; flex-direction: column; gap: 4px; padding: 20px 12px;
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 10px;
   background: var(--panel-2); border-right: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 12px; }
-.brand-name { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 6px; }
+.brand-name { margin: 0; font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; }
 .brand-mark {
-  flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+  flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
   background: linear-gradient(135deg, var(--accent), #7b8cff); color: var(--bg); font-weight: 800;
 }
-.nav-list { display: flex; flex-direction: column; gap: 2px; }
-.nav-group { display: flex; flex-direction: column; gap: 2px; }
+.nav-list { display: flex; flex-direction: column; gap: 1px; }
+.nav-group { display: flex; flex-direction: column; gap: 1px; }
 .group-label {
-  padding: 16px 10px 6px; color: var(--faint); font-size: 0.72rem; font-weight: 600;
+  padding: 10px 8px 4px; color: var(--faint); font-size: 0.68rem; font-weight: 600;
   text-transform: uppercase; letter-spacing: 0.08em;
 }
 .nav-item {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px;
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px;
   border: 0; border-radius: var(--radius-s); background: transparent; color: var(--muted);
-  font: inherit; text-align: left; cursor: pointer;
+  font: inherit; font-size: 0.9rem; line-height: 1.25; text-align: left; cursor: pointer;
   transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
-.nav-item svg { width: 18px; height: 18px; flex: none; }
+.nav-item svg { width: 17px; height: 17px; flex: none; }
 .nav-item:hover { background: var(--panel); color: var(--text); }
 .nav-item[aria-selected='true'] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.sidebar-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
-.sidebar .segmented { display: flex; flex-wrap: wrap; align-self: stretch; }
-.sidebar .segmented button { flex: 1 1 auto; padding: 6px 8px; }
+.sidebar-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.sidebar .control { gap: 3px; }
+.sidebar .control-caption { font-size: 0.75rem; }
+.sidebar .segmented { display: flex; flex-wrap: wrap; align-self: stretch; padding: 2px; }
+.sidebar .segmented button { flex: 1 1 auto; padding: 4px 6px; font-size: 0.78rem; white-space: nowrap; }
 
-/* Below 1000 px the sidebar keeps only the icons; the names stay as accessible names. */
+/* Below 1000 px the sidebar narrows but keeps every name and option readable. */
 @media (max-width: 999px) {
-  .shell { grid-template-columns: 64px minmax(0, 1fr); }
+  .shell { grid-template-columns: 180px minmax(0, 1fr); }
   .app { padding: 16px 20px 40px; }
-  .sidebar { padding: 16px 6px; }
-  .brand { justify-content: center; padding: 0 0 8px; }
-  .brand-name, .nav-name {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-  }
-  .group-label { display: none; }
-  .nav-group + .nav-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-  .nav-item { position: relative; justify-content: center; padding: 10px 0; }
-  .sidebar-foot { gap: 10px; }
-  .sidebar-foot .control-caption { font-size: 0.68rem; text-align: center; }
-  .sidebar .segmented { flex-direction: column; }
-  .sidebar .segmented button { padding: 5px 2px; font-size: 0.68rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .sidebar { padding: 12px 8px; }
+  .brand { padding: 0 6px 4px; }
+  .group-label { padding: 8px 6px 3px; }
+  .nav-item { gap: 8px; padding: 5px 6px; font-size: 0.84rem; }
+  .sidebar .segmented button { padding: 4px 5px; font-size: 0.74rem; }
 }
+
 button:disabled { opacity: 0.5; cursor: default; }
 
 /* Button hierarchy: one filled primary, outlined secondary, quiet ghost. */

@@ -4,7 +4,7 @@ Diappason is a personal study app for guitar. It draws a horizontal fretboard an
 
 ## Navigation and the nine tabs
 
-A sidebar on the left groups the nine tabs under "Explorar" and "Practicar", each with a small icon. Its foot holds the shared settings "Etiquetas" (note names, degrees or intervals) and "Trastes" (12 or 24), shown only on the tabs they apply to. Below 1000 px wide the sidebar shows only the icons.
+A sidebar on the left groups the nine tabs under "Explorar" and "Practicar", each with a small icon. Its foot holds the shared settings "Etiquetas" (note names, degrees or intervals) and "Trastes" (12 or 24), shown only on the tabs they apply to. Below 1000 px wide the sidebar narrows to about 180 px and keeps every name.
 
 ### Explorar
 

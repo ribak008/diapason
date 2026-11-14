@@ -6,7 +6,7 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ### Visual redesign, stage 1 (`feat/visual-redesign`)
 
-- Sidebar navigation, button hierarchy, Inter font. A left sidebar replaces the tab row: the brand on top, the tabs grouped under "Explorar" and "Practicar" with small icons, and the "Etiquetas" and "Trastes" settings at the foot (segmented controls, shown only on the tabs that use them). Below 1000 px it collapses to icons; the tab names stay as accessible names.
+- Sidebar navigation, button hierarchy, Inter font. A left sidebar replaces the tab row: the brand on top, the tabs grouped under "Explorar" and "Practicar" with small icons, and the "Etiquetas" and "Trastes" settings at the foot (segmented controls, shown only on the tabs that use them). Below 1000 px it narrows to about 180 px; names and options stay readable and it fits a 600 px tall window.
 - "Explorador de tonalidad" is now "Tonalidad" and "Práctica" is now "Marcar tríadas".
 - Design tokens, the bundled Inter font (latin subset, no network), visible focus rings, reduced-motion support, and a primary / secondary / ghost button hierarchy with answer pills.
 

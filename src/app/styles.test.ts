@@ -35,4 +35,26 @@ describe('design tokens and global styles', () => {
     expect(stylesText).toContain(':focus-visible');
     expect(stylesText).toContain('@media (prefers-reduced-motion: reduce)');
   });
+
+  it('narrows the sidebar below 1000 px but keeps its names and options legible', () => {
+    const start = stylesText.indexOf('@media (max-width: 999px)');
+    expect(start).toBeGreaterThan(-1);
+    let depth = 0;
+    let end = start;
+    for (let i = stylesText.indexOf('{', start); i < stylesText.length; i += 1) {
+      if (stylesText[i] === '{') depth += 1;
+      if (stylesText[i] === '}') depth -= 1;
+      if (depth === 0) {
+        end = i;
+        break;
+      }
+    }
+    const narrow = stylesText.slice(start, end);
+    expect(narrow).toContain('grid-template-columns: 180px minmax(0, 1fr)');
+    for (const hidden of ['.nav-name', '.brand-name', 'clip:', '.group-label { display: none']) {
+      expect(narrow).not.toContain(hidden);
+    }
+    expect(stylesText).toMatch(/\.sidebar \.segmented button \{[^}]*white-space: nowrap/);
+    expect(stylesText).not.toContain('overflow-wrap: anywhere');
+  });
 });
