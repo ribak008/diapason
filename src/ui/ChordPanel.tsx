@@ -1,5 +1,6 @@
 import { ChordCandidate, Inversion } from '../core/chords';
 import { ToneList } from './ToneList';
+import { Button } from './Button';
 
 export interface ChordPanelProps {
   candidates: readonly ChordCandidate[];
@@ -41,9 +42,9 @@ export function ChordPanel({ candidates, soundingCount = 0, canClear, onClear }:
             : 'No se detectó ningún acorde. Marca al menos dos notas distintas.'}
         </p>
       )}
-      <button type="button" onClick={onClear} disabled={!canClear}>
+      <Button onClick={onClear} disabled={!canClear}>
         Borrar digitación
-      </button>
+      </Button>
     </section>
   );
 }

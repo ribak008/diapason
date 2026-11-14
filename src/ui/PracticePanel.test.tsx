@@ -516,4 +516,9 @@ describe('PracticePanel click answers', () => {
       expect(score(panel)).toBe('Aciertos: 1 de 1');
     });
   });
+
+  it('styles Comprobar as the primary action', () => {
+    const { getByRole } = renderPanel();
+    expect(getByRole('button', { name: 'Comprobar' }).classList.contains('btn-primary')).toBe(true);
+  });
 });

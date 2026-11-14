@@ -28,6 +28,7 @@ import {
   stringSetLabel,
 } from './practiceText';
 import { ToneList } from './ToneList';
+import { Button } from './Button';
 
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
 /** A triad has three notes: the owner marks at most this many. */
@@ -152,15 +153,15 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
       </div>
 
       <div className="practice-actions">
-        <button type="button" onClick={check} disabled={locked || marks.length !== MARK_COUNT}>
+        <Button variant="primary" onClick={check} disabled={locked || marks.length !== MARK_COUNT}>
           Comprobar
-        </button>
-        <button type="button" onClick={reveal} disabled={revealed}>
+        </Button>
+        <Button onClick={reveal} disabled={revealed}>
           Mostrar respuesta
-        </button>
-        <button type="button" onClick={next}>
+        </Button>
+        <Button onClick={next}>
           Siguiente
-        </button>
+        </Button>
       </div>
       <p className="practice-score">
         Aciertos: {score.correct} de {score.total}

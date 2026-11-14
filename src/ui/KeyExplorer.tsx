@@ -7,6 +7,7 @@ import { Fretboard } from './Fretboard';
 import { DisplayMode, computeChordHighlights, computeHighlights } from './highlights';
 import { signatureDetail } from './keyText';
 import { ToneList } from './ToneList';
+import { Button, Pill } from './Button';
 
 export interface KeyExplorerProps {
   selection: CircleSelection;
@@ -120,37 +121,34 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
             {degrees.map((d) => (
               <tr key={d.degree} className={active?.degree === d.degree ? 'active' : undefined}>
                 <th scope="row">
-                  <button
-                    type="button"
-                    aria-pressed={active?.degree === d.degree && active.chord === null}
+                  <Pill
+                    pressed={active?.degree === d.degree && active.chord === null}
                     aria-label={`Grado ${d.numeral}`}
                     onClick={() => choose(d.degree, null)}
                   >
                     {d.numeral}
-                  </button>
+                  </Pill>
                 </th>
                 <td className="degree-note">{d.note}</td>
                 <td className="degree-interval">{d.interval}</td>
                 <td className="degree-function">{FUNCTION_LABELS[d.function]}</td>
                 <td>
-                  <button
-                    type="button"
-                    aria-pressed={isChosen(d.degree, 'triad')}
+                  <Pill
+                    pressed={isChosen(d.degree, 'triad')}
                     aria-label={`Tríada de ${d.numeral}: ${d.triad.name}`}
                     onClick={() => choose(d.degree, { kind: 'triad' })}
                   >
                     {d.triad.name}
-                  </button>
+                  </Pill>
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    aria-pressed={isChosen(d.degree, 'seventh')}
+                  <Pill
+                    pressed={isChosen(d.degree, 'seventh')}
                     aria-label={`Séptima de ${d.numeral}: ${d.seventh.name}`}
                     onClick={() => choose(d.degree, { kind: 'seventh' })}
                   >
                     {d.seventh.name}
-                  </button>
+                  </Pill>
                 </td>
               </tr>
             ))}
@@ -163,14 +161,13 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
             <ul>
               {activeDegree.ideas.map((idea) => (
                 <li key={idea.id} className="idea">
-                  <button
-                    type="button"
-                    aria-pressed={active?.chord?.kind === 'idea' && active.chord.id === idea.id}
+                  <Pill
+                    pressed={active?.chord?.kind === 'idea' && active.chord.id === idea.id}
                     onClick={() => choose(activeDegree.degree, { kind: 'idea', id: idea.id })}
                   >
                     <span className="idea-label">{idea.label}</span>{' '}
                     <span className="idea-name">{idea.name}</span>
-                  </button>
+                  </Pill>
                   <p className="idea-why">{idea.why}</p>
                   <p className="idea-tends">Tiende a: {idea.tendsTo ?? 'estable, no necesita resolver'}</p>
                 </li>
@@ -183,12 +180,7 @@ export function KeyExplorer({ selection, onSelect, labelMode, fretCount }: KeyEx
           <section className="chord-detail" aria-label="Detalle del acorde">
             <p className="detail-name">{chord.name}</p>
             <ToneList name={chord.name} tones={chord.tones} />
-            <button
-              type="button"
-              onClick={() => active && choose(active.degree, null)}
-            >
-              Volver a la tonalidad
-            </button>
+            <Button onClick={() => active && choose(active.degree, null)}>Volver a la tonalidad</Button>
           </section>
         )}
       </section>

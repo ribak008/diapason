@@ -239,4 +239,12 @@ describe('TriadRecognition', () => {
     unmount();
     expect(player.dispose).toHaveBeenCalled();
   });
+
+  it('styles Comprobar as primary, Reiniciar as ghost and the answers as pills', () => {
+    renderPanel();
+    expect(screen.getByRole('button', { name: 'Comprobar' }).classList.contains('btn-primary')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Reiniciar' }).classList.contains('btn-ghost')).toBe(true);
+    expect(typeButton(rightType()).classList.contains('pill')).toBe(true);
+    expect(inversionButton(rightInversion()).classList.contains('pill')).toBe(true);
+  });
 });

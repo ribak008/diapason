@@ -14,6 +14,7 @@ import { preferredNoteName } from '../core/notes';
 import { NotePlayer, createWebAudioPlayer } from './audioPlayer';
 import { INTERVAL_NAMES } from './intervalText';
 import { capitalize } from './practiceText';
+import { Button } from './Button';
 
 interface Props {
   random?: () => number;
@@ -94,12 +95,12 @@ export function IntervalPractice({ random = Math.random, createPlayer = createWe
         {timer.enabled && <p className="interval-countdown">Tiempo: {remaining} s</p>}
       </div>
       <div className="practice-actions">
-        <button type="button" onClick={repeat}>
+        <Button onClick={repeat}>
           Repetir
-        </button>
-        <button type="button" onClick={next}>
+        </Button>
+        <Button onClick={next}>
           Siguiente
-        </button>
+        </Button>
       </div>
       <div className="interval-timer">
         <label>

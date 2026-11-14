@@ -18,6 +18,7 @@ import { type DisplayMode, type HighlightedPosition, computeChordHighlights } fr
 import { toggle } from './PracticePanel';
 import { type ChordPlayer, createPluckPlayer } from './pluckPlayer';
 import { INVERSION_NAMES, QUALITY_NAMES, capitalize, stringSetLabel } from './practiceText';
+import { Button, Pill } from './Button';
 
 export type RecognitionMode = 'see' | 'hear' | 'both';
 
@@ -162,9 +163,9 @@ export function TriadRecognition({
         <h3 className="practice-title">¿Qué tríada es?</h3>
         {hearing && player && (
           <div className="practice-actions">
-            <button type="button" onClick={() => player.playChords(recognitionSounds(voicing))}>
+            <Button onClick={() => player.playChords(recognitionSounds(voicing))}>
               Escuchar de nuevo
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -173,27 +174,27 @@ export function TriadRecognition({
 
       <div className="recognition-answer" role="group" aria-label="Tipo">
         {settings.qualities.map((q) => (
-          <button key={q} type="button" aria-pressed={quality === q} disabled={locked} onClick={() => setQuality(q)}>
+          <Pill key={q} pressed={quality === q} disabled={locked} onClick={() => setQuality(q)}>
             {capitalize(QUALITY_NAMES[q])}
-          </button>
+          </Pill>
         ))}
       </div>
       <div className="recognition-answer" role="group" aria-label="Inversión">
         {PRACTICE_INVERSIONS.map((i) => (
-          <button key={i} type="button" aria-pressed={inversion === i} disabled={locked} onClick={() => setInversion(i)}>
+          <Pill key={i} pressed={inversion === i} disabled={locked} onClick={() => setInversion(i)}>
             {capitalize(INVERSION_NAMES[i])}
-          </button>
+          </Pill>
         ))}
       </div>
 
       <div className="practice-actions">
-        <button type="button" onClick={submit} disabled={locked || !quality || !inversion}>
+        <Button variant="primary" onClick={submit} disabled={locked || !quality || !inversion}>
           Comprobar
-        </button>
+        </Button>
         {locked && (
-          <button type="button" onClick={() => startRound(settings)}>
+          <Button onClick={() => startRound(settings)}>
             Siguiente
-          </button>
+          </Button>
         )}
       </div>
 
@@ -207,15 +208,15 @@ export function TriadRecognition({
 
       <p className="practice-score">
         Aciertos: {score.correct} de {score.attempts}{' '}
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={() => {
             onScoreChange(EMPTY_SCORE);
             startRound(settings);
           }}
         >
           Reiniciar
-        </button>
+        </Button>
       </p>
 
       <fieldset className="practice-settings">

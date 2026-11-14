@@ -378,4 +378,8 @@ describe('VoiceLeadingPanel', () => {
     click('Siguiente');
     expect(text('.voice-strings')?.startsWith('Cuerdas 3-2-1')).toBe(true);
   });
+
+  it('styles Comprobar progresión as the primary action', () => {
+    expect(check().classList.contains('btn-primary')).toBe(true);
+  });
 });

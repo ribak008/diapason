@@ -37,6 +37,7 @@ import {
   stepLabel,
   stringSetLine,
 } from './voiceLeadingText';
+import { Button, Pill } from './Button';
 
 export interface VoiceLeadingScore {
   readonly correct: number;
@@ -202,25 +203,25 @@ export function VoiceLeadingPanel({
       </div>
 
       <div className="practice-actions">
-        <button type="button" onClick={checkProgression} disabled={!allComplete || result !== null}>
+        <Button variant="primary" onClick={checkProgression} disabled={!allComplete || result !== null}>
           {CHECK_PROGRESSION}
-        </button>
+        </Button>
         {result && (
-          <button type="button" onClick={repeat}>
+          <Button onClick={repeat}>
             {REPEAT_PROGRESSION}
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={next}>
+        <Button onClick={next}>
           Siguiente
-        </button>
+        </Button>
         {result && player && (
           <>
-            <button type="button" onClick={() => player.playChords(ownerChords())}>
+            <Button onClick={() => player.playChords(ownerChords())}>
               {LISTEN_MINE}
-            </button>
-            <button type="button" onClick={() => player.playChords(chainChords(result))}>
+            </Button>
+            <Button onClick={() => player.playChords(chainChords(result))}>
               {LISTEN_RECOMMENDED}
-            </button>
+            </Button>
           </>
         )}
       </div>
@@ -253,9 +254,8 @@ export function VoiceLeadingPanel({
           {result.chords[0] === undefined && <li>{firstChordLine(prompt)}</li>}
           {result.changes.map((change) => (
             <li key={change.index}>
-              <button
-                type="button"
-                aria-pressed={selected === change.index}
+              <Pill
+                pressed={selected === change.index}
                 className={change.correct ? 'is-correct' : 'is-incorrect'}
                 onClick={() => {
                   setSelected(selected === change.index ? null : change.index);
@@ -268,7 +268,7 @@ export function VoiceLeadingPanel({
                     {line}
                   </span>
                 ))}
-              </button>
+              </Pill>
             </li>
           ))}
         </ol>
