@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_SETTINGS, generatePrompt } from '../core/practice';
+import { INVERSION_NAMES, QUALITY_NAMES, capitalize } from '../ui/practiceText';
 import { App } from './App';
 
 afterEach(cleanup);
@@ -487,5 +489,31 @@ describe('App triad recognition', () => {
     expect((getByLabelText('Cuerdas 6-5-4') as HTMLInputElement).checked).toBe(false);
     expect((getByLabelText('Mayor') as HTMLInputElement).checked).toBe(true);
     expect((getByRole('radio', { name: 'Ver' }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('keeps the streak across tab changes', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    try {
+      const prompt = generatePrompt(DEFAULT_SETTINGS, () => 0);
+      const { getByRole, container } = render(<App />);
+      fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
+      fireEvent.click(
+        within(getByRole('group', { name: 'Tipo' })).getByRole('button', {
+          name: capitalize(QUALITY_NAMES[prompt.quality]),
+        }),
+      );
+      fireEvent.click(
+        within(getByRole('group', { name: 'Inversión' })).getByRole('button', {
+          name: capitalize(INVERSION_NAMES[prompt.inversion]),
+        }),
+      );
+      fireEvent.click(getByRole('button', { name: 'Comprobar' }));
+      expect(container.querySelector('.streak')?.textContent).toBe('Racha: 1');
+      fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+      fireEvent.click(getByRole('tab', { name: 'Reconocer tríadas' }));
+      expect(container.querySelector('.streak')?.textContent).toBe('Racha: 1');
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

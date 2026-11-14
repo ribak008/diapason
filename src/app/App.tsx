@@ -40,6 +40,7 @@ export function App() {
   const [recognitionMode, setRecognitionMode] = useState<RecognitionMode>('both');
   const [recognitionSettings, setRecognitionSettings] = useState<PracticeSettings>(DEFAULT_SETTINGS);
   const [recognitionScore, setRecognitionScore] = useState<RecognitionScore>(EMPTY_SCORE);
+  const [recognitionStreak, setRecognitionStreak] = useState(0);
   const [root, setRoot] = useState(0);
   const [scaleId, setScaleId] = useState('');
   const [mode, setMode] = useState<DisplayMode>('names');
@@ -123,6 +124,8 @@ export function App() {
             onSettingsChange={setRecognitionSettings}
             score={recognitionScore}
             onScoreChange={setRecognitionScore}
+            streak={recognitionStreak}
+            onStreakChange={setRecognitionStreak}
           />
         )}
 

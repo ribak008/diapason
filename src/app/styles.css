@@ -110,6 +110,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .pill:hover:not(:disabled) { border-color: var(--muted); transform: translateY(-1px); }
 .pill[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .pill[aria-pressed='true']:disabled { opacity: 1; }
+.pill.is-right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); opacity: 1; }
+.pill.is-wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); opacity: 1; }
 button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, [role='tab']:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .controls { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
@@ -264,6 +266,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .recognition-answer { display: flex; flex-wrap: wrap; gap: 8px; }
 .recognition-feedback p { margin: 0; }
+.shortcut-hint { margin: 12px 0 0; font-size: 0.8rem; color: var(--faint); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

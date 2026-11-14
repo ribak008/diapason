@@ -19,6 +19,10 @@ import { toggle } from './PracticePanel';
 import { type ChordPlayer, createPluckPlayer } from './pluckPlayer';
 import { INVERSION_NAMES, QUALITY_NAMES, capitalize, stringSetLabel } from './practiceText';
 import { Button, Pill } from './Button';
+import { FeedbackBanner } from './FeedbackBanner';
+import { PracticeHeader } from './PracticeHeader';
+import { usePracticeKeys } from './usePracticeKeys';
+import { nextStreak } from '../core/streak';
 
 export type RecognitionMode = 'see' | 'hear' | 'both';
 
@@ -31,6 +35,8 @@ export interface TriadRecognitionProps {
   onSettingsChange: (settings: PracticeSettings) => void;
   score: RecognitionScore;
   onScoreChange: (score: RecognitionScore) => void;
+  streak: number;
+  onStreakChange: (streak: number) => void;
   /** Random source in [0, 1); injectable so tests can fix the prompts. */
   random?: () => number;
   /** Builds the chord player; may return null when there is no audio. */
@@ -42,6 +48,9 @@ const MODES: readonly { readonly mode: RecognitionMode; readonly label: string }
   { mode: 'hear', label: 'Escuchar' },
   { mode: 'both', label: 'Ver y escuchar' },
 ];
+
+/** Keys that pick the n-th inversion, in display order. */
+const INVERSION_KEYS = ['q', 'w', 'e'] as const;
 
 const NO_SOUND_NOTE = 'El sonido no está disponible en este equipo.';
 
@@ -72,6 +81,8 @@ export function TriadRecognition({
   onSettingsChange,
   score,
   onScoreChange,
+  streak,
+  onStreakChange,
   random = Math.random,
   createPlayer = createPluckPlayer,
 }: TriadRecognitionProps) {
@@ -131,6 +142,11 @@ export function TriadRecognition({
     const result = checkGuess(prompt, { quality, inversion });
     setCheck(result);
     onScoreChange(addResult(score, result));
+    onStreakChange(nextStreak(streak, result.correct));
+  };
+
+  const replay = () => {
+    if (hearing && player) player.playChords(recognitionSounds(voicing));
   };
 
   const toggleQuality = (item: PracticeQuality) =>
@@ -141,8 +157,40 @@ export function TriadRecognition({
   const locked = check !== null;
   const lastChecked = (list: readonly unknown[], item: unknown) => list.length === 1 && list[0] === item;
 
+  const bindings: Record<string, () => void> = {
+    enter: submit,
+    arrowright: () => {
+      if (locked) startRound(settings);
+    },
+    ' ': replay,
+  };
+  settings.qualities.slice(0, 5).forEach((q, index) => {
+    bindings[String(index + 1)] = () => {
+      if (!locked) setQuality(q);
+    };
+  });
+  PRACTICE_INVERSIONS.forEach((i, index) => {
+    bindings[INVERSION_KEYS[index]!] = () => {
+      if (!locked) setInversion(i);
+    };
+  });
+  usePracticeKeys(bindings);
+
+  /** After checking: the right option is marked right and a wrong choice is marked wrong. */
+  const rightInversion = check && prompt.quality === 'aug' && check.qualityCorrect ? inversion : prompt.inversion;
+  const mark = (isChosen: boolean, isRight: boolean): string | undefined => {
+    if (!check) return undefined;
+    if (isRight) return 'is-right';
+    return isChosen ? 'is-wrong' : undefined;
+  };
+
   return (
     <section className="practice recognition" aria-label="Reconocer tríadas">
+      <PracticeHeader
+        title="Reconocer tríadas"
+        score={{ correct: score.correct, total: score.attempts }}
+        streak={streak}
+      />
       <div className="practice-settings" role="radiogroup" aria-label="Modo de ejercicio">
         {MODES.map(({ mode: option, label }) => (
           <label key={option}>
@@ -163,7 +211,7 @@ export function TriadRecognition({
         <h3 className="practice-title">¿Qué tríada es?</h3>
         {hearing && player && (
           <div className="practice-actions">
-            <Button onClick={() => player.playChords(recognitionSounds(voicing))}>
+            <Button aria-keyshortcuts="Space" onClick={replay}>
               Escuchar de nuevo
             </Button>
           </div>
@@ -173,50 +221,72 @@ export function TriadRecognition({
       <Fretboard fretCount={fretCount} highlights={highlights} />
 
       <div className="recognition-answer" role="group" aria-label="Tipo">
-        {settings.qualities.map((q) => (
-          <Pill key={q} pressed={quality === q} disabled={locked} onClick={() => setQuality(q)}>
+        {settings.qualities.map((q, index) => (
+          <Pill
+            key={q}
+            pressed={quality === q}
+            disabled={locked}
+            className={mark(quality === q, prompt.quality === q)}
+            aria-keyshortcuts={index < 5 ? String(index + 1) : undefined}
+            onClick={() => setQuality(q)}
+          >
             {capitalize(QUALITY_NAMES[q])}
           </Pill>
         ))}
       </div>
       <div className="recognition-answer" role="group" aria-label="Inversión">
-        {PRACTICE_INVERSIONS.map((i) => (
-          <Pill key={i} pressed={inversion === i} disabled={locked} onClick={() => setInversion(i)}>
+        {PRACTICE_INVERSIONS.map((i, index) => (
+          <Pill
+            key={i}
+            pressed={inversion === i}
+            disabled={locked}
+            className={mark(inversion === i, rightInversion === i)}
+            aria-keyshortcuts={INVERSION_KEYS[index]?.toUpperCase()}
+            onClick={() => setInversion(i)}
+          >
             {capitalize(INVERSION_NAMES[i])}
           </Pill>
         ))}
       </div>
 
       <div className="practice-actions">
-        <Button variant="primary" onClick={submit} disabled={locked || !quality || !inversion}>
+        <Button
+          variant="primary"
+          aria-keyshortcuts="Enter"
+          onClick={submit}
+          disabled={locked || !quality || !inversion}
+        >
           Comprobar
         </Button>
         {locked && (
-          <Button onClick={() => startRound(settings)}>
+          <Button aria-keyshortcuts="ArrowRight" onClick={() => startRound(settings)}>
             Siguiente
           </Button>
         )}
-      </div>
-
-      {check && (
-        <div className="recognition-feedback" role="status">
-          {feedbackLines(prompt, check).map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-        </div>
-      )}
-
-      <p className="practice-score">
-        Aciertos: {score.correct} de {score.attempts}{' '}
         <Button
           variant="ghost"
           onClick={() => {
             onScoreChange(EMPTY_SCORE);
+            onStreakChange(0);
             startRound(settings);
           }}
         >
           Reiniciar
         </Button>
+      </div>
+
+      {check && (
+        <FeedbackBanner tone={check.correct ? 'correct' : 'incorrect'} className="recognition-feedback">
+          <div>
+            {feedbackLines(prompt, check).map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        </FeedbackBanner>
+      )}
+
+      <p className="shortcut-hint">
+        Atajos: 1–5 tipo · Q W E inversión · Enter comprueba · → siguiente · Espacio escucha.
       </p>
 
       <fieldset className="practice-settings">

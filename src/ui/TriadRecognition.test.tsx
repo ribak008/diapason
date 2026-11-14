@@ -21,6 +21,7 @@ function Harness(props: Pick<TriadRecognitionProps, 'createPlayer'> & Partial<Tr
   const [mode, setMode] = useState<RecognitionMode>('both');
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [score, setScore] = useState<RecognitionScore>(EMPTY_SCORE);
+  const [streak, setStreak] = useState(0);
   return (
     <TriadRecognition
       labelMode="names"
@@ -32,6 +33,8 @@ function Harness(props: Pick<TriadRecognitionProps, 'createPlayer'> & Partial<Tr
       onSettingsChange={setSettings}
       score={score}
       onScoreChange={setScore}
+      streak={streak}
+      onStreakChange={setStreak}
       {...props}
     />
   );
@@ -57,6 +60,10 @@ const answer = (type: string, inversion: string) => {
 };
 
 const dots = (container: HTMLElement) => [...container.querySelectorAll('.note-dot')];
+
+/** Shortcuts are dispatched on the body so no focused control swallows them. */
+const press = (key: string) => fireEvent.keyDown(document.body, { key });
+const pressed = (button: HTMLElement) => button.getAttribute('aria-pressed') === 'true';
 
 describe('TriadRecognition', () => {
   it('starts in "Ver y escuchar", draws three unlabeled non-root dots and plays the sound once', () => {
@@ -246,5 +253,135 @@ describe('TriadRecognition', () => {
     expect(screen.getByRole('button', { name: 'Reiniciar' }).classList.contains('btn-ghost')).toBe(true);
     expect(typeButton(rightType()).classList.contains('pill')).toBe(true);
     expect(inversionButton(rightInversion()).classList.contains('pill')).toBe(true);
+  });
+
+  it('shows the tab title and score in the header', () => {
+    renderPanel();
+    expect(screen.getByRole('heading', { name: 'Reconocer tríadas' })).toBeTruthy();
+    expect(screen.getByText('Aciertos: 0 de 0').closest('.practice-header')).toBeTruthy();
+  });
+
+  it('Reiniciar sits in the action row and resets score and streak', () => {
+    renderPanel();
+    const reset = screen.getByRole('button', { name: 'Reiniciar' });
+    expect(reset.closest('.practice-score')).toBeNull();
+    expect(reset.closest('.practice-actions')?.contains(screen.getByRole('button', { name: 'Comprobar' }))).toBe(true);
+    answer(rightType(), rightInversion());
+    expect(screen.getByText('Racha: 1')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+    expect(screen.getByText('Aciertos: 0 de 0')).toBeTruthy();
+    expect(screen.getByText('Racha: 0')).toBeTruthy();
+  });
+
+  it('a right answer shows a correct banner and grows the streak', () => {
+    const { container } = renderPanel();
+    answer(rightType(), rightInversion());
+    expect(container.querySelector('.recognition-feedback')?.classList.contains('feedback-correct')).toBe(true);
+    expect(screen.getByText('Racha: 1')).toBeTruthy();
+  });
+
+  it('a wrong answer shows an incorrect banner and resets the streak', () => {
+    const { container } = renderPanel();
+    answer(rightType(), rightInversion());
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    const next = generatePrompt(DEFAULT_SETTINGS, random, prompt);
+    const wrongType = capitalize(QUALITY_NAMES[next.quality === 'maj' ? 'min' : 'maj']);
+    answer(wrongType, capitalize(INVERSION_NAMES[next.inversion]));
+    expect(container.querySelector('.recognition-feedback')?.classList.contains('feedback-incorrect')).toBe(true);
+    expect(screen.getByText('Racha: 0')).toBeTruthy();
+  });
+
+  it('marks the chosen wrong pill and the right pill after checking', () => {
+    renderPanel();
+    answer(rightType(), wrongInversion());
+    expect(inversionButton(wrongInversion()).classList.contains('is-wrong')).toBe(true);
+    expect(inversionButton(rightInversion()).classList.contains('is-right')).toBe(true);
+    expect(typeButton(rightType()).classList.contains('is-right')).toBe(true);
+    const marked = within(screen.getByRole('group', { name: 'Tipo' }))
+      .getAllByRole('button')
+      .filter((b) => b.classList.contains('is-right') || b.classList.contains('is-wrong'));
+    expect(marked).toEqual([typeButton(rightType())]);
+  });
+
+  it('marks only the chosen inversion as right for an augmented prompt', () => {
+    const augSettings = { ...DEFAULT_SETTINGS, qualities: ['aug'] as const };
+    const augPrompt = generatePrompt(augSettings, random);
+    const other = capitalize(INVERSION_NAMES[augPrompt.inversion === 'root' ? 'second' : 'root']);
+    renderPanel(fakePlayer(), { settings: augSettings });
+    answer(capitalize(QUALITY_NAMES.aug), other);
+    const inversions = within(screen.getByRole('group', { name: 'Inversión' })).getAllByRole('button');
+    expect(inversions.filter((b) => b.classList.contains('is-right')).map((b) => b.textContent)).toEqual([other]);
+    expect(inversions.some((b) => b.classList.contains('is-wrong'))).toBe(false);
+  });
+
+  it('keys choose type and inversion and Enter checks', () => {
+    const { container } = renderPanel();
+    press('2');
+    expect(pressed(typeButton(capitalize(QUALITY_NAMES.min)))).toBe(true);
+    press('w');
+    expect(pressed(inversionButton(capitalize(INVERSION_NAMES.first)))).toBe(true);
+    press('Enter');
+    expect(container.querySelector('.recognition-feedback')).not.toBeNull();
+    expect(container.querySelector('.practice-score')?.textContent).toMatch(/^Aciertos: [01] de 1$/);
+  });
+
+  it('shortcuts cannot change a checked answer', () => {
+    renderPanel();
+    answer(rightType(), rightInversion());
+    press('1');
+    press('q');
+    press('e');
+    expect(pressed(typeButton(rightType()))).toBe(true);
+    expect(pressed(inversionButton(rightInversion()))).toBe(true);
+    press('Enter');
+    expect(screen.getByText('Aciertos: 1 de 1')).toBeTruthy();
+  });
+
+  it('Enter does nothing until type and inversion are chosen', () => {
+    const { container } = renderPanel();
+    press('Enter');
+    press('1');
+    press('Enter');
+    expect(container.querySelector('.recognition-feedback')).toBeNull();
+    expect(screen.getByText('Aciertos: 0 de 0')).toBeTruthy();
+  });
+
+  it('ArrowRight starts the next round only after checking', () => {
+    const { container, player } = renderPanel();
+    fireEvent.click(typeButton(rightType()));
+    press('ArrowRight');
+    expect(player.stop).not.toHaveBeenCalled();
+    expect(pressed(typeButton(rightType()))).toBe(true);
+    fireEvent.click(inversionButton(rightInversion()));
+    fireEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
+    press('ArrowRight');
+    expect(player.stop).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('.recognition-feedback')).toBeNull();
+    expect(screen.getByText('Aciertos: 1 de 1')).toBeTruthy();
+  });
+
+  it('Space replays the sound', () => {
+    const { player } = renderPanel();
+    press(' ');
+    expect(player.playChords).toHaveBeenCalledTimes(2);
+    expect(player.playChords.mock.calls[1]?.[0]).toEqual(player.playChords.mock.calls[0]?.[0]);
+    fireEvent.click(screen.getByRole('radio', { name: 'Ver' }));
+    press(' ');
+    expect(player.playChords).toHaveBeenCalledTimes(2);
+  });
+
+  it('announces each shortcut on its control and lists them in a hint', () => {
+    const { container } = renderPanel();
+    const types = within(screen.getByRole('group', { name: 'Tipo' })).getAllByRole('button');
+    expect(types.map((b) => b.getAttribute('aria-keyshortcuts'))).toEqual(['1', '2', '3', '4', '5']);
+    const inversions = within(screen.getByRole('group', { name: 'Inversión' })).getAllByRole('button');
+    expect(inversions.map((b) => b.getAttribute('aria-keyshortcuts'))).toEqual(['Q', 'W', 'E']);
+    expect(screen.getByRole('button', { name: 'Comprobar' }).getAttribute('aria-keyshortcuts')).toBe('Enter');
+    expect(screen.getByRole('button', { name: 'Escuchar de nuevo' }).getAttribute('aria-keyshortcuts')).toBe('Space');
+    answer(rightType(), rightInversion());
+    expect(screen.getByRole('button', { name: 'Siguiente' }).getAttribute('aria-keyshortcuts')).toBe('ArrowRight');
+    expect(container.querySelector('.shortcut-hint')?.textContent).toBe(
+      'Atajos: 1–5 tipo · Q W E inversión · Enter comprueba · → siguiente · Espacio escucha.',
+    );
   });
 });
