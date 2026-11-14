@@ -19,6 +19,7 @@ import { toggle } from './PracticePanel';
 import { type ChordPlayer, createPluckPlayer } from './pluckPlayer';
 import { INVERSION_NAMES, QUALITY_NAMES, capitalize, stringSetLabel } from './practiceText';
 import { Button, Pill } from './Button';
+import { keepFocus } from './keepFocus';
 import { FeedbackBanner } from './FeedbackBanner';
 import { PracticeHeader } from './PracticeHeader';
 import { usePracticeKeys } from './usePracticeKeys';
@@ -194,7 +195,7 @@ export function TriadRecognition({
       />
       <div className="practice-settings" role="radiogroup" aria-label="Modo de ejercicio">
         {MODES.map(({ mode: option, label }) => (
-          <label key={option}>
+          <label key={option} onMouseDown={keepFocus()}>
             <input
               type="radio"
               name="recognition-mode"

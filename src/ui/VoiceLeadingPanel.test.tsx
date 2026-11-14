@@ -13,6 +13,7 @@ import {
   fakePlayer,
   lcg,
 } from '../test/voiceLeadingFixtures';
+import { mouseClick } from '../test/mouseClick';
 import type { DisplayMode } from './highlights';
 import { EMPTY_VOICE_LEADING_SCORE, VoiceLeadingPanel, type VoiceLeadingScore } from './VoiceLeadingPanel';
 
@@ -447,5 +448,15 @@ describe('VoiceLeadingPanel', () => {
 
   it('styles Comprobar progresión as the primary action', () => {
     expect(check().classList.contains('btn-primary')).toBe(true);
+  });
+
+  it('after a real mouse click on a chord step, Enter from the focused element still checks', () => {
+    markAll(CORRECT_MARKS);
+    const step = stepButtons()[1]!;
+    expect(fireEvent.mouseDown(step)).toBe(false);
+    mouseClick(step);
+    expect(document.activeElement).not.toBe(step);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Enter' });
+    expect(container.querySelector('.voice-results')).not.toBeNull();
   });
 });

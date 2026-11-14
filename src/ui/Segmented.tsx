@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react';
+import { keepFocus } from './keepFocus';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -50,6 +51,7 @@ export function Segmented<T extends string>({
               role="radio"
               aria-checked={checked}
               tabIndex={checked ? 0 : -1}
+              onMouseDown={keepFocus()}
               onClick={() => onChange(option.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
             >

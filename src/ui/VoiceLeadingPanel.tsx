@@ -40,6 +40,7 @@ import {
   stringSetLine,
 } from './voiceLeadingText';
 import { Button, Pill } from './Button';
+import { keepFocus } from './keepFocus';
 import { FeedbackBanner } from './FeedbackBanner';
 import { PracticeHeader } from './PracticeHeader';
 import { usePracticeKeys } from './usePracticeKeys';
@@ -212,6 +213,7 @@ export function VoiceLeadingPanel({
                 result ? (stepState(index) === 'correct' ? ' is-correct' : ' is-incorrect') : ''
               }`}
               aria-current={index === active ? 'step' : undefined}
+              onMouseDown={keepFocus()}
               onClick={() => onStepClick(index)}
             >
               {stepLabel(chord.name, stepState(index))}

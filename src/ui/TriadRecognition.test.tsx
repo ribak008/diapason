@@ -67,6 +67,22 @@ const press = (key: string) => fireEvent.keyDown(document.body, { key });
 const pressed = (button: HTMLElement) => button.getAttribute('aria-pressed') === 'true';
 
 describe('TriadRecognition', () => {
+  it.each([
+    ['radio', () => screen.getByRole('radio', { name: 'Ver' })],
+    ['label', () => screen.getByText('Ver').closest('label') as HTMLElement],
+  ])('a real mouse click on the "Ver" %s keeps focus off it, selects the mode and Enter still checks', (_name, target) => {
+    renderPanel();
+    expect(fireEvent.mouseDown(target())).toBe(false);
+    mouseClick(target());
+    const radio = screen.getByRole('radio', { name: 'Ver' }) as HTMLInputElement;
+    expect(radio.checked).toBe(true);
+    expect(document.activeElement).not.toBe(radio);
+    fireEvent.click(typeButton(rightType()));
+    fireEvent.click(inversionButton(rightInversion()));
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Enter' });
+    expect(screen.getByRole('status').textContent).toContain('Correcto');
+  });
+
   it('after real mouse clicks on the pills, Enter on the focused element still checks', () => {
     renderPanel();
     mouseClick(typeButton(rightType()));

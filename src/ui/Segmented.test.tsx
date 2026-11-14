@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mouseClick } from '../test/mouseClick';
 import { Segmented } from './Segmented';
 
 afterEach(cleanup);
@@ -63,5 +64,16 @@ describe('Segmented', () => {
     expect(caption.tagName).toBe('SPAN');
     expect(getByRole('radiogroup').getAttribute('aria-labelledby')).toBe(caption.id);
     expect(getByRole('radiogroup', { name: 'Cosas' })).toBeTruthy();
+  });
+
+  it('mouse down does not take focus, and a click still selects', () => {
+    const onChange = vi.fn();
+    const { getByRole } = render(<Segmented label="Cosas" options={OPTIONS} value="a" onChange={onChange} />);
+    const dos = getByRole('radio', { name: 'Dos' });
+    // fireEvent returns false when the default action was prevented.
+    expect(fireEvent.mouseDown(dos)).toBe(false);
+    mouseClick(dos);
+    expect(document.activeElement).not.toBe(dos);
+    expect(onChange).toHaveBeenCalledWith('b');
   });
 });
