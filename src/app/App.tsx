@@ -8,7 +8,7 @@ import { getScale } from '../core/scales';
 import { EMPTY_SCORE, RecognitionScore } from '../core/triadRecognition';
 import { CircleSelection } from '../ui/CircleOfFifths';
 import { ChordPanel } from '../ui/ChordPanel';
-import { FretCountControl, LabelModeControl, TheoryControls } from '../ui/Controls';
+import { TheoryControls } from '../ui/Controls';
 import { ChordBuilder } from '../ui/ChordBuilder';
 import { Fretboard } from '../ui/Fretboard';
 import { IntervalPractice } from '../ui/IntervalPractice';
@@ -18,6 +18,7 @@ import { PracticePanel } from '../ui/PracticePanel';
 import { TriadExplorer } from '../ui/TriadExplorer';
 import { TriadRecognition, RecognitionMode } from '../ui/TriadRecognition';
 import { EMPTY_VOICE_LEADING_SCORE, VoiceLeadingPanel, VoiceLeadingScore } from '../ui/VoiceLeadingPanel';
+import { Sidebar } from './Sidebar';
 import {
   cycleOpenString,
   EMPTY_VOICING_STATE,
@@ -28,7 +29,7 @@ import {
   VoicingState,
 } from '../ui/voicingState';
 
-type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'recognition' | 'triads' | 'builder' | 'intervals' | 'voices';
+export type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'recognition' | 'triads' | 'builder' | 'intervals' | 'voices';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
@@ -77,161 +78,92 @@ export function App() {
   };
 
   return (
-    <main className="app">
-      <h1>Diappason</h1>
-      <div role="tablist" aria-label="Modo" className="tabs">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'notes'}
-          onClick={() => setTab('notes')}
-        >
-          Notas y escalas
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'chords'}
-          onClick={() => setTab('chords')}
-        >
-          Detector de acordes
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'key'}
-          onClick={() => setTab('key')}
-        >
-          Explorador de tonalidad
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'practice'}
-          onClick={() => setTab('practice')}
-        >
-          Práctica
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'recognition'}
-          onClick={() => setTab('recognition')}
-        >
-          Reconocer tríadas
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'triads'}
-          onClick={() => setTab('triads')}
-        >
-          Tríadas
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'builder'}
-          onClick={() => setTab('builder')}
-        >
-          Constructor de acordes
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'intervals'}
-          onClick={() => setTab('intervals')}
-        >
-          Intervalos
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'voices'}
-          onClick={() => setTab('voices')}
-        >
-          Conducción de voces
-        </button>
-      </div>
+    <div className="shell">
+      <Sidebar
+        tab={tab}
+        onTabChange={setTab}
+        labelMode={mode}
+        onLabelModeChange={setMode}
+        fretCount={fretCount}
+        onFretCountChange={changeFretCount}
+      />
+      <main className="app">
+        {tab === 'notes' && (
+          <>
+            <div className="controls">
+              <TheoryControls
+                root={root}
+                onRootChange={setRoot}
+                scaleId={scaleId}
+                onScaleChange={setScaleId}
+              />
+            </div>
+            <Fretboard fretCount={fretCount} highlights={highlights} />
+          </>
+        )}
 
-      {tab !== 'intervals' && (
-        <div className="controls">
-          {tab === 'notes' && (
-            <TheoryControls
-              root={root}
-              onRootChange={setRoot}
-              scaleId={scaleId}
-              onScaleChange={setScaleId}
-            />
-          )}
-          <LabelModeControl mode={mode} onModeChange={setMode} />
-          <FretCountControl fretCount={fretCount} onFretCountChange={changeFretCount} />
-        </div>
-      )}
-
-      {tab === 'notes' && <Fretboard fretCount={fretCount} highlights={highlights} />}
-
-      {tab === 'key' && (
-        <KeyExplorer
-          selection={keySelection}
-          onSelect={setKeySelection}
-          labelMode={mode}
-          fretCount={fretCount}
-        />
-      )}
-
-      {tab === 'practice' && <PracticePanel labelMode={mode} fretCount={fretCount} />}
-
-      {tab === 'recognition' && (
-        <TriadRecognition
-          labelMode={mode}
-          fretCount={fretCount}
-          mode={recognitionMode}
-          onModeChange={setRecognitionMode}
-          settings={recognitionSettings}
-          onSettingsChange={setRecognitionSettings}
-          score={recognitionScore}
-          onScoreChange={setRecognitionScore}
-        />
-      )}
-
-      {tab === 'triads' && <TriadExplorer labelMode={mode} fretCount={fretCount} />}
-
-      {tab === 'builder' && <ChordBuilder labelMode={mode} fretCount={fretCount} />}
-
-      {tab === 'intervals' && <IntervalPractice timer={intervalTimer} onTimerChange={setIntervalTimer} />}
-
-      {tab === 'voices' && (
-        <VoiceLeadingPanel
-          labelMode={mode}
-          fretCount={fretCount}
-          settings={voiceSettings}
-          onSettingsChange={setVoiceSettings}
-          score={voiceScore}
-          onScoreChange={setVoiceScore}
-        />
-      )}
-
-      {tab === 'chords' && (
-        <>
-          <p className="hint">
-            Haz clic en un traste para fijar una nota por cuerda. Haz clic a la izquierda de la
-            cejuela para alternar entre cuerda al aire, silenciada y sin definir.
-          </p>
-          <Fretboard
+        {tab === 'key' && (
+          <KeyExplorer
+            selection={keySelection}
+            onSelect={setKeySelection}
+            labelMode={mode}
             fretCount={fretCount}
-            highlights={chordHighlights}
-            openMarks={openMarks(voicing)}
-            onPositionClick={handlePositionClick}
           />
-          <ChordPanel
-            candidates={candidates}
-            soundingCount={soundingCount}
-            canClear={voicing.some((s) => s !== null)}
-            onClear={() => setVoicing(EMPTY_VOICING_STATE)}
+        )}
+
+        {tab === 'practice' && <PracticePanel labelMode={mode} fretCount={fretCount} />}
+
+        {tab === 'recognition' && (
+          <TriadRecognition
+            labelMode={mode}
+            fretCount={fretCount}
+            mode={recognitionMode}
+            onModeChange={setRecognitionMode}
+            settings={recognitionSettings}
+            onSettingsChange={setRecognitionSettings}
+            score={recognitionScore}
+            onScoreChange={setRecognitionScore}
           />
-        </>
-      )}
-    </main>
+        )}
+
+        {tab === 'triads' && <TriadExplorer labelMode={mode} fretCount={fretCount} />}
+
+        {tab === 'builder' && <ChordBuilder labelMode={mode} fretCount={fretCount} />}
+
+        {tab === 'intervals' && <IntervalPractice timer={intervalTimer} onTimerChange={setIntervalTimer} />}
+
+        {tab === 'voices' && (
+          <VoiceLeadingPanel
+            labelMode={mode}
+            fretCount={fretCount}
+            settings={voiceSettings}
+            onSettingsChange={setVoiceSettings}
+            score={voiceScore}
+            onScoreChange={setVoiceScore}
+          />
+        )}
+
+        {tab === 'chords' && (
+          <>
+            <p className="hint">
+              Haz clic en un traste para fijar una nota por cuerda. Haz clic a la izquierda de la
+              cejuela para alternar entre cuerda al aire, silenciada y sin definir.
+            </p>
+            <Fretboard
+              fretCount={fretCount}
+              highlights={chordHighlights}
+              openMarks={openMarks(voicing)}
+              onPositionClick={handlePositionClick}
+            />
+            <ChordPanel
+              candidates={candidates}
+              soundingCount={soundingCount}
+              canClear={voicing.some((s) => s !== null)}
+              onClear={() => setVoicing(EMPTY_VOICING_STATE)}
+            />
+          </>
+        )}
+      </main>
+    </div>
   );
 }

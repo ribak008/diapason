@@ -4,6 +4,12 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Visual redesign, stage 1 (`feat/visual-redesign`)
+
+- Sidebar navigation, button hierarchy, Inter font. A left sidebar replaces the tab row: the brand on top, the tabs grouped under "Explorar" and "Practicar" with small icons, and the "Etiquetas" and "Trastes" settings at the foot (segmented controls, shown only on the tabs that use them). Below 1000 px it collapses to icons; the tab names stay as accessible names.
+- "Explorador de tonalidad" is now "Tonalidad" and "Práctica" is now "Marcar tríadas".
+- Design tokens, the bundled Inter font (latin subset, no network), visible focus rings, reduced-motion support, and a primary / secondary / ghost button hierarchy with answer pills.
+
 ### Triad recognition (`feat/triad-recognition`)
 
 - New "Reconocer tríadas" tab (the ninth, right after "Práctica"): the opposite of Práctica. The app presents a closed triad on adjacent strings and you name its quality and inversion, by sight ("Ver"), by ear ("Escuchar") or both ("Ver y escuchar"). "Comprobar" says which part was right, reveals the triad on the fretboard with its full name, and "Escuchar de nuevo" and "Siguiente" follow.

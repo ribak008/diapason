@@ -85,7 +85,7 @@ describe('the interface is in Spanish', () => {
 
   it('has no English words in the key explorer, major and minor, with a chord chosen', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     expectNoEnglish(container, 'explorer, C major');
     fireEvent.click(getByLabelText('Grado V'));
     expectNoEnglish(container, 'explorer, degree V');
@@ -101,7 +101,7 @@ describe('the interface is in Spanish', () => {
 
   it('has no English words in any degree or idea of C major', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     const clicked = sweepDegrees(container, getByLabelText, [
       'Grado I',
       'Grado ii',
@@ -116,7 +116,7 @@ describe('the interface is in Spanish', () => {
 
   it('has no English words in any degree or idea of A minor', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     fireEvent.click(getByLabelText('A menor, sin alteraciones'));
     const clicked = sweepDegrees(container, getByLabelText, [
       'Grado i',
@@ -132,7 +132,7 @@ describe('the interface is in Spanish', () => {
 
   it('has no English words in any idea of F# major and D# minor, where raised roots fall back to plain names', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     fireEvent.click(getByLabelText('F# mayor, 6 sostenidos (también Gb mayor)'));
     const major = sweepDegrees(container, getByLabelText, [
       'Grado I',
@@ -170,7 +170,7 @@ function seeded(seed: number): () => number {
 describe('the practice tab is in Spanish', () => {
   it('has no English words in the tab inside the app', () => {
     const { container, getByRole } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+    fireEvent.click(getByRole('tab', { name: 'Marcar tríadas' }));
     expectNoEnglish(container, 'practice tab (hidden answer)');
     fireEvent.click(getByRole('button', { name: 'Mostrar respuesta' }));
     expectNoEnglish(container, 'practice tab (revealed)');
@@ -376,6 +376,7 @@ const OLD_ENGLISH = [
 
 const SPANISH = [
   'Volver a la tonalidad', 'Detector de acordes', 'Explorador de tonalidad', 'Grado V',
+  'Tonalidad', 'Marcar tríadas', 'Explorar', 'Practicar', 'Secciones',
   'Tiende a: I', 'Notas de Gaug', 'Cuerda 2 (B), traste 3', 'Borrar digitación', 'Nota raíz',
   'Una sola nota (sin escala)', 'G mayor, 1 sostenido', '¿Para qué sirven IV y V?',
   'Notas y escalas', 'Armonía de la tonalidad', 'Diapasón de guitarra', 'Círculo de quintas',

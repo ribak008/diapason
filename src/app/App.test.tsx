@@ -28,6 +28,32 @@ describe('App', () => {
     expect(getByRole('heading', { level: 1 }).textContent).toBe('Diappason');
   });
 
+  it('renders the sidebar instead of the tab row', () => {
+    const { container, getAllByRole, getByRole } = render(<App />);
+    expect(container.querySelector('.tabs')).toBeNull();
+    expect(getByRole('navigation', { name: 'Secciones' }).querySelector('[role="tablist"]')).not.toBeNull();
+    expect(getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Notas y escalas',
+      'Tonalidad',
+      'Tríadas',
+      'Constructor de acordes',
+      'Detector de acordes',
+      'Marcar tríadas',
+      'Reconocer tríadas',
+      'Intervalos',
+      'Conducción de voces',
+    ]);
+  });
+
+  it('shows the label setting only on the tabs that draw note labels', () => {
+    const { getByRole, queryByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
+    expect(queryByRole('radiogroup', { name: 'Etiquetas' })).toBeNull();
+    expect(queryByRole('radiogroup', { name: 'Trastes' })).not.toBeNull();
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    expect(queryByRole('radiogroup', { name: 'Etiquetas' })).not.toBeNull();
+  });
+
   it('defaults to 12 frets and switches to 24', () => {
     const { container } = render(<App />);
     expect(checkedOption('Trastes')).toBe('12');
@@ -148,7 +174,7 @@ describe('App', () => {
 
   it('opens the Key explorer and marks the seven notes of G major', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     fireEvent.click(getByLabelText('G mayor, 1 sostenido'));
     const labels = new Set(
       [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
@@ -162,7 +188,7 @@ describe('App', () => {
 
   it('selects E minor from the inner ring and shows G major as its relative', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     fireEvent.click(getByLabelText('E menor, 1 sostenido'));
     expect(container.querySelector('.key-name')?.textContent).toBe('E menor');
     expect(container.querySelector('.key-relative')?.textContent).toBe('G mayor');
@@ -170,16 +196,16 @@ describe('App', () => {
 
   it('keeps the explorer selection when switching tabs', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     fireEvent.click(getByLabelText('G mayor, 1 sostenido'));
     fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     expect(container.querySelector('.key-name')?.textContent).toBe('G mayor');
   });
 
   it('shares the label mode with the explorer tab', () => {
     const { container, getByRole } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     choose('Etiquetas', 'degrees');
     const labels = new Set(
       [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
@@ -191,7 +217,7 @@ describe('App', () => {
 
   it('draws an idea of the key from the Key explorer tab', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
-    fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
+    fireEvent.click(getByRole('tab', { name: 'Tonalidad' }));
     fireEvent.click(getByLabelText('Grado V'));
     fireEvent.click(getByRole('button', { name: 'Vaug Gaug' }));
     const labels = new Set(
@@ -206,7 +232,7 @@ describe('App', () => {
     const spy = vi.spyOn(Math, 'random').mockImplementation(() => values[i++ % values.length] as number);
     try {
       const { container, getByRole, getByLabelText } = render(<App />);
-      fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+      fireEvent.click(getByRole('tab', { name: 'Marcar tríadas' }));
       expect(container.querySelector('.practice-title')?.textContent).toBe('Cuerda 5, nota D');
       expect(container.querySelector('.practice-body')?.textContent).toBe(
         'Acorde mayor, posición fundamental',
@@ -229,7 +255,7 @@ describe('App', () => {
     const spy = vi.spyOn(Math, 'random').mockImplementation(() => values[i++ % values.length] as number);
     try {
       const { container, getByRole, getByLabelText } = render(<App />);
-      fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+      fireEvent.click(getByRole('tab', { name: 'Marcar tríadas' }));
       choose('Trastes', '24');
       // The same triad one octave higher: only a 24-fret board has it.
       for (const name of ['Cuerda 5 (A), traste 17', 'Cuerda 4 (D), traste 16', 'Cuerda 3 (G), traste 14']) {
@@ -245,18 +271,6 @@ describe('App', () => {
 });
 
 describe('App triad explorer', () => {
-  it('keeps "Tríadas" right after "Reconocer tríadas", after the four original tabs', () => {
-    const { getAllByRole } = render(<App />);
-    expect(getAllByRole('tab').map((tab) => tab.textContent).slice(0, 6)).toEqual([
-      'Notas y escalas',
-      'Detector de acordes',
-      'Explorador de tonalidad',
-      'Práctica',
-      'Reconocer tríadas',
-      'Tríadas',
-    ]);
-  });
-
   it('opens the explorer with the three inversions of C major and the shared label and fret controls', () => {
     const { container, getByRole, getByLabelText, queryByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
@@ -303,21 +317,6 @@ describe('App triad explorer', () => {
 });
 
 describe('App chord builder', () => {
-  it('keeps "Constructor de acordes" as the seventh tab, after "Tríadas"', () => {
-    const { getAllByRole } = render(<App />);
-    expect(getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-      'Notas y escalas',
-      'Detector de acordes',
-      'Explorador de tonalidad',
-      'Práctica',
-      'Reconocer tríadas',
-      'Tríadas',
-      'Constructor de acordes',
-      'Intervalos',
-      'Conducción de voces',
-    ]);
-  });
-
   it('opens the builder with C major and the shared label and fret controls', () => {
     const { container, getByRole, getByLabelText, queryByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Constructor de acordes' }));
@@ -387,15 +386,15 @@ describe('App interval practice', () => {
     expect(getByText('Repetir')).toBeTruthy();
     expect(getByText('Siguiente')).toBeTruthy();
     expect(container.querySelector('.interval-start')?.textContent).toMatch(/^Nota de partida: [A-G]/);
-    expect(container.querySelector('.controls')).toBeNull();
-    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelectorAll('[role="radiogroup"]')).toHaveLength(0);
+    expect(container.querySelector('main svg')).toBeNull();
   });
 
   it('brings the shared controls back when leaving the tab, and shows a prompt again on return', () => {
     const { container, getByRole } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
-    fireEvent.click(getByRole('tab', { name: 'Práctica' }));
-    expect(container.querySelector('.controls')).not.toBeNull();
+    fireEvent.click(getByRole('tab', { name: 'Marcar tríadas' }));
+    expect(container.querySelectorAll('[role="radiogroup"]')).toHaveLength(2);
     expect(container.querySelector('.interval-practice')).toBeNull();
     fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
     expect(container.querySelector('.interval-name')?.textContent).toBeTruthy();
@@ -406,7 +405,7 @@ describe('App interval practice', () => {
     fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
     fireEvent.click(getByLabelText('Temporizador'));
     fireEvent.change(getByLabelText('Segundos'), { target: { value: '20' } });
-    fireEvent.click(getByRole('tab', { name: 'Práctica' }));
+    fireEvent.click(getByRole('tab', { name: 'Marcar tríadas' }));
     fireEvent.click(getByRole('tab', { name: 'Intervalos' }));
     expect((getByLabelText('Temporizador') as HTMLInputElement).checked).toBe(true);
     expect((getByLabelText('Segundos') as HTMLInputElement).value).toBe('20');
@@ -414,21 +413,6 @@ describe('App interval practice', () => {
 });
 
 describe('App voice leading', () => {
-  it('keeps Conducción de voces as the last tab', () => {
-    const { getAllByRole } = render(<App />);
-    expect(getAllByRole('tab').map((t) => t.textContent)).toEqual([
-      'Notas y escalas',
-      'Detector de acordes',
-      'Explorador de tonalidad',
-      'Práctica',
-      'Reconocer tríadas',
-      'Tríadas',
-      'Constructor de acordes',
-      'Intervalos',
-      'Conducción de voces',
-    ]);
-  });
-
   it('shows the label and fret controls in Conducción de voces', () => {
     const { getByRole, getByLabelText, queryByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));

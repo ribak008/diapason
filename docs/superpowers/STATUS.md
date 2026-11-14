@@ -5,10 +5,11 @@ Purpose: let a fresh session (or the owner) continue without any chat history. R
 
 Documentation map: [README.md](../../README.md) (what the app is, quick start, conventions), [CHANGELOG.md](../../CHANGELOG.md) (what changed per version) and [docs/MAINTENANCE.md](../MAINTENANCE.md) (how to verify, extend, upgrade and release).
 
-## Where we stopped (2026-11-13)
+## Where we stopped (2026-11-14)
 
 Everything built so far is recorded in this file, in `CHANGELOG.md` and in the plans' Progress logs. To resume without chat history:
 
+- Stage 1 of the visual redesign (foundation: design tokens, Inter font, button hierarchy, segmented controls, grouped sidebar) is done on `feat/visual-redesign`, not merged into `main` and not pushed. Spec: `docs/superpowers/specs/2026-11-14-visual-redesign-design.md`; mockup: `design/mockup-v1.html`. Next: stage 2 (practice screens), then stage 3 (fretboard).
 - `main` holds `v0.3.0` plus the ninth tab, "Reconocer tríadas" (45 test files, 1118 tests), pushed to `origin`. `feat/triad-recognition` was fast-forward merged into `main` on 2026-11-13 and deleted; the tab is unreleased (no new tag or version bump; the version is still 0.3.0). Spec: `docs/superpowers/specs/2026-11-13-triad-recognition-design.md`.
 - The installer `Diappason_0.3.0_x64-setup.exe` (1.90 MiB) was rebuilt from that `main` on 2026-11-13 and includes "Reconocer tríadas"; it was not launched by an agent. The 2026-11-10 build is kept next to it as `Diappason_0.3.0_x64-setup.2026-11-10.bak.exe` (safe to delete once the new one works).
 - Next steps, in order: (0) the owner installs the rebuilt installer and tries "Reconocer tríadas" (by sight, by ear, and both; listen to the arpeggio) and decides "¿Qué tríada es?" vs "¿Qué acorde es?" (see the plan's Progress log); (1) the owner tries "Conducción de voces" (A.13: listen to the plucked sound), finishes the acceptance checks (A.11, A.12) and answers the open questions (section 9); (2) saved progress in Práctica (B.4); (3) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
