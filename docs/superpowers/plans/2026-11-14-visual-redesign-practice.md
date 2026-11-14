@@ -146,4 +146,21 @@ Layout: `PracticeHeader` (title "Intervalos", no score) → prompt card (unchang
 
 ## Progress log
 
-(empty)
+2026-11-14, executed subagent-driven on `feat/redesign-practice` (base `e05efaf`):
+
+- Task 1 (`314c101`): `PracticeHeader`, `FeedbackBanner`, `nextStreak`. Review approved.
+- Task 2 (`5ce52bf`): `usePracticeKeys` (also ignores `defaultPrevented` and auto-repeat events). Review approved.
+- Task 3 (`f4f65c7`): Reconocer tríadas layout, streak lifted to `App`, full shortcuts, result-marked pills. Review approved.
+- Task 4 (`36272c6`): Marcar tríadas layout, local streak, Enter/→. Review approved.
+- Task 5 (`db38d76`): Conducción de voces layout, banner strings, streak lifted to `App`. Review approved.
+- Task 6 (`40f51b8`): Intervalos layout (title only), Space/→, docs. Review approved.
+- Controller browser check: shortcuts, banners and pill marks work; no horizontal scroll at 900x600; found the page title smaller than the prompt and an empty banner box after a reveal.
+- Final whole-branch review (Opus): with fixes. Fix wave `0cc8611`: clicked buttons, pills, fretboard hit targets and sidebar tabs no longer take focus (so Enter/Space shortcuts work after a mouse click); title 1.75rem and prompts 1.6rem; empty banner hidden; `aria-keyshortcuts` everywhere; per-tone pop animations; `@property --ratio`; Space only bound when sound is on; docs corrected. 53 files / 1224 tests, tsc clean, build OK. Verified in the browser with real clicks then Enter.
+
+Rulings:
+- `usePracticeKeys` ignores `defaultPrevented` and auto-repeat events.
+- Mouse down on buttons, pills, fretboard hit targets and sidebar tabs does not move focus; keyboard Tab focus is unchanged.
+- Left for later: banners that mount already filled (screen-reader announcement), shortcut hint only on Reconocer tríadas.
+- Residual (owner decision pending): Segmented radios, voice-leading chord step buttons and the native mode radios still take focus on click, so Enter/Space are swallowed until the next click elsewhere.
+
+Deferred minors: streak bump relies on a re-render (`key={streak}` would be structural); hook assigns its ref during render; no tests for a filtered 1–5 mapping, Space without a player, Enter while locked, banner removal after Siguiente/Repetir, or Space restarting the countdown; `../core/streak` import order.
