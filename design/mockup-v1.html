@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diappason · Maqueta v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Design tokens: the app's current palette, refined, plus spacing, radius and motion scales. */
+  :root {
+    color-scheme: dark;
+    --bg: #0c111b;
+    --sidebar: #0f1522;
+    --panel: #161e2d;
+    --panel-2: #1c2638;
+    --raised: #222e44;
+    --text: #e8edf5;
+    --muted: #8f9db3;
+    --faint: #5d6a80;
+    --line: #2a3650;
+    --accent: #4cc2ff;
+    --accent-soft: rgba(76, 194, 255, 0.14);
+    --gold: #ffd24a;
+    --root: #ffb347;
+    --dot: #8ee0a1;
+    --ok: #4fd18b;
+    --ok-soft: rgba(79, 209, 139, 0.12);
+    --bad: #ff6b7a;
+    --bad-soft: rgba(255, 107, 122, 0.12);
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 16px;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --font: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .shell { display: grid; grid-template-columns: 240px 1fr; height: 100%; }
+
+  /* Sidebar navigation, grouped into Explore and Practice. */
+  .sidebar { background: var(--sidebar); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 20px 12px; gap: 4px; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), #7b8cff); display: grid; place-items: center; color: #0c111b; font-weight: 800; }
+  .group-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); padding: 16px 10px 6px; font-weight: 600; }
+  .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; background: transparent; border-radius: var(--radius-s); color: var(--muted); cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s; }
+  .nav-item svg { width: 18px; height: 18px; flex: none; }
+  .nav-item:hover { background: var(--panel); color: var(--text); }
+  .nav-item[aria-current='page'] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .sidebar-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+  .setting { display: grid; gap: 6px; padding: 0 10px; }
+  .setting span { font-size: 0.75rem; color: var(--faint); }
+
+  /* Segmented control, reused for display mode, labels and fret count. */
+  .segmented { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+  .segmented button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; color: var(--muted); cursor: pointer; font-size: 0.85rem; transition: background 0.15s, color 0.15s; }
+  .segmented button[aria-pressed='true'] { background: var(--raised); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .sidebar .segmented { display: flex; }
+  .sidebar .segmented button { flex: 1; padding: 6px 4px; }
+
+  main { overflow-y: auto; }
+  .page { max-width: 980px; margin: 0 auto; padding: 28px 36px 64px; display: none; }
+  .page.active { display: block; animation: fade 0.3s var(--ease); }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .eyebrow { font-size: 0.78rem; color: var(--accent); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+  h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 12px; font-size: 1.05rem; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 20px; }
+
+  /* Score: a progress ring plus streak instead of a plain text line. */
+  .score { display: flex; align-items: center; gap: 14px; }
+  .ring { width: 46px; height: 46px; }
+  .ring circle { fill: none; stroke-width: 5; }
+  .ring .track { stroke: var(--line); }
+  .ring .fill { stroke: var(--ok); stroke-linecap: round; transition: stroke-dashoffset 0.6s var(--ease); transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .score-text strong { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .score-text span { font-size: 0.8rem; color: var(--muted); }
+  .streak { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 179, 71, 0.12); color: var(--root); font-weight: 600; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .streak.bump { animation: bump 0.4s var(--ease); }
+  @keyframes bump { 50% { transform: scale(1.15); } }
+
+  /* Prompt card. */
+  .prompt { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .prompt h2 { font-size: 1.6rem; margin: 0; letter-spacing: -0.02em; }
+  .prompt p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .play { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; transition: border-color 0.15s, transform 0.1s; }
+  .play:hover { border-color: var(--accent); }
+  .play:active { transform: scale(0.97); }
+  .play svg { width: 16px; height: 16px; color: var(--accent); }
+
+  /* Fretboard. */
+  .board-wrap { padding: 18px 18px 10px; background: linear-gradient(180deg, #131a28, #111725); }
+  .board { width: 100%; height: auto; display: block; }
+  .board .note { transform-box: fill-box; transform-origin: center; animation: pop 0.35s var(--ease) both; }
+  @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* Answer options: pills with a clear selected state and a keyboard hint. */
+  .answers { display: grid; gap: 14px; margin: 18px 0; }
+  .answer-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .answer-row > span { width: 78px; font-size: 0.8rem; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; transition: all 0.15s var(--ease); }
+  .pill kbd { font-family: var(--font); font-size: 0.7rem; color: var(--faint); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; }
+  .pill:hover:not(:disabled) { border-color: var(--muted); transform: translateY(-1px); }
+  .pill[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .pill[aria-pressed='true'] kbd { color: var(--accent); border-color: var(--accent); }
+  .pill.right { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .pill.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .pill:disabled { cursor: default; }
+  .pill:disabled:not(.right):not(.wrong):not([aria-pressed='true']) { opacity: 0.45; }
+
+  /* Button hierarchy: one filled primary, outlined secondary, quiet ghost. */
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .btn { padding: 11px 20px; border-radius: var(--radius-s); border: 1px solid transparent; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s var(--ease); }
+  .btn kbd { font-family: var(--font); font-size: 0.7rem; opacity: 0.7; }
+  .btn-primary { background: var(--accent); color: #06121c; }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(76,194,255,.25); }
+  .btn-primary:disabled { background: var(--raised); color: var(--faint); cursor: default; }
+  .btn-secondary { background: transparent; border-color: var(--line); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--muted); }
+  .btn-ghost { background: transparent; color: var(--muted); padding: 11px 12px; }
+  .btn-ghost:hover { color: var(--text); }
+
+  /* Feedback banner. */
+  .feedback { margin-top: 16px; border-radius: var(--radius-m); padding: 14px 16px; display: none; gap: 12px; align-items: flex-start; border: 1px solid; }
+  .feedback.show { display: flex; animation: slide 0.35s var(--ease); }
+  .feedback.ok { background: var(--ok-soft); border-color: rgba(79,209,139,.4); }
+  .feedback.bad { background: var(--bad-soft); border-color: rgba(255,107,122,.4); }
+  .feedback.bad.shake { animation: slide 0.35s var(--ease), shake 0.4s 0.1s; }
+  .feedback .icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 800; color: #0c111b; }
+  .feedback.ok .icon { background: var(--ok); }
+  .feedback.bad .icon { background: var(--bad); }
+  .feedback strong { display: block; margin-bottom: 2px; }
+  .feedback p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .feedback .note { color: var(--text); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  @keyframes slide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  .hint { margin-top: 18px; font-size: 0.8rem; color: var(--faint); }
+
+  /* Home. */
+  .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .today { background: linear-gradient(135deg, rgba(76,194,255,.18), rgba(123,140,255,.10)); border-color: rgba(76,194,255,.35); }
+  .today h2 { font-size: 1.4rem; margin-bottom: 6px; }
+  .today p { color: var(--muted); margin: 0 0 18px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { background: var(--panel-2); border-radius: var(--radius-m); padding: 14px; }
+  .stat strong { font-size: 1.5rem; display: block; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 0.8rem; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .weak { display: grid; gap: 10px; }
+  .weak-row { display: grid; grid-template-columns: 1fr 120px 42px; gap: 12px; align-items: center; font-size: 0.9rem; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 3px; }
+  .weak-row b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quick button { text-align: left; padding: 14px; border-radius: var(--radius-m); background: var(--panel-2); border: 1px solid transparent; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+  .quick button:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .quick small { display: block; color: var(--muted); margin-top: 2px; }
+  .sample { font-size: 0.75rem; color: var(--faint); margin-top: 20px; }
+
+  .placeholder { text-align: center; padding: 80px 20px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar" aria-label="Secciones">
+    <div class="brand"><div class="brand-mark">D</div>Diappason</div>
+    <button class="nav-item" data-page="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+
+    <div class="group-label">Explorar</div>
+    <button class="nav-item" data-page="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="18" r="3"/><path d="M11 18V5l9-2v12"/><circle cx="17" cy="15" r="3"/></svg>Notas y escalas</button>
+    <button class="nav-item" data-page="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Tonalidad</button>
+    <button class="nav-item" data-page="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/></svg>Tríadas</button>
+    <button class="nav-item" data-page="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Constructor de acordes</button>
+    <button class="nav-item" data-page="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>Detector de acordes</button>
+
+    <div class="group-label">Practicar</div>
+    <button class="nav-item" data-page="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Marcar tríadas</button>
+    <button class="nav-item" data-page="recognize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Reconocer tríadas</button>
+    <button class="nav-item" data-page="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V6M20 18V10M4 12h16"/></svg>Intervalos</button>
+    <button class="nav-item" data-page="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c4 0 4-10 9-10s5 10 9 10"/></svg>Conducción de voces</button>
+
+    <div class="sidebar-foot">
+      <div class="setting"><span>Etiquetas</span>
+        <div class="segmented" data-group="labels"><button aria-pressed="true">Notas</button><button aria-pressed="false">Intervalos</button></div></div>
+      <div class="setting"><span>Trastes</span>
+        <div class="segmented" data-group="frets"><button aria-pressed="true">12</button><button aria-pressed="false">24</button></div></div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Home -->
+    <section class="page active" id="page-home">
+      <div class="page-head"><div><div class="eyebrow">Viernes 14 de noviembre</div><h1>¿Qué practicamos hoy?</h1></div></div>
+      <div class="hero">
+        <div class="card today">
+          <div class="eyebrow">Sesión de hoy · 5 min</div>
+          <h2>10 tríadas en las cuerdas 4-3-2</h2>
+          <p>Mezcla lo que más te cuesta: disminuidas y segundas inversiones.</p>
+          <button class="btn btn-primary" data-go="recognize">Empezar sesión <kbd>↵</kbd></button>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>🔥 6</strong><span>días seguidos</span></div>
+          <div class="stat"><strong>82%</strong><span>aciertos esta semana</span></div>
+          <div class="stat"><strong>143</strong><span>tríadas respondidas</span></div>
+          <div class="stat"><strong>4 / 4</strong><span>grupos de cuerdas</span></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Dónde fallas más</h2>
+          <div class="weak">
+            <div class="weak-row"><span>Disminuido · 2.ª inversión</span><div class="bar"><i style="width:48%;background:var(--bad)"></i></div><b>48%</b></div>
+            <div class="weak-row"><span>Menor · 1.ª inversión</span><div class="bar"><i style="width:63%;background:var(--root)"></i></div><b>63%</b></div>
+            <div class="weak-row"><span>Cuerdas 3-2-1</span><div class="bar"><i style="width:71%;background:var(--root)"></i></div><b>71%</b></div>
+            <div class="weak-row"><span>Mayor · fundamental</span><div class="bar"><i style="width:94%;background:var(--ok)"></i></div><b>94%</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Seguir donde quedaste</h2>
+          <div class="quick">
+            <button data-go="recognize"><b>Reconocer tríadas</b><small>Ver y escuchar · ayer</small></button>
+            <button data-page-link="other"><b>Conducción de voces</b><small>ii°–V–i · hace 2 días</small></button>
+            <button data-page-link="other"><b>Tonalidad</b><small>F# menor</small></button>
+            <button data-page-link="other"><b>Intervalos</b><small>Con temporizador</small></button>
+          </div>
+        </div>
+      </div>
+      <p class="sample">Datos de ejemplo: el inicio real necesita guardar el progreso (pendiente B.4).</p>
+    </section>
+
+    <!-- Unified practice layout, shown on "Reconocer tríadas" -->
+    <section class="page" id="page-recognize">
+      <div class="page-head">
+        <div><div class="eyebrow">Practicar</div><h1>Reconocer tríadas</h1></div>
+        <div class="score">
+          <span class="streak" id="streak">🔥 0</span>
+          <svg class="ring" viewBox="0 0 46 46"><circle class="track" cx="23" cy="23" r="19"/><circle class="fill" id="ring" cx="23" cy="23" r="19" stroke-dasharray="119.4" stroke-dashoffset="119.4"/></svg>
+          <div class="score-text"><strong id="score">0 de 0</strong><span>aciertos</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="prompt" style="padding:20px 20px 0">
+          <div><h2>¿Qué tríada es?</h2><p id="round-info">Ronda 1 de 5 · Cuerdas 3-2-1</p></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="segmented" data-group="mode"><button aria-pressed="false">Ver</button><button aria-pressed="false">Escuchar</button><button aria-pressed="true">Ver y escuchar</button></div>
+            <button class="play" id="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Escuchar <kbd style="font-size:.7rem;color:var(--faint)">Espacio</kbd></button>
+          </div>
+        </div>
+        <div class="board-wrap"><svg class="board" id="board" viewBox="0 0 940 210" role="img" aria-label="Diapasón"></svg></div>
+      </div>
+
+      <div class="answers">
+        <div class="answer-row" id="qualities"><span>Tipo</span></div>
+        <div class="answer-row" id="inversions"><span>Inversión</span></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="check" disabled>Comprobar <kbd>↵</kbd></button>
+        <button class="btn btn-secondary" id="next">Siguiente <kbd>→</kbd></button>
+        <button class="btn btn-ghost" id="reset">Reiniciar</button>
+      </div>
+
+      <div class="feedback" id="feedback" role="status"></div>
+      <p class="hint">Atajos: 1–5 elige el tipo · Q W E la inversión · Enter comprueba · → siguiente · Espacio escucha.</p>
+    </section>
+
+    <section class="page" id="page-other">
+      <div class="placeholder card"><h2>Esta sección no está en la maqueta</h2><p>La maqueta muestra <b>Inicio</b> y <b>Reconocer tríadas</b>. El resto de las pestañas tomarían el mismo estilo.</p></div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // --- Navigation ---
+  const pages = { home: 'page-home', recognize: 'page-recognize', other: 'page-other' };
+  function go(page, navButton) {
+    document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === pages[page]));
+    document.querySelectorAll('.nav-item').forEach((b) => b.removeAttribute('aria-current'));
+    const target = navButton || document.querySelector(`.nav-item[data-page="${page}"]`);
+    if (target) target.setAttribute('aria-current', 'page');
+  }
+  document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => go(b.dataset.page, b)));
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+  document.querySelectorAll('[data-page-link]').forEach((b) => b.addEventListener('click', () => go('other')));
+  document.querySelectorAll('.segmented').forEach((group) =>
+    group.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      group.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    })));
+
+  // --- Music data: standard tuning, string 1 is the thinnest (high E) ---
+  const OPEN_MIDI = { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 };
+  const QUALITIES = [['maj', 'Mayor'], ['min', 'Menor'], ['dim', 'Disminuido'], ['aug', 'Aumentado'], ['majb5', 'Mayor con 5.ª bemol']];
+  const INVERSIONS = [['root', 'Posición fundamental'], ['first', 'Primera inversión'], ['second', 'Segunda inversión']];
+  const ROUNDS = [
+    { root: 'C', quality: 'maj', inversion: 'root', set: '3-2-1', notes: [[3, 5, 'C', true], [2, 5, 'E'], [1, 3, 'G']] },
+    { root: 'A', quality: 'min', inversion: 'first', set: '4-3-2', notes: [[4, 10, 'C'], [3, 9, 'E'], [2, 10, 'A', true]] },
+    { root: 'B', quality: 'dim', inversion: 'second', set: '5-4-3', notes: [[5, 8, 'F'], [4, 9, 'B', true], [3, 7, 'D']] },
+    { root: 'C', quality: 'aug', inversion: 'root', set: '6-5-4', notes: [[6, 8, 'C', true], [5, 7, 'E'], [4, 6, 'G#']], twins: ['E', 'Ab'] },
+    { root: 'G', quality: 'maj', inversion: 'first', set: '3-2-1', notes: [[3, 4, 'B'], [2, 3, 'D'], [1, 3, 'G', true]] },
+  ];
+
+  // --- Fretboard drawing: real fret spacing, nut, wound strings, lightning-bolt markers ---
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 940, H = 210, LEFT = 30, RIGHT = 920, TOP = 20, BOTTOM = 170, FRETS = 12;
+  const fretX = (f) => LEFT + (RIGHT - LEFT) * (1 - Math.pow(2, -f / 12)) * 2;
+  const stringY = (s) => TOP + ((s - 1) * (BOTTOM - TOP)) / 5;
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.appendChild(n); return n; };
+  const bolt = (cx, cy, parent) => el('path', { d: `M${cx + 2} ${cy - 9} L${cx - 5} ${cy + 1} L${cx} ${cy + 1} L${cx - 2} ${cy + 9} L${cx + 5} ${cy - 1} L${cx} ${cy - 1} Z`, fill: '#56637a' }, parent);
+
+  function drawBoard(round, reveal) {
+    const svg = document.getElementById('board');
+    svg.innerHTML = '';
+    const defs = el('defs', {}, svg);
+    const wood = el('linearGradient', { id: 'wood', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    el('stop', { offset: 0, 'stop-color': '#1d2433' }, wood);
+    el('stop', { offset: 1, 'stop-color': '#171d2a' }, wood);
+    el('rect', { x: LEFT, y: TOP - 8, width: RIGHT - LEFT, height: BOTTOM - TOP + 16, rx: 4, fill: 'url(#wood)' }, svg);
+    for (const f of [3, 5, 7, 9]) bolt((fretX(f - 1) + fretX(f)) / 2, (stringY(3) + stringY(4)) / 2, svg);
+    bolt((fretX(11) + fretX(12)) / 2, (stringY(2) + stringY(3)) / 2, svg);
+    bolt((fretX(11) + fretX(12)) / 2, (stringY(4) + stringY(5)) / 2, svg);
+    for (let f = 1; f <= FRETS; f++) {
+      el('line', { x1: fretX(f), x2: fretX(f), y1: TOP - 8, y2: BOTTOM + 8, stroke: f === 12 ? '#8d9ab0' : '#4a5873', 'stroke-width': f === 12 ? 3 : 2 }, svg);
+      const label = el('text', { x: (fretX(f - 1) + fretX(f)) / 2, y: BOTTOM + 30, 'text-anchor': 'middle', 'font-size': 12, fill: f === 12 ? '#c4cede' : '#5d6a80', 'font-weight': f === 12 ? 700 : 500, 'font-family': 'Inter, sans-serif' }, svg);
+      label.textContent = f;
+    }
+    el('rect', { x: LEFT - 6, y: TOP - 8, width: 7, height: BOTTOM - TOP + 16, rx: 2, fill: '#e8e2d0' }, svg);
+    for (let s = 1; s <= 6; s++) el('line', { x1: LEFT, x2: RIGHT, y1: stringY(s), y2: stringY(s), stroke: s >= 4 ? '#b8a98a' : '#c9d2e0', 'stroke-width': 0.8 + (s - 1) * 0.45, opacity: 0.9 }, svg);
+    if (state.mode === 'hear' && !reveal) return;
+    round.notes.forEach(([s, f, name, isRoot], i) => {
+      const g = el('g', { class: 'note', style: `animation-delay:${i * 70}ms` }, svg);
+      const cx = (fretX(f - 1) + fretX(f)) / 2, cy = stringY(s);
+      const fill = reveal ? (isRoot ? 'var(--root)' : 'var(--dot)') : '#9fb0c8';
+      el('circle', { cx, cy, r: 13, fill, stroke: '#0c111b', 'stroke-width': 2 }, g);
+      if (reveal) { const t = el('text', { x: cx, y: cy + 4.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#0c111b', 'font-family': 'Inter, sans-serif' }, g); t.textContent = name; }
+    });
+  }
+
+  // --- Sound: a short plucked tone per note, then the block chord ---
+  let audio;
+  function pluck(midi, when, length = 1.4) {
+    audio = audio || new AudioContext();
+    const t = audio.currentTime + when, freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const osc = audio.createOscillator(), gain = audio.createGain(), filter = audio.createBiquadFilter();
+    osc.type = 'triangle'; osc.frequency.value = freq;
+    filter.type = 'lowpass'; filter.frequency.setValueAtTime(freq * 6, t); filter.frequency.exponentialRampToValueAtTime(freq * 1.5, t + length);
+    gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(0.22, t + 0.01); gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(filter).connect(gain).connect(audio.destination); osc.start(t); osc.stop(t + length + 0.05);
+  }
+  function playRound() {
+    if (state.mode === 'see') return;
+    const midis = currentRound().notes.map(([s, f]) => OPEN_MIDI[s] + f).sort((a, b) => a - b);
+    midis.forEach((m) => pluck(m, 0, 1.6));
+    midis.forEach((m, i) => pluck(m, 1.2 + i * 0.4, 1));
+  }
+
+  // --- Practice state ---
+  const state = { index: 0, quality: null, inversion: null, checked: false, correct: 0, attempts: 0, streak: 0, mode: 'both' };
+  const currentRound = () => ROUNDS[state.index % ROUNDS.length];
+  const nameOf = (list, key) => list.find(([k]) => k === key)[1];
+
+  function buildPills(containerId, list, key, keys) {
+    const row = document.getElementById(containerId);
+    row.querySelectorAll('.pill').forEach((p) => p.remove());
+    list.forEach(([value, label], i) => {
+      const b = document.createElement('button');
+      b.className = 'pill'; b.dataset.value = value; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = `${label} <kbd>${keys[i]}</kbd>`;
+      b.addEventListener('click', () => choose(key, value));
+      row.appendChild(b);
+    });
+  }
+  function choose(key, value) {
+    if (state.checked) return;
+    state[key] = value;
+    const row = document.getElementById(key === 'quality' ? 'qualities' : 'inversions');
+    row.querySelectorAll('.pill').forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.value === value)));
+    document.getElementById('check').disabled = !(state.quality && state.inversion);
+  }
+
+  function check() {
+    if (state.checked || !state.quality || !state.inversion) return;
+    const r = currentRound();
+    const qualityOk = state.quality === r.quality;
+    const inversionOk = (qualityOk && r.quality === 'aug') || state.inversion === r.inversion;
+    const ok = qualityOk && inversionOk;
+    state.checked = true; state.attempts++; if (ok) { state.correct++; state.streak++; } else state.streak = 0;
+    markPills('qualities', state.quality, qualityOk, r.quality);
+    markPills('inversions', state.inversion, inversionOk, r.quality === 'aug' ? state.inversion : r.inversion);
+    drawBoard(r, true);
+    const answer = `Es ${r.root} ${nameOf(QUALITIES, r.quality).toLowerCase()}, ${nameOf(INVERSIONS, r.inversion).toLowerCase()}.`;
+    const fb = document.getElementById('feedback');
+    const parts = [];
+    if (!ok) parts.push(`Tipo: ${qualityOk ? 'correcto' : 'incorrecto'} · Inversión: ${inversionOk ? 'correcta' : 'incorrecta'}`);
+    const note = r.twins ? `<p class="note">Las tríadas aumentadas son simétricas: esta misma forma también es ${r.twins[0]} aumentado y ${r.twins[1]} aumentado, por eso cualquier inversión es válida.</p>` : '';
+    fb.className = `feedback show ${ok ? 'ok' : 'bad shake'}`;
+    fb.innerHTML = `<div class="icon">${ok ? '✓' : '✕'}</div><div><strong>${ok ? '¡Correcto!' : qualityOk || inversionOk ? 'Casi.' : 'No es correcto.'} ${answer}</strong>${parts.map((p) => `<p>${p}</p>`).join('')}${note}</div>`;
+    document.getElementById('check').disabled = true;
+    updateScore();
+  }
+  function markPills(rowId, chosen, ok, rightValue) {
+    document.querySelectorAll(`#${rowId} .pill`).forEach((p) => {
+      p.disabled = true; p.setAttribute('aria-pressed', 'false');
+      if (p.dataset.value === chosen) p.classList.add(ok ? 'right' : 'wrong');
+      if (!ok && p.dataset.value === rightValue) p.classList.add('right');
+    });
+  }
+  function updateScore() {
+    document.getElementById('score').textContent = `${state.correct} de ${state.attempts}`;
+    const ratio = state.attempts ? state.correct / state.attempts : 0;
+    document.getElementById('ring').style.strokeDashoffset = 119.4 * (1 - ratio);
+    const streak = document.getElementById('streak');
+    streak.textContent = `🔥 ${state.streak}`;
+    streak.classList.remove('bump'); void streak.offsetWidth; if (state.streak) streak.classList.add('bump');
+  }
+  function newRound(advance = true) {
+    if (advance && state.checked) state.index++;
+    state.quality = null; state.inversion = null; state.checked = false;
+    buildPills('qualities', QUALITIES, 'quality', ['1', '2', '3', '4', '5']);
+    buildPills('inversions', INVERSIONS, 'inversion', ['Q', 'W', 'E']);
+    document.getElementById('check').disabled = true;
+    document.getElementById('feedback').className = 'feedback';
+    const r = currentRound();
+    document.getElementById('round-info').textContent = `Ronda ${(state.index % ROUNDS.length) + 1} de ${ROUNDS.length} · Cuerdas ${r.set}`;
+    drawBoard(r, false);
+  }
+
+  document.getElementById('check').addEventListener('click', check);
+  document.getElementById('next').addEventListener('click', () => { state.checked = true; newRound(); playRound(); });
+  document.getElementById('reset').addEventListener('click', () => { Object.assign(state, { index: 0, correct: 0, attempts: 0, streak: 0, checked: false }); updateScore(); newRound(false); });
+  document.getElementById('play').addEventListener('click', playRound);
+  document.querySelectorAll('[data-group="mode"] button').forEach((b, i) => b.addEventListener('click', () => {
+    state.mode = ['see', 'hear', 'both'][i];
+    document.getElementById('play').style.visibility = state.mode === 'see' ? 'hidden' : 'visible';
+    drawBoard(currentRound(), state.checked);
+  }));
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('page-recognize').classList.contains('active') || e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if ('12345'.includes(k) && k.length === 1) choose('quality', QUALITIES[+k - 1][0]);
+    else if ('qwe'.includes(k) && k.length === 1) choose('inversion', INVERSIONS['qwe'.indexOf(k)][0]);
+    else if (k === 'enter') check();
+    else if (k === 'arrowright') { state.checked = true; newRound(); playRound(); }
+    else if (k === ' ') { e.preventDefault(); playRound(); }
+  });
+
+  newRound(false);
+</script>
+</body>
+</html>
