@@ -4,6 +4,11 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Visual redesign, stage 2 (`feat/redesign-practice`)
+
+- Shared practice layout: the four practice tabs now share a header with the title, a score ring and a streak chip, then the prompt, a feedback banner and the actions.
+- Keyboard shortcuts on the practice tabs (see the README): `Enter` to check, `→` for next, `Space` to replay or repeat, and `1`–`5` and `Q` `W` `E` in "Reconocer tríadas". They are ignored while typing in a field.
+
 ### Visual redesign, stage 1 (`feat/visual-redesign`)
 
 - Sidebar navigation, button hierarchy, Inter font. A left sidebar replaces the tab row: the brand on top, the tabs grouped under "Explorar" and "Practicar" with small icons, and the "Etiquetas" and "Trastes" settings at the foot (segmented controls, shown only on the tabs that use them). Below 1000 px it narrows to about 180 px; names and options stay readable and it fits a 600 px tall window.

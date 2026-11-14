@@ -21,6 +21,15 @@ A sidebar on the left groups the nine tabs under "Explorar" and "Practicar", eac
 - **Intervalos**: ear and name training with no fretboard; a random start note and ascending interval are shown and played (Web Audio), with "Repetir" and "Siguiente", plus an optional countdown that moves to the next interval by itself.
 - **Conducción de voces**: a random progression (for example I–IV–V–I) is shown with a string set and the first chord's inversion; you mark each chord as a closed triad on three adjacent strings so every voice moves as little as possible. "Comprobar progresión" tells you which changes were the closest, shows the moves on the fretboard and plays your progression and the recommended one (plucked-string sound). "Repetir progresión", "Siguiente" and a "Grupo de cuerdas" setting are included.
 
+### Keyboard shortcuts
+
+Every practice tab shares the same layout (title, score and streak, prompt, feedback banner, actions) and these shortcuts. They are ignored while you type in a field.
+
+- **Reconocer tríadas**: `1`–`5` choose the quality, `Q` `W` `E` choose the inversion, `Enter` checks, `→` goes to the next triad, `Space` plays it again.
+- **Marcar tríadas**: `Enter` checks, `→` goes to the next prompt.
+- **Conducción de voces**: `Enter` checks the progression, `→` goes to the next one.
+- **Intervalos**: `→` goes to the next interval, `Space` repeats it.
+
 ## Quick start
 
 ```

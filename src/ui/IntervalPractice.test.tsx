@@ -53,6 +53,37 @@ describe('IntervalPractice', () => {
     expect(text(container, '.interval-name')).toBe('Segunda menor');
   });
 
+  it('shows the tab title as a heading', () => {
+    const { getByRole } = renderTab();
+    expect(getByRole('heading', { name: 'Intervalos' })).toBeTruthy();
+  });
+
+  it('Siguiente is the primary action', () => {
+    const { getByText } = renderTab();
+    expect(getByText('Siguiente').className).toContain('btn-primary');
+    expect(getByText('Repetir').className).toContain('btn-secondary');
+  });
+
+  it('ArrowRight moves on and Space repeats', () => {
+    const { container, fake } = renderTab();
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    expect(text(container, '.interval-name')).toBe('Segunda mayor');
+    expect(fake.pairs).toHaveLength(2);
+    fireEvent.keyDown(document.body, { key: ' ' });
+    expect(text(container, '.interval-name')).toBe('Segunda mayor');
+    expect(fake.pairs).toHaveLength(3);
+    expect(fake.pairs[2]).toEqual(fake.pairs[1]);
+  });
+
+  it('typing in Segundos triggers no shortcut', () => {
+    const { container, fake, getByLabelText } = renderTab();
+    const field = getByLabelText('Segundos');
+    fireEvent.keyDown(field, { key: 'ArrowRight' });
+    fireEvent.keyDown(field, { key: ' ' });
+    expect(fake.pairs).toHaveLength(1);
+    expect(text(container, '.interval-name')).toBe('Segunda menor');
+  });
+
   it('plays the start and the arrival notes on entering', () => {
     const { fake } = renderTab();
     expect(fake.pairs).toEqual([[midiToFrequency(52), midiToFrequency(53)]]);

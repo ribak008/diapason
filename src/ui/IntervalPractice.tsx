@@ -15,6 +15,8 @@ import { NotePlayer, createWebAudioPlayer } from './audioPlayer';
 import { INTERVAL_NAMES } from './intervalText';
 import { capitalize } from './practiceText';
 import { Button } from './Button';
+import { PracticeHeader } from './PracticeHeader';
+import { usePracticeKeys } from './usePracticeKeys';
 
 interface Props {
   random?: () => number;
@@ -73,6 +75,8 @@ export function IntervalPractice({ random = Math.random, createPlayer = createWe
     return () => clearInterval(id);
   }, [timer.enabled, timer.seconds, prompt, runId]);
 
+  usePracticeKeys({ arrowright: next, ' ': repeat });
+
   const changeSeconds = (value: string) => {
     setDraft(value);
     const seconds = Number(value);
@@ -89,16 +93,15 @@ export function IntervalPractice({ random = Math.random, createPlayer = createWe
 
   return (
     <section className="interval-practice" aria-label="Práctica de intervalos">
+      <PracticeHeader title="Intervalos" />
       <div className="practice-prompt">
         <p className="interval-start">Nota de partida: {preferredNoteName(startPitchClass(prompt))}</p>
         <p className="interval-name">{capitalize(INTERVAL_NAMES[prompt.semitones] as string)}</p>
         {timer.enabled && <p className="interval-countdown">Tiempo: {remaining} s</p>}
       </div>
       <div className="practice-actions">
-        <Button onClick={repeat}>
-          Repetir
-        </Button>
-        <Button onClick={next}>
+        <Button onClick={repeat}>Repetir</Button>
+        <Button variant="primary" onClick={next}>
           Siguiente
         </Button>
       </div>
