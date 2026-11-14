@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -20,6 +20,7 @@ export function Segmented<T extends string>({
   value,
   onChange,
 }: SegmentedProps<T>): React.JSX.Element {
+  const captionId = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   const onKeyDown = (event: React.KeyboardEvent, index: number) => {
@@ -32,26 +33,31 @@ export function Segmented<T extends string>({
   };
 
   return (
-    <div className="segmented" role="radiogroup" aria-label={label}>
-      {options.map((option, index) => {
-        const checked = option.value === value;
-        return (
-          <button
-            key={option.value}
-            ref={(el) => {
-              buttons.current[index] = el;
-            }}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            tabIndex={checked ? 0 : -1}
-            onClick={() => onChange(option.value)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-          >
-            {option.label}
-          </button>
-        );
-      })}
+    <div className="control">
+      <span className="control-caption" id={captionId}>
+        {label}
+      </span>
+      <div className="segmented" role="radiogroup" aria-labelledby={captionId}>
+        {options.map((option, index) => {
+          const checked = option.value === value;
+          return (
+            <button
+              key={option.value}
+              ref={(el) => {
+                buttons.current[index] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              tabIndex={checked ? 0 : -1}
+              onClick={() => onChange(option.value)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -54,4 +54,14 @@ describe('Segmented', () => {
     fireEvent.keyDown(getByRole('radio', { name: 'Tres' }), { key: 'ArrowUp' });
     expect(onChange).toHaveBeenLastCalledWith('b');
   });
+
+  it('shows the label as a visible caption that names the radiogroup', () => {
+    const { getByText, getByRole } = render(
+      <Segmented label="Cosas" options={OPTIONS} value="a" onChange={() => {}} />,
+    );
+    const caption = getByText('Cosas');
+    expect(caption.tagName).toBe('SPAN');
+    expect(getByRole('radiogroup').getAttribute('aria-labelledby')).toBe(caption.id);
+    expect(getByRole('radiogroup', { name: 'Cosas' })).toBeTruthy();
+  });
 });

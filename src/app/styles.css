@@ -74,7 +74,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .controls { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
 .control { display: flex; flex-direction: column; gap: 4px; }
-.control label { color: var(--muted); font-size: 0.85rem; }
+.control label, .control-caption { color: var(--muted); font-size: 0.85rem; }
 .control select {
   background: var(--panel); color: var(--text); border: 1px solid var(--line);
   border-radius: 6px; padding: 6px 8px; font: inherit;
