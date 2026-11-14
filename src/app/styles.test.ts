@@ -1,5 +1,6 @@
 import indexHtml from '../../index.html?raw';
 import mainText from '../main.tsx?raw';
+// Relies on test.css.include in vite.config.ts: Vitest blanks CSS imports (including ?raw) otherwise.
 const modules = import.meta.glob('./styles.css', { query: '?raw', import: 'default', eager: true });
 import { describe, expect, it } from 'vitest';
 
@@ -25,8 +26,8 @@ describe('design tokens and global styles', () => {
   });
 
   it('bundles the font locally', () => {
-    expect(mainText).toContain('@fontsource/inter/400.css');
-    expect(mainText).toContain('@fontsource/inter/700.css');
+    expect(mainText).toContain('@fontsource/inter/latin-400.css');
+    expect(mainText).toContain('@fontsource/inter/latin-700.css');
     for (const text of [stylesText, mainText, indexHtml]) expect(text).not.toContain('fonts.googleapis.com');
   });
 
