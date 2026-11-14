@@ -9,6 +9,9 @@ export const LISTEN_MINE = 'Escuchar la mía';
 export const LISTEN_RECOMMENDED = 'Escuchar la recomendada';
 export const RECOMMENDED_TAG = 'La más cercana';
 
+export const RESULT_CORRECT = '¡Correcto! Cada voz fue a la nota más cercana.';
+export const RESULT_INCORRECT = 'Algunas voces pueden moverse menos. Revisa los cambios de abajo.';
+
 export const CHANGES_HINT = 'Haz clic en un cambio para verlo en el diapasón.';
 
 export const VOICE_LEADING_REMINDER =

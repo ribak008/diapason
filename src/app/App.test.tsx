@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, generatePrompt } from '../core/practice';
+import { C_MAJOR_PROMPT_DRAWS, CORRECT_MARKS, drawsThen, lcg } from '../test/voiceLeadingFixtures';
 import { INVERSION_NAMES, QUALITY_NAMES, capitalize } from '../ui/practiceText';
 import { App } from './App';
 
@@ -452,6 +453,30 @@ describe('App voice leading', () => {
     fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
     fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
     expect(container.querySelector('.practice-score')?.textContent).toBe(score);
+  });
+
+  it('keeps the streak across tab changes', () => {
+    vi.spyOn(Math, 'random').mockImplementation(drawsThen(C_MAJOR_PROMPT_DRAWS, lcg(3)));
+    try {
+      const { container, getByRole, getByLabelText } = render(<App />);
+      fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
+      fireEvent.click(getByRole('radio', { name: '24' }));
+      const steps = Array.from(container.querySelectorAll<HTMLButtonElement>('.voice-step'));
+      steps.forEach((step, index) => {
+        fireEvent.click(step);
+        const [a, b, c] = CORRECT_MARKS[index]!;
+        fireEvent.click(getByLabelText(`Cuerda 3 (G), traste ${a}`));
+        fireEvent.click(getByLabelText(`Cuerda 2 (B), traste ${b}`));
+        fireEvent.click(getByLabelText(`Cuerda 1 (E), traste ${c}`));
+      });
+      fireEvent.click(getByRole('button', { name: 'Comprobar progresión' }));
+      expect(container.querySelector('.streak')?.textContent).toBe('Racha: 1');
+      fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+      fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
+      expect(container.querySelector('.streak')?.textContent).toBe('Racha: 1');
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });
 

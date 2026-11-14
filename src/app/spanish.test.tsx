@@ -321,6 +321,8 @@ describe('the voice-leading tab is in Spanish', () => {
         onSettingsChange={() => {}}
         score={{ correct: 0, total: 0 }}
         onScoreChange={() => {}}
+        streak={0}
+        onStreakChange={() => {}}
         random={seeded(11)}
         createPlayer={() => null}
       />,

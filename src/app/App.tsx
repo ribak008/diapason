@@ -37,6 +37,7 @@ export function App() {
   const [intervalTimer, setIntervalTimer] = useState<IntervalTimerSettings>(DEFAULT_TIMER);
   const [voiceSettings, setVoiceSettings] = useState<VoiceLeadingSettings>(DEFAULT_VOICE_LEADING_SETTINGS);
   const [voiceScore, setVoiceScore] = useState<VoiceLeadingScore>(EMPTY_VOICE_LEADING_SCORE);
+  const [voiceStreak, setVoiceStreak] = useState(0);
   const [recognitionMode, setRecognitionMode] = useState<RecognitionMode>('both');
   const [recognitionSettings, setRecognitionSettings] = useState<PracticeSettings>(DEFAULT_SETTINGS);
   const [recognitionScore, setRecognitionScore] = useState<RecognitionScore>(EMPTY_SCORE);
@@ -143,6 +144,8 @@ export function App() {
             onSettingsChange={setVoiceSettings}
             score={voiceScore}
             onScoreChange={setVoiceScore}
+            streak={voiceStreak}
+            onStreakChange={setVoiceStreak}
           />
         )}
 

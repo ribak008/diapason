@@ -26,6 +26,8 @@ import {
   LISTEN_MINE,
   LISTEN_RECOMMENDED,
   REPEAT_PROGRESSION,
+  RESULT_CORRECT,
+  RESULT_INCORRECT,
   type StepState,
   VOICE_LEADING_REMINDER,
   boardLegend,
@@ -38,6 +40,10 @@ import {
   stringSetLine,
 } from './voiceLeadingText';
 import { Button, Pill } from './Button';
+import { FeedbackBanner } from './FeedbackBanner';
+import { PracticeHeader } from './PracticeHeader';
+import { usePracticeKeys } from './usePracticeKeys';
+import { nextStreak } from '../core/streak';
 
 export interface VoiceLeadingScore {
   readonly correct: number;
@@ -53,6 +59,8 @@ export interface VoiceLeadingPanelProps {
   onSettingsChange: (settings: VoiceLeadingSettings) => void;
   score: VoiceLeadingScore;
   onScoreChange: (score: VoiceLeadingScore) => void;
+  streak: number;
+  onStreakChange: (streak: number) => void;
   /** Random source in [0, 1); injectable so tests can fix the prompts. */
   random?: () => number;
   /** Builds the chord player; may return null when there is no audio. */
@@ -69,6 +77,8 @@ export function VoiceLeadingPanel({
   onSettingsChange,
   score,
   onScoreChange,
+  streak,
+  onStreakChange,
   random = Math.random,
   createPlayer = createPluckPlayer,
 }: VoiceLeadingPanelProps) {
@@ -142,11 +152,13 @@ export function VoiceLeadingPanel({
     judged.recommendedChain.map((shape) => chordFrequencies(shape.positions));
 
   const checkProgression = () => {
+    if (result || !marks.every(isComplete)) return;
     const judged = judgeProgression(prompt, marks, fretCount);
     setResult(judged);
     setSelected(null);
     if (!counted) {
       onScoreChange({ correct: score.correct + (judged.correct ? 1 : 0), total: score.total + 1 });
+      onStreakChange(nextStreak(streak, judged.correct));
       setCounted(true);
     }
     const mine = ownerChords();
@@ -174,9 +186,15 @@ export function VoiceLeadingPanel({
     ? changeView(prompt, marks, shownChange, labelMode, result!.chords[shownChange.index] !== undefined)
     : markingView(prompt, marks, active, result ? { mode: labelMode } : null);
   const allComplete = marks.every(isComplete);
+  usePracticeKeys({ enter: checkProgression, arrowright: next });
 
   return (
     <section className="voice-leading" aria-label="Conducción de voces">
+      <PracticeHeader
+        title="Conducción de voces"
+        score={{ correct: score.correct, total: score.total }}
+        streak={streak}
+      />
       <div className="practice-prompt">
         <p className="practice-title">{progressionTitle(prompt)}</p>
         <p className="practice-body">{progressionSubtitle(prompt)}</p>
@@ -202,6 +220,14 @@ export function VoiceLeadingPanel({
         ))}
       </div>
 
+      <Fretboard
+        fretCount={fretCount}
+        highlights={view.highlights}
+        ghosts={view.ghosts}
+        shapes={view.shapes}
+        onPositionClick={result ? undefined : onBoardClick}
+      />
+
       <div className="practice-actions">
         <Button variant="primary" onClick={checkProgression} disabled={!allComplete || result !== null}>
           {CHECK_PROGRESSION}
@@ -225,17 +251,12 @@ export function VoiceLeadingPanel({
           </>
         )}
       </div>
-      <p className="practice-score">
-        Aciertos: {score.correct} de {score.total}
-      </p>
 
-      <Fretboard
-        fretCount={fretCount}
-        highlights={view.highlights}
-        ghosts={view.ghosts}
-        shapes={view.shapes}
-        onPositionClick={result ? undefined : onBoardClick}
-      />
+      {result && (
+        <FeedbackBanner tone={result.correct ? 'correct' : 'incorrect'}>
+          {result.correct ? RESULT_CORRECT : RESULT_INCORRECT}
+        </FeedbackBanner>
+      )}
 
       {shownChange && (
         <p className="voice-legend">

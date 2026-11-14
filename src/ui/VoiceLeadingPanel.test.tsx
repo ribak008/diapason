@@ -23,11 +23,13 @@ interface HarnessProps {
   fretCount: 12 | 24;
   random: () => number;
   withPlayer: boolean;
+  initialStreak?: number;
 }
 
-function Harness({ labelMode, fretCount, random, withPlayer }: HarnessProps) {
+function Harness({ labelMode, fretCount, random, withPlayer, initialStreak = 0 }: HarnessProps) {
   const [settings, setSettings] = useState<VoiceLeadingSettings>(DEFAULT_VOICE_LEADING_SETTINGS);
   const [score, setScore] = useState<VoiceLeadingScore>(EMPTY_VOICE_LEADING_SCORE);
+  const [streak, setStreak] = useState(initialStreak);
   return (
     <VoiceLeadingPanel
       labelMode={labelMode}
@@ -36,6 +38,8 @@ function Harness({ labelMode, fretCount, random, withPlayer }: HarnessProps) {
       onSettingsChange={setSettings}
       score={score}
       onScoreChange={setScore}
+      streak={streak}
+      onStreakChange={setStreak}
       random={random}
       createPlayer={() => (withPlayer ? player : null)}
     />
@@ -106,6 +110,8 @@ const settingBox = (label: string) =>
   ) as HTMLInputElement;
 const frequenciesOf = (all: readonly (readonly number[])[]) => all.map((m) => chordFrequencies(marksToPositions(m, 3)));
 const check = () => byText('Comprobar progresión') as HTMLButtonElement;
+const WRONG_MARKS = [[9, 8, 8], [10, 10, 8], [4, 3, 3], [5, 5, 3]];
+const pressEnter = () => fireEvent.keyDown(document.body, { key: 'Enter' });
 
 describe('VoiceLeadingPanel', () => {
   it('shows the prompt, the string line and the reminder', () => {
@@ -115,6 +121,60 @@ describe('VoiceLeadingPanel', () => {
     expect(text('.voice-reminder')).toBe(
       'Lleva cada voz a la nota más cercana del acorde siguiente; las notas comunes se quedan quietas.',
     );
+  });
+
+  it('shows the tab title and score in the header', () => {
+    expect(text('.practice-header h2')).toBe('Conducción de voces');
+    expect(container.querySelectorAll('.practice-score')).toHaveLength(1);
+    expect(text('.practice-header .practice-score')).toBe('Aciertos: 0 de 0');
+    expect(text('.practice-header .streak')).toBe('Racha: 0');
+    expect(container.querySelector('.practice-header svg')).toBeNull();
+  });
+
+  it('a right progression shows the correct banner and grows the streak', () => {
+    markAll(CORRECT_MARKS);
+    click('Comprobar progresión');
+    expect(text('.feedback')).toBe('¡Correcto! Cada voz fue a la nota más cercana.');
+    expect(container.querySelector('.feedback-correct')).not.toBeNull();
+    expect(text('.streak')).toBe('Racha: 1');
+  });
+
+  it('a wrong progression shows the incorrect banner and resets the streak', () => {
+    cleanup();
+    mount({ initialStreak: 3 });
+    markAll(WRONG_MARKS);
+    click('Comprobar progresión');
+    expect(text('.feedback')).toBe('Algunas voces pueden moverse menos. Revisa los cambios de abajo.');
+    expect(container.querySelector('.feedback-incorrect')).not.toBeNull();
+    expect(text('.streak')).toBe('Racha: 0');
+  });
+
+  it('shows no banner before the check', () => {
+    expect(container.querySelector('.feedback')).toBeNull();
+  });
+
+  it('checking again after Repetir progresión does not change the streak', () => {
+    markAll(WRONG_MARKS);
+    click('Comprobar progresión');
+    click('Repetir progresión');
+    markAll(CORRECT_MARKS);
+    click('Comprobar progresión');
+    expect(text('.streak')).toBe('Racha: 0');
+    expect(text('.practice-score')).toBe('Aciertos: 0 de 1');
+  });
+
+  it('Enter checks and ArrowRight moves on', () => {
+    pressEnter();
+    expect(container.querySelector('.voice-results')).toBeNull();
+    markAll(CORRECT_MARKS);
+    pressEnter();
+    expect(container.querySelector('.voice-results')).not.toBeNull();
+    expect(text('.practice-score')).toBe('Aciertos: 1 de 1');
+    pressEnter();
+    expect(text('.practice-score')).toBe('Aciertos: 1 de 1');
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    expect(container.querySelector('.voice-results')).toBeNull();
+    expect(text('.practice-title')).not.toBe('C – F – G – C');
   });
 
   it('marks a chord, ticks its step and moves to the next one', () => {
