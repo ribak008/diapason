@@ -72,11 +72,13 @@ describe('Sidebar', () => {
     expect(settings('recognition')).toEqual({ labels: true, frets: true });
   });
 
-  it('keeps every tab name accessible when collapsed', () => {
-    const { getAllByRole } = renderSidebar();
-    expect(getAllByRole('tab').map((t) => t.getAttribute('aria-label'))).toEqual(TAB_NAMES);
+  it('names every tab by its visible text', () => {
+    const { getAllByRole, getByRole } = renderSidebar();
+    for (const name of TAB_NAMES) expect(getByRole('tab', { name })).toBeDefined();
+    expect(getAllByRole('tab').map((t) => t.textContent)).toEqual(TAB_NAMES);
     for (const tab of getAllByRole('tab')) {
-      expect(within(tab).getByText(tab.getAttribute('aria-label') ?? '').className).toBe('nav-name');
+      expect(tab.hasAttribute('aria-label')).toBe(false);
+      expect(within(tab).getByText(tab.textContent ?? '').className).toBe('nav-name');
       expect(tab.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     }
   });

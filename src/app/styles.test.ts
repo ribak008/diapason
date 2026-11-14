@@ -57,4 +57,9 @@ describe('design tokens and global styles', () => {
     expect(stylesText).toMatch(/\.sidebar \.segmented button \{[^}]*white-space: nowrap/);
     expect(stylesText).not.toContain('overflow-wrap: anywhere');
   });
+
+  it('stacks the voice-leading result lines inside their pill', () => {
+    expect(stylesText).toMatch(/\.voice-results \.pill \{[^}]*flex-direction: column/);
+    expect(stylesText).toMatch(/\.voice-results \.pill \{[^}]*align-items: flex-start/);
+  });
 });

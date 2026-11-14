@@ -59,7 +59,7 @@ export function Sidebar({
   const showFrets = usesFrets(tab);
 
   return (
-    <nav className="sidebar" aria-label="Secciones">
+    <nav className="sidebar" aria-label="Navegación">
       <div className="brand">
         <span className="brand-mark" aria-hidden="true">
           D
@@ -79,7 +79,6 @@ export function Sidebar({
                 role="tab"
                 className="nav-item"
                 aria-selected={tab === item.tab}
-                aria-label={item.name}
                 onClick={() => onTabChange(item.tab)}
               >
                 {NAV_ICONS[item.tab]}

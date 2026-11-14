@@ -31,7 +31,7 @@ describe('App', () => {
   it('renders the sidebar instead of the tab row', () => {
     const { container, getAllByRole, getByRole } = render(<App />);
     expect(container.querySelector('.tabs')).toBeNull();
-    expect(getByRole('navigation', { name: 'Secciones' }).querySelector('[role="tablist"]')).not.toBeNull();
+    expect(getByRole('navigation', { name: 'Navegación' }).querySelector('[role="tablist"]')).not.toBeNull();
     expect(getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Notas y escalas',
       'Tonalidad',

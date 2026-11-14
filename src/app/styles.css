@@ -238,7 +238,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .voice-step.is-correct, .voice-results .is-correct { border-color: var(--dot); }
 .voice-step.is-incorrect, .voice-results .is-incorrect { border-color: var(--mark); }
 .voice-results { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
-.voice-results .pill { border-radius: var(--radius-s); padding: 6px 10px; text-align: left; }
+.voice-results .pill { flex-direction: column; align-items: flex-start; border-radius: var(--radius-s); padding: 6px 10px; text-align: left; }
 .voice-results .result-summary, .voice-results .result-string { display: block; }
 .voice-results .result-string { margin-top: 2px; }
 .voice-hint { margin: 0 0 8px; color: var(--muted); }
