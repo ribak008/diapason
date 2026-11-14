@@ -29,6 +29,10 @@ import {
 } from './practiceText';
 import { ToneList } from './ToneList';
 import { Button } from './Button';
+import { FeedbackBanner } from './FeedbackBanner';
+import { PracticeHeader } from './PracticeHeader';
+import { usePracticeKeys } from './usePracticeKeys';
+import { nextStreak } from '../core/streak';
 
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
 /** A triad has three notes: the owner marks at most this many. */
@@ -62,6 +66,7 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
   /** The first check (or the reveal) of a prompt counts in the score; later ones do not. */
   const [counted, setCounted] = useState(false);
   const [score, setScore] = useState({ correct: 0, total: 0 });
+  const [streak, setStreak] = useState(0);
 
   const answer = useMemo(() => answerFor(prompt), [prompt]);
   const voicing = useMemo(() => triadVoicing(prompt), [prompt]);
@@ -103,6 +108,7 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
   const count = (correct: boolean) => {
     if (counted) return;
     setScore((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }));
+    setStreak((current) => nextStreak(current, correct));
     setCounted(true);
   };
 
@@ -135,11 +141,19 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
     setCounted(false);
   };
 
+  usePracticeKeys({
+    enter: check,
+    arrowright: next,
+  });
+
+  const tone = statusText === CHECK_CORRECT ? 'correct' : statusText === CHECK_INCORRECT ? 'incorrect' : 'neutral';
+
   const titleParts = promptTitleParts(prompt);
   const bodyParts = promptBodyParts(prompt, answer.bass);
 
   return (
     <section className="practice" aria-label="Ejercicio de práctica">
+      <PracticeHeader title="Marcar tríadas" score={score} streak={streak} />
       <div className="practice-prompt">
         <p className="practice-title">
           {titleParts.head}
@@ -152,25 +166,27 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
         </p>
       </div>
 
+      <Fretboard fretCount={fretCount} highlights={highlights} onPositionClick={locked ? undefined : toggleMark} />
+
       <div className="practice-actions">
-        <Button variant="primary" onClick={check} disabled={locked || marks.length !== MARK_COUNT}>
+        <Button
+          variant="primary"
+          aria-keyshortcuts="Enter"
+          onClick={check}
+          disabled={locked || marks.length !== MARK_COUNT}
+        >
           Comprobar
         </Button>
         <Button onClick={reveal} disabled={revealed}>
           Mostrar respuesta
         </Button>
-        <Button onClick={next}>
+        <Button aria-keyshortcuts="ArrowRight" onClick={next}>
           Siguiente
         </Button>
       </div>
-      <p className="practice-score">
-        Aciertos: {score.correct} de {score.total}
-      </p>
-      <p className="practice-status" role="status">
+      <FeedbackBanner tone={tone} className="practice-status">
         {statusText}
-      </p>
-
-      <Fretboard fretCount={fretCount} highlights={highlights} onPositionClick={locked ? undefined : toggleMark} />
+      </FeedbackBanner>
 
       {revealed && (
         <section className="practice-answer" aria-label="Respuesta">

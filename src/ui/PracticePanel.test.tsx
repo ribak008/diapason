@@ -517,6 +517,71 @@ describe('PracticePanel click answers', () => {
     });
   });
 
+  describe('shared practice layout', () => {
+    const streak = (panel: Panel) => text(panel.container, '.streak');
+    const keyDown = (key: string) => fireEvent.keyDown(document.body, { key });
+
+    it('shows the tab title and score in the header', () => {
+      const panel = renderPanel();
+      expect(text(panel.container, '.practice-header h2')).toBe('Marcar tríadas');
+      expect(text(panel.container, '.practice-header .practice-score')).toBe('Aciertos: 0 de 0');
+      expect(streak(panel)).toBe('Racha: 0');
+    });
+
+    it('the status line is a banner with the outcome tone', () => {
+      const panel = renderPanel();
+      const banner = () => panel.container.querySelector('[role="status"]') as HTMLElement;
+      expect(panel.container.querySelectorAll('[role="status"]')).toHaveLength(1);
+      expect(banner().classList.contains('practice-status')).toBe(true);
+      expect(banner().classList.contains('feedback-neutral')).toBe(true);
+      click(panel, WRONG_TRIAD);
+      press(panel, 'Comprobar');
+      expect(banner().classList.contains('feedback-incorrect')).toBe(true);
+      click(panel, [{ string: 3, fret: 3 }]);
+      click(panel, [{ string: 3, fret: 2 }]);
+      press(panel, 'Comprobar');
+      expect(banner().classList.contains('feedback-correct')).toBe(true);
+      press(panel, 'Siguiente');
+      press(panel, 'Mostrar respuesta');
+      expect(banner().classList.contains('feedback-neutral')).toBe(true);
+    });
+
+    it('a counted right check grows the streak and a reveal resets it', () => {
+      const panel = renderPanel();
+      click(panel, FIRST_TRIAD);
+      press(panel, 'Comprobar');
+      expect(streak(panel)).toBe('Racha: 1');
+      press(panel, 'Siguiente');
+      press(panel, 'Mostrar respuesta');
+      expect(streak(panel)).toBe('Racha: 0');
+    });
+
+    it('a second check of the same round does not change the streak', () => {
+      const panel = renderPanel();
+      click(panel, WRONG_TRIAD);
+      press(panel, 'Comprobar');
+      expect(streak(panel)).toBe('Racha: 0');
+      click(panel, [{ string: 3, fret: 3 }]);
+      click(panel, [{ string: 3, fret: 2 }]);
+      press(panel, 'Comprobar');
+      expect(status(panel)).toBe('Correcto.');
+      expect(streak(panel)).toBe('Racha: 0');
+    });
+
+    it('Enter checks and ArrowRight moves on', () => {
+      const panel = renderPanel();
+      keyDown('Enter');
+      expect(status(panel)).toBe(INSTRUCTION);
+      click(panel, FIRST_TRIAD);
+      keyDown('Enter');
+      expect(status(panel)).toBe('Correcto.');
+      expect(score(panel)).toBe('Aciertos: 1 de 1');
+      keyDown('ArrowRight');
+      expect(text(panel.container, '.practice-title')).toBe('Cuerda 2, nota D');
+      expect(status(panel)).toBe(INSTRUCTION);
+    });
+  });
+
   it('styles Comprobar as the primary action', () => {
     const { getByRole } = renderPanel();
     expect(getByRole('button', { name: 'Comprobar' }).classList.contains('btn-primary')).toBe(true);
