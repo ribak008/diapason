@@ -162,18 +162,9 @@ export function App() {
               onRootChange={setRoot}
               scaleId={scaleId}
               onScaleChange={setScaleId}
-              mode={mode}
-              onModeChange={setMode}
             />
           )}
-          {(tab === 'key' ||
-            tab === 'practice' ||
-            tab === 'recognition' ||
-            tab === 'triads' ||
-            tab === 'builder' ||
-            tab === 'voices') && (
-            <LabelModeControl mode={mode} onModeChange={setMode} />
-          )}
+          <LabelModeControl mode={mode} onModeChange={setMode} />
           <FretCountControl fretCount={fretCount} onFretCountChange={changeFretCount} />
         </div>
       )}

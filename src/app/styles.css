@@ -228,3 +228,16 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Segmented control (radiogroup), used for labels and fret count. */
+.segmented {
+  display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-m);
+}
+.segmented button {
+  border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.85rem;
+  padding: 6px 12px; border-radius: var(--radius-s); cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-checked='true'] { background: var(--raised); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }

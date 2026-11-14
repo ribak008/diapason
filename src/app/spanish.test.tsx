@@ -1,11 +1,23 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PracticePanel } from '../ui/PracticePanel';
 import { VoiceLeadingPanel } from '../ui/VoiceLeadingPanel';
 import { App } from './App';
 
 afterEach(cleanup);
+
+/** Picks an option of a segmented control (radiogroup) by clicking its radio. */
+const MODE_LABELS: Record<string, string> = {
+  names: 'Nombres de notas',
+  degrees: 'Grados de la escala',
+  intervals: 'Intervalos',
+};
+function choose(group: 'Trastes' | 'Etiquetas', option: string) {
+  const name = group === 'Etiquetas' ? (MODE_LABELS[option] ?? option) : option;
+  fireEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name }));
+}
+
 
 /** Whole English words that must never appear in what a person reads or hears. */
 const ENGLISH =
@@ -224,9 +236,9 @@ describe('the triad explorer tab is in Spanish', () => {
     fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
     expectNoEnglish(container, 'triad tab (default)');
     for (const fretCount of ['12', '24']) {
-      fireEvent.change(getByLabelText('Trastes'), { target: { value: fretCount } });
+      choose('Trastes', fretCount);
       for (const mode of ['names', 'degrees', 'intervals']) {
-        fireEvent.change(getByLabelText('Etiquetas'), { target: { value: mode } });
+        choose('Etiquetas', mode);
         for (const quality of ['maj', 'min', 'dim', 'aug', 'majb5']) {
           fireEvent.change(getByLabelText('Tipo de acorde'), { target: { value: quality } });
           for (const set of ['0', '1', '2', '3']) {
@@ -273,9 +285,9 @@ describe('the chord builder tab is in Spanish', () => {
       ['Trecena', ['flat', 'natural']],
     ];
     for (const fretCount of ['12', '24']) {
-      fireEvent.change(getByLabelText('Trastes'), { target: { value: fretCount } });
+      choose('Trastes', fretCount);
       for (const mode of ['names', 'degrees', 'intervals']) {
-        fireEvent.change(getByLabelText('Etiquetas'), { target: { value: mode } });
+        choose('Etiquetas', mode);
         for (const quality of ['maj', 'min', 'dim', 'aug', 'majb5']) {
           fireEvent.change(getByLabelText('Tipo base'), { target: { value: quality } });
           for (const [label, values] of selectors) {
@@ -336,10 +348,10 @@ describe('the voice-leading tab is in Spanish', () => {
   }, 120000);
 
   it('has no English words in the tab inside the app, in every label mode', () => {
-    const { container, getByRole, getByLabelText } = render(<App />);
+    const { container, getByRole } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Conducción de voces' }));
     for (const mode of ['names', 'degrees', 'intervals']) {
-      fireEvent.change(getByLabelText('Etiquetas'), { target: { value: mode } });
+      choose('Etiquetas', mode);
       expectNoEnglish(container, `voice tab, ${mode}`);
     }
   });

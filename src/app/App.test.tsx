@@ -1,9 +1,26 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
 afterEach(cleanup);
+
+/** Picks an option of a segmented control (radiogroup) by clicking its radio. */
+const MODE_LABELS: Record<string, string> = {
+  names: 'Nombres de notas',
+  degrees: 'Grados de la escala',
+  intervals: 'Intervalos',
+};
+/** Text of the checked radio of a segmented control. */
+function checkedOption(group: 'Trastes' | 'Etiquetas'): string | undefined {
+  const radios = within(screen.getByRole('radiogroup', { name: group })).getAllByRole('radio');
+  return radios.find((r) => r.getAttribute('aria-checked') === 'true')?.textContent ?? undefined;
+}
+function choose(group: 'Trastes' | 'Etiquetas', option: string) {
+  const name = group === 'Etiquetas' ? (MODE_LABELS[option] ?? option) : option;
+  fireEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name }));
+}
+
 
 describe('App', () => {
   it('shows the app name as the level-1 heading', () => {
@@ -12,10 +29,10 @@ describe('App', () => {
   });
 
   it('defaults to 12 frets and switches to 24', () => {
-    const { container, getByLabelText } = render(<App />);
-    expect((getByLabelText('Trastes') as HTMLSelectElement).value).toBe('12');
+    const { container } = render(<App />);
+    expect(checkedOption('Trastes')).toBe('12');
     expect(container.querySelectorAll('.fret-number')).toHaveLength(12);
-    fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+    choose('Trastes', '24');
     expect(container.querySelectorAll('.fret-number')).toHaveLength(24);
   });
 
@@ -40,7 +57,7 @@ describe('App', () => {
   it('switches display mode to degrees', () => {
     const { container, getByLabelText } = render(<App />);
     fireEvent.change(getByLabelText('Escala'), { target: { value: 'major' } });
-    fireEvent.change(getByLabelText('Etiquetas'), { target: { value: 'degrees' } });
+    choose('Etiquetas', 'degrees');
     const labels = new Set(
       [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
     );
@@ -70,11 +87,11 @@ describe('App', () => {
   it('drops frets beyond the shown range when switching to 12 frets', () => {
     const { container, getByRole, getByLabelText } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Detector de acordes' }));
-    fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+    choose('Trastes', '24');
     fireEvent.click(getByLabelText('Cuerda 5 (A), traste 14'));
     fireEvent.click(getByLabelText('Cuerda 4 (D), traste 14'));
     expect(container.querySelector('.chord-best')).not.toBeNull();
-    fireEvent.change(getByLabelText('Trastes'), { target: { value: '12' } });
+    choose('Trastes', '12');
     expect(container.querySelector('.chord-best')).toBeNull();
   });
 
@@ -161,15 +178,15 @@ describe('App', () => {
   });
 
   it('shares the label mode with the explorer tab', () => {
-    const { container, getByRole, getByLabelText } = render(<App />);
+    const { container, getByRole } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Explorador de tonalidad' }));
-    fireEvent.change(getByLabelText('Etiquetas'), { target: { value: 'degrees' } });
+    choose('Etiquetas', 'degrees');
     const labels = new Set(
       [...container.querySelectorAll('.note-dot text')].map((t) => t.textContent),
     );
     expect(labels).toEqual(new Set(['1', '2', '3', '4', '5', '6', '7']));
     fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
-    expect((getByLabelText('Etiquetas') as HTMLSelectElement).value).toBe('degrees');
+    expect(checkedOption('Etiquetas')).toBe('Grados de la escala');
   });
 
   it('draws an idea of the key from the Key explorer tab', () => {
@@ -213,7 +230,7 @@ describe('App', () => {
     try {
       const { container, getByRole, getByLabelText } = render(<App />);
       fireEvent.click(getByRole('tab', { name: 'Práctica' }));
-      fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+      choose('Trastes', '24');
       // The same triad one octave higher: only a 24-fret board has it.
       for (const name of ['Cuerda 5 (A), traste 17', 'Cuerda 4 (D), traste 16', 'Cuerda 3 (G), traste 14']) {
         fireEvent.click(getByLabelText(name));
@@ -258,19 +275,19 @@ describe('App triad explorer', () => {
   });
 
   it('follows the label mode and the fret count chosen in the app', () => {
-    const { container, getByRole, getByLabelText } = render(<App />);
+    const { container, getByRole } = render(<App />);
     fireEvent.click(getByRole('tab', { name: 'Tríadas' }));
-    fireEvent.change(getByLabelText('Etiquetas'), { target: { value: 'degrees' } });
+    choose('Etiquetas', 'degrees');
     expect(
       new Set([...container.querySelectorAll('.note-dot text')].map((t) => t.textContent)),
     ).toEqual(new Set(['1', '3', '5']));
     expect(container.querySelectorAll('.shape-outline')).toHaveLength(3);
-    fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+    choose('Trastes', '24');
     expect(container.querySelectorAll('.shape-outline')).toHaveLength(6);
     expect(container.querySelectorAll('.fret-number')).toHaveLength(24);
     fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
-    expect((getByLabelText('Etiquetas') as HTMLSelectElement).value).toBe('degrees');
-    expect((getByLabelText('Trastes') as HTMLSelectElement).value).toBe('24');
+    expect(checkedOption('Etiquetas')).toBe('Grados de la escala');
+    expect(checkedOption('Trastes')).toBe('24');
   });
 
   it('leaves the other tabs as they were', () => {
@@ -324,14 +341,14 @@ describe('App chord builder', () => {
     const labels = () =>
       new Set([...container.querySelectorAll('.note-dot text')].map((t) => t.textContent));
     expect(labels()).toEqual(new Set(['C', 'E', 'G', 'Bb', 'Db']));
-    fireEvent.change(getByLabelText('Etiquetas'), { target: { value: 'degrees' } });
+    choose('Etiquetas', 'degrees');
     expect(labels()).toEqual(new Set(['1', '3', '5', 'b7', 'b9']));
     expect(container.querySelectorAll('.fret-number')).toHaveLength(12);
-    fireEvent.change(getByLabelText('Trastes'), { target: { value: '24' } });
+    choose('Trastes', '24');
     expect(container.querySelectorAll('.fret-number')).toHaveLength(24);
     fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
-    expect((getByLabelText('Etiquetas') as HTMLSelectElement).value).toBe('degrees');
-    expect((getByLabelText('Trastes') as HTMLSelectElement).value).toBe('24');
+    expect(checkedOption('Etiquetas')).toBe('Grados de la escala');
+    expect(checkedOption('Trastes')).toBe('24');
   });
 
   it('resets the root, the base type and the extensions when the tab is left', () => {
