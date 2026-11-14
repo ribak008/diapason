@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-const TYPING_TARGETS = 'input, textarea, select, [contenteditable]';
+const TYPING_TARGETS = 'textarea, select, [contenteditable], input:not([type="radio"], [type="checkbox"])';
+const TOGGLE_INPUTS = 'input[type="radio"], input[type="checkbox"]';
+/** Keys a radio or checkbox input uses natively. */
+const TOGGLE_NATIVE_KEYS = new Set([' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown']);
 const ACTIVATABLE_TARGETS = 'button, [role="radio"], [role="tab"], [role="checkbox"]';
 
 /**
@@ -21,6 +24,7 @@ export function usePracticeKeys(bindings: Readonly<Record<string, () => void>>):
       if (target?.closest(TYPING_TARGETS)) return;
 
       const key = event.key.toLowerCase();
+      if (TOGGLE_NATIVE_KEYS.has(key) && target?.closest(TOGGLE_INPUTS)) return;
       if ((key === 'enter' || key === ' ') && target?.closest(ACTIVATABLE_TARGETS)) return;
 
       const action = Object.hasOwn(latest.current, key) ? latest.current[key] : undefined;

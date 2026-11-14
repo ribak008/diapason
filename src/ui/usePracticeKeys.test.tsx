@@ -52,6 +52,31 @@ describe('usePracticeKeys', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it.each(['radio', 'checkbox'])('runs Enter from a focused %s input', (type) => {
+    const run = vi.fn();
+    const { container } = render(
+      <Harness bindings={{ enter: run, '1': run }}>
+        <input type={type} />
+      </Harness>,
+    );
+    fireEvent.keyDown(container.querySelector('input')!, { key: 'Enter' });
+    fireEvent.keyDown(container.querySelector('input')!, { key: '1' });
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['radio', 'checkbox'])('ignores Space and arrows on a %s input', (type) => {
+    const run = vi.fn();
+    const { container } = render(
+      <Harness bindings={{ ' ': run, arrowleft: run, arrowright: run, arrowup: run, arrowdown: run }}>
+        <input type={type} />
+      </Harness>,
+    );
+    for (const key of [' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+      fireEvent.keyDown(container.querySelector('input')!, { key });
+    }
+    expect(run).not.toHaveBeenCalled();
+  });
+
   it('ignores Enter on a focused button', () => {
     const run = vi.fn();
     const { container } = render(

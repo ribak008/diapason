@@ -93,6 +93,18 @@ describe('TriadRecognition', () => {
     expect(screen.getByRole('status').textContent).toContain('Correcto');
   });
 
+  it('Enter still checks when label activation has focused the "Ver" radio input', () => {
+    renderPanel();
+    const radio = screen.getByRole('radio', { name: 'Ver' }) as HTMLInputElement;
+    fireEvent.click(radio);
+    radio.focus();
+    mouseClick(typeButton(rightType()));
+    mouseClick(inversionButton(rightInversion()));
+    expect(document.activeElement).toBe(radio);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Enter' });
+    expect(screen.getByRole('status').textContent).toContain('Correcto');
+  });
+
   it('does not swallow Space in "Ver" mode', () => {
     renderPanel();
     fireEvent.click(screen.getByRole('radio', { name: 'Ver' }));
