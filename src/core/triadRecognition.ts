@@ -1,5 +1,6 @@
 import { FretPosition } from './fretboard';
-import { PracticeInversion, PracticePrompt, PracticeQuality } from './practice';
+import { parseNote, pitchClassOf } from './notes';
+import { PracticeInversion, PracticePrompt, PracticeQuality, rootNameFor } from './practice';
 import { chordFrequencies } from './voiceLeading';
 
 export interface RecognitionGuess {
@@ -13,10 +14,21 @@ export interface GuessCheck {
   readonly correct: boolean;
 }
 
+/**
+ * An augmented triad splits the octave into three equal major thirds, so any of its shapes is the root position
+ * of one augmented triad, the first inversion of another and the second inversion of the third: once the quality
+ * is right, every inversion is a right answer.
+ */
 export function checkGuess(prompt: PracticePrompt, guess: RecognitionGuess): GuessCheck {
   const qualityCorrect = guess.quality === prompt.quality;
-  const inversionCorrect = guess.inversion === prompt.inversion;
+  const inversionCorrect = (qualityCorrect && prompt.quality === 'aug') || guess.inversion === prompt.inversion;
   return { qualityCorrect, inversionCorrect, correct: qualityCorrect && inversionCorrect };
+}
+
+/** The roots of the two other augmented triads with the same pitch classes as the one on `root`. */
+export function augmentedTwins(root: string): [string, string] {
+  const pitchClass = parseNote(root);
+  return [rootNameFor(pitchClassOf(pitchClass + 4), 'aug'), rootNameFor(pitchClassOf(pitchClass + 8), 'aug')];
 }
 
 export interface RecognitionScore {

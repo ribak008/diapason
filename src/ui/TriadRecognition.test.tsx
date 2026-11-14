@@ -130,6 +130,18 @@ describe('TriadRecognition', () => {
     expect(screen.getByText('Aciertos: 0 de 1')).toBeTruthy();
   });
 
+  it('accepts any inversion of an augmented triad and explains why', () => {
+    const augSettings = { ...DEFAULT_SETTINGS, qualities: ['aug'] as const };
+    const augPrompt = generatePrompt(augSettings, random);
+    const other = capitalize(INVERSION_NAMES[augPrompt.inversion === 'root' ? 'second' : 'root']);
+    const { container } = renderPanel(fakePlayer(), { settings: augSettings });
+    answer(capitalize(QUALITY_NAMES.aug), other);
+    const feedback = container.querySelector('.recognition-feedback')?.textContent ?? '';
+    expect(feedback).toContain('¡Correcto!');
+    expect(feedback).toContain('Las tríadas aumentadas son simétricas');
+    expect(screen.getByText('Aciertos: 1 de 1')).toBeTruthy();
+  });
+
   it('answer buttons lock after checking', () => {
     renderPanel();
     answer(rightType(), rightInversion());

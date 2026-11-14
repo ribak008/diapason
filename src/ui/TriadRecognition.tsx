@@ -11,7 +11,7 @@ import {
   generatePrompt,
   triadVoicing,
 } from '../core/practice';
-import { EMPTY_SCORE, addResult, checkGuess, recognitionSounds } from '../core/triadRecognition';
+import { EMPTY_SCORE, addResult, augmentedTwins, checkGuess, recognitionSounds } from '../core/triadRecognition';
 import type { GuessCheck, RecognitionScore } from '../core/triadRecognition';
 import { Fretboard } from './Fretboard';
 import { type DisplayMode, type HighlightedPosition, computeChordHighlights } from './highlights';
@@ -44,13 +44,20 @@ const MODES: readonly { readonly mode: RecognitionMode; readonly label: string }
 
 const NO_SOUND_NOTE = 'El sonido no está disponible en este equipo.';
 
+function augmentedNote(root: string): string {
+  const [second, third] = augmentedTwins(root);
+  return `Las tríadas aumentadas son simétricas: esta misma forma también es ${second} aumentado y ${third} aumentado, por eso cualquier inversión es válida.`;
+}
+
 function feedbackLines(prompt: PracticePrompt, check: GuessCheck): string[] {
   const answer = `Es ${prompt.note} ${QUALITY_NAMES[prompt.quality]}, ${INVERSION_NAMES[prompt.inversion]}.`;
-  if (check.correct) return [`¡Correcto! ${answer}`];
+  const symmetry = prompt.quality === 'aug' ? [augmentedNote(prompt.note)] : [];
+  if (check.correct) return [`¡Correcto! ${answer}`, ...symmetry];
   return [
     check.qualityCorrect ? 'Tipo: correcto.' : 'Tipo: incorrecto.',
     check.inversionCorrect ? 'Inversión: correcta.' : 'Inversión: incorrecta.',
     answer,
+    ...symmetry,
   ];
 }
 

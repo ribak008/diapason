@@ -4,6 +4,7 @@ import {
   EMPTY_SCORE,
   GuessCheck,
   addResult,
+  augmentedTwins,
   checkGuess,
   recognitionSounds,
 } from './triadRecognition';
@@ -34,6 +35,39 @@ describe('checkGuess', () => {
       inversionCorrect: false,
       correct: false,
     });
+  });
+});
+
+describe('checkGuess on augmented triads', () => {
+  const prompt = buildPrompt(1, 8, 'aug', 'first');
+
+  it('accepts every inversion, because an augmented shape is all three at once', () => {
+    for (const inversion of ['root', 'first', 'second'] as const) {
+      expect(checkGuess(prompt, { quality: 'aug', inversion })).toEqual({
+        qualityCorrect: true,
+        inversionCorrect: true,
+        correct: true,
+      });
+    }
+  });
+
+  it('still flags a wrong quality', () => {
+    expect(checkGuess(prompt, { quality: 'maj', inversion: 'first' }).correct).toBe(false);
+  });
+
+  it('still judges the inversion when the prompt is not augmented', () => {
+    const major = buildPrompt(1, 8, 'maj', 'first');
+    expect(checkGuess(major, { quality: 'aug', inversion: 'root' }).inversionCorrect).toBe(false);
+  });
+});
+
+describe('augmentedTwins', () => {
+  it('names the two other augmented triads with the same notes', () => {
+    expect(augmentedTwins('C')).toEqual(['E', 'Ab']);
+  });
+
+  it('prefers the spelling with fewer accidentals', () => {
+    expect(augmentedTwins('F')).toEqual(['A', 'Db']);
   });
 });
 
