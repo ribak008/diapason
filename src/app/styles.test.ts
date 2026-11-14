@@ -1,0 +1,37 @@
+import indexHtml from '../../index.html?raw';
+import mainText from '../main.tsx?raw';
+const modules = import.meta.glob('./styles.css', { query: '?raw', import: 'default', eager: true });
+import { describe, expect, it } from 'vitest';
+
+const stylesText = modules['./styles.css'] as string;
+
+describe('design tokens and global styles', () => {
+  it('defines the redesign tokens', () => {
+    const tokens = [
+      '--panel-2', '--raised', '--faint', '--accent-soft', '--ok', '--ok-soft', '--bad', '--bad-soft',
+      '--radius-s', '--radius-m', '--radius-l', '--ease', '--font',
+    ];
+    for (const token of tokens) expect(stylesText).toContain(`${token}:`);
+    expect(stylesText).toContain('--ease: cubic-bezier(0.2, 0.8, 0.2, 1)');
+    expect(stylesText).toContain("--font: 'Inter', system-ui, 'Segoe UI', sans-serif");
+  });
+
+  it('keeps the existing palette', () => {
+    const palette = [
+      '--bg: #0f1420', '--panel: #18202f', '--text: #e8edf5', '--muted: #9aa8bd', '--line: #3a4760',
+      '--accent: #4cc2ff', '--gold: #ffd24a', '--root: #ffb347', '--dot: #8ee0a1', '--mark: #ff6fb5',
+    ];
+    for (const value of palette) expect(stylesText).toContain(value);
+  });
+
+  it('bundles the font locally', () => {
+    expect(mainText).toContain('@fontsource/inter/400.css');
+    expect(mainText).toContain('@fontsource/inter/700.css');
+    for (const text of [stylesText, mainText, indexHtml]) expect(text).not.toContain('fonts.googleapis.com');
+  });
+
+  it('defines focus and reduced-motion rules', () => {
+    expect(stylesText).toContain(':focus-visible');
+    expect(stylesText).toContain('@media (prefers-reduced-motion: reduce)');
+  });
+});
