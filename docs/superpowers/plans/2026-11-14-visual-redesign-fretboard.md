@@ -66,4 +66,16 @@ Look (values from the mockup): board background a slightly lighter surface than 
 
 ## Progress log
 
-(empty)
+2026-11-14, executed subagent-driven on `feat/redesign-fretboard` (base `d634b44`):
+
+- Task 1 (`cb3fd14`): graded string widths with `data-string`, `wound` on strings 4–6, `octave` on frets 12/24, larger dots, more room below the board. Review approved.
+- Task 2 (`fa64817`): guitar-neck look (ivory nut, plain/wound colors, octave emphasis, board background, dot pop-in), CHANGELOG and STATUS. Review approved.
+- Final whole-branch review (Opus): with fixes. Fix wave `581471d`: dots r 13 (the mockup's size) with the ring hugging the dot (r 14, stroke 2) so rings on adjacent strings touch but never cross; Tríadas shape band 34 wide; clearance test reads the number baseline; tag halo uses `--panel-2`. Re-review clean. 53 files / 1245 tests, tsc clean, build OK.
+- Controller browser measurements: string widths 3.25 → 1 (string 6 → 1); lowest dot clear of the fret numbers; adjacent rings in a Marcar tríadas reveal touch with a 0 px gap; no horizontal scroll at 900 px in the four tabs with a fretboard. No screenshots: the app window was minimized.
+
+Rulings:
+- The plan's width formula `1 + (6 - n) * 0.45` was a plan defect; `1 + (n - 1) * 0.45` matches "string 1 = 1, string 6 = 3.25".
+- Dot radius 13 instead of the planned 14, ring radius 14 with stroke 2 (rings must not cross).
+- Ghost dots do not pop in (they are context, not new notes).
+
+Deferred minors: ring stroke 2 and dot radius 13 are repeated as literals in two tests; the dot-pop test does not pin `transform-box`/`transform-origin`.
