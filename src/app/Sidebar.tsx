@@ -79,6 +79,7 @@ export function Sidebar({
                 role="tab"
                 className="nav-item"
                 aria-selected={tab === item.tab}
+                onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onTabChange(item.tab)}
               >
                 {NAV_ICONS[item.tab]}

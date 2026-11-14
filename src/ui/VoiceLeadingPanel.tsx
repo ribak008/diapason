@@ -229,7 +229,7 @@ export function VoiceLeadingPanel({
       />
 
       <div className="practice-actions">
-        <Button variant="primary" onClick={checkProgression} disabled={!allComplete || result !== null}>
+        <Button variant="primary" aria-keyshortcuts="Enter" onClick={checkProgression} disabled={!allComplete || result !== null}>
           {CHECK_PROGRESSION}
         </Button>
         {result && (
@@ -237,7 +237,7 @@ export function VoiceLeadingPanel({
             {REPEAT_PROGRESSION}
           </Button>
         )}
-        <Button onClick={next}>
+        <Button aria-keyshortcuts="ArrowRight" onClick={next}>
           Siguiente
         </Button>
         {result && player && (

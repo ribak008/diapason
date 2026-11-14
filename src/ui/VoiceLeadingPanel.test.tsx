@@ -111,6 +111,7 @@ const settingBox = (label: string) =>
 const frequenciesOf = (all: readonly (readonly number[])[]) => all.map((m) => chordFrequencies(marksToPositions(m, 3)));
 const check = () => byText('Comprobar progresión') as HTMLButtonElement;
 const WRONG_MARKS = [[9, 8, 8], [10, 10, 8], [4, 3, 3], [5, 5, 3]];
+const keyshortcuts = (name: string) => byText(name)?.getAttribute('aria-keyshortcuts');
 const pressEnter = () => fireEvent.keyDown(document.body, { key: 'Enter' });
 
 describe('VoiceLeadingPanel', () => {
@@ -121,6 +122,11 @@ describe('VoiceLeadingPanel', () => {
     expect(text('.voice-reminder')).toBe(
       'Lleva cada voz a la nota más cercana del acorde siguiente; las notas comunes se quedan quietas.',
     );
+  });
+
+  it('advertises its shortcuts', () => {
+    expect(keyshortcuts('Comprobar progresión')).toBe('Enter');
+    expect(keyshortcuts('Siguiente')).toBe('ArrowRight');
   });
 
   it('shows the tab title and score in the header', () => {

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_TIMER, IntervalTimerSettings, midiToFrequency } from '../core/intervalPractice';
 import { NotePlayer } from './audioPlayer';
 import { IntervalPractice } from './IntervalPractice';
+import { mouseClick } from '../test/mouseClick';
 
 afterEach(() => {
   cleanup();
@@ -73,6 +74,22 @@ describe('IntervalPractice', () => {
     expect(text(container, '.interval-name')).toBe('Segunda mayor');
     expect(fake.pairs).toHaveLength(3);
     expect(fake.pairs[2]).toEqual(fake.pairs[1]);
+  });
+
+  it('after a real click on Siguiente, Space on the focused element still repeats', () => {
+    const { container, fake, getByText } = renderTab();
+    mouseClick(getByText('Siguiente'));
+    expect(text(container, '.interval-name')).toBe('Segunda mayor');
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: ' ' });
+    expect(text(container, '.interval-name')).toBe('Segunda mayor');
+    expect(fake.pairs).toHaveLength(3);
+    expect(fake.pairs[2]).toEqual(fake.pairs[1]);
+  });
+
+  it('advertises its shortcuts', () => {
+    const { getByText } = renderTab();
+    expect(getByText('Repetir').getAttribute('aria-keyshortcuts')).toBe('Space');
+    expect(getByText('Siguiente').getAttribute('aria-keyshortcuts')).toBe('ArrowRight');
   });
 
   it('typing in Segundos triggers no shortcut', () => {

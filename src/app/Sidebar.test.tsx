@@ -57,6 +57,11 @@ describe('Sidebar', () => {
     expect(onTabChange).toHaveBeenCalledWith('practice');
   });
 
+  it('mouse down on a tab does not take focus', () => {
+    const { getByRole } = renderSidebar();
+    expect(fireEvent.mouseDown(getByRole('tab', { name: 'Marcar tríadas' }))).toBe(false);
+  });
+
   it('shows only the settings the current tab uses', () => {
     const settings = (tab: Tab) => {
       const { queryByRole, unmount } = renderSidebar(tab);

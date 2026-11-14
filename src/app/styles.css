@@ -209,12 +209,11 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .practice { display: grid; gap: 16px; }
 .practice-prompt { padding: 16px; background: var(--panel); border-radius: 8px; }
-.practice-title { margin: 0; font-size: 2rem; font-weight: 700; }
+.practice-title { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
 .practice-body { margin: 4px 0 0; font-size: 1.2rem; color: var(--muted); }
 .hl-note { color: var(--hl-note); }
 .hl-quality { color: var(--hl-quality); font-weight: 700; }
 .practice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.practice-score { margin: 0; color: var(--muted); }
 .practice-status { margin: 0; min-height: 1.5em; }
 .practice-answer { padding: 16px; background: var(--panel); border-radius: 8px; }
 .practice-answer h3 { margin: 0 0 8px; font-size: 1.1rem; }
@@ -256,7 +255,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .interval-practice { display: grid; gap: 16px; }
 .interval-start { margin: 0; font-size: 1.2rem; color: var(--muted); }
-.interval-name { margin: 4px 0 0; font-size: 2rem; font-weight: 700; }
+.interval-name { margin: 4px 0 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
 .interval-countdown { margin: 8px 0 0; font-size: 1.2rem; color: var(--gold); }
 .interval-timer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; color: var(--muted); }
 .interval-timer input[type='number'] {
@@ -285,17 +284,20 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .segmented button:hover { color: var(--text); }
 .segmented button[aria-checked='true'] { background: var(--raised); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 
+/* Registered so the ring's fill can transition between scores. */
+@property --ratio { syntax: '<number>'; inherits: false; initial-value: 0; }
+
 /* Practice header: title, score ring and streak chip. */
 .practice-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
-.practice-header h2 { margin: 0; font-size: 1.05rem; }
+.practice-header h2 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
 .practice-progress { display: flex; align-items: center; gap: 12px; }
-.practice-score { margin: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.practice-score { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .score-ring {
   width: 40px; height: 40px; border-radius: 50%;
   background: conic-gradient(var(--ok) calc(var(--ratio, 0) * 1turn), var(--line) 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
-  transition: background 0.4s var(--ease);
+  transition: --ratio 0.4s var(--ease);
 }
 .streak {
   display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px;
@@ -311,14 +313,19 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-m);
   animation: feedback-in 0.35s var(--ease);
 }
+/* A live region that is mounted but has nothing to say draws no box. */
+.feedback:empty { padding: 0; border: 0; margin: 0; min-height: 0; animation: none; }
 .feedback p { margin: 0; }
-.feedback-correct { background: var(--ok-soft); border-color: rgba(79, 209, 139, 0.4); }
-.feedback-incorrect { background: var(--bad-soft); border-color: rgba(255, 107, 122, 0.4); animation: feedback-in 0.35s var(--ease), shake 0.4s 0.1s; }
+.feedback-correct { background: var(--ok-soft); border-color: rgba(79, 209, 139, 0.4); animation: feedback-pop-correct 0.35s var(--ease); }
+.feedback-incorrect { background: var(--bad-soft); border-color: rgba(255, 107, 122, 0.4); animation: feedback-pop-incorrect 0.35s var(--ease), shake 0.4s 0.1s; }
 .feedback-correct::before, .feedback-incorrect::before {
   width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center;
   font-weight: 800; color: #0c111b;
 }
 .feedback-correct::before { content: '\2713'; background: var(--ok); }
 .feedback-incorrect::before { content: '\2715'; background: var(--bad); }
+/* One keyframe name per tone, so a tone change restarts the entry animation without remounting the live region. */
 @keyframes feedback-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes feedback-pop-correct { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes feedback-pop-incorrect { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }

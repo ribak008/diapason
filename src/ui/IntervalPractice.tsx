@@ -100,8 +100,10 @@ export function IntervalPractice({ random = Math.random, createPlayer = createWe
         {timer.enabled && <p className="interval-countdown">Tiempo: {remaining} s</p>}
       </div>
       <div className="practice-actions">
-        <Button onClick={repeat}>Repetir</Button>
-        <Button variant="primary" onClick={next}>
+        <Button aria-keyshortcuts="Space" onClick={repeat}>
+          Repetir
+        </Button>
+        <Button variant="primary" aria-keyshortcuts="ArrowRight" onClick={next}>
           Siguiente
         </Button>
       </div>

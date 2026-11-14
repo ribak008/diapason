@@ -62,4 +62,32 @@ describe('design tokens and global styles', () => {
     expect(stylesText).toMatch(/\.voice-results \.pill \{[^}]*flex-direction: column/);
     expect(stylesText).toMatch(/\.voice-results \.pill \{[^}]*align-items: flex-start/);
   });
+
+  it('sizes the page title above the prompt title', () => {
+    expect(stylesText).toMatch(/\.practice-header h2 \{[^}]*font-size: 1\.75rem/);
+    expect(stylesText).toMatch(/\.practice-title \{[^}]*font-size: 1\.6rem/);
+    expect(stylesText).toMatch(/\.interval-name \{[^}]*font-size: 1\.6rem/);
+  });
+
+  it('draws no box for an empty feedback live region', () => {
+    expect(stylesText).toMatch(/\.feedback:empty \{[^}]*padding: 0[^}]*border: 0/);
+    // Only the correct and incorrect tones get an icon, so an empty neutral banner has none.
+    expect(stylesText).not.toMatch(/\.feedback-neutral::before/);
+  });
+
+  it('restarts the banner animation on a tone change with one keyframe per tone', () => {
+    expect(stylesText).toMatch(/\.feedback-correct \{[^}]*animation: feedback-pop-correct/);
+    expect(stylesText).toMatch(/\.feedback-incorrect \{[^}]*animation: feedback-pop-incorrect/);
+    expect(stylesText).toContain('@keyframes feedback-pop-correct');
+    expect(stylesText).toContain('@keyframes feedback-pop-incorrect');
+  });
+
+  it('registers --ratio so the score ring can transition', () => {
+    expect(stylesText).toMatch(/@property --ratio \{[^}]*syntax: '<number>'/);
+    expect(stylesText).toMatch(/\.score-ring \{[^}]*transition: --ratio/);
+  });
+
+  it('defines .practice-score once', () => {
+    expect(stylesText.match(/^\.practice-score \{/gm)).toHaveLength(1);
+  });
 });

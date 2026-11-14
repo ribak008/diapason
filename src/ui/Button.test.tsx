@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, Pill } from './Button';
 
 afterEach(cleanup);
@@ -25,6 +25,26 @@ describe('Button', () => {
     expect(classList.contains('btn-ghost')).toBe(true);
     expect(classList.contains('extra')).toBe(true);
   });
+
+  it('mouse down does not take focus', () => {
+    render(<Button>Go</Button>);
+    // fireEvent returns false when the default action (focusing) was prevented.
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Go' }))).toBe(false);
+  });
+
+  it('still calls a caller onMouseDown', () => {
+    const onMouseDown = vi.fn();
+    render(<Button onMouseDown={onMouseDown}>Go</Button>);
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Go' }));
+    expect(onMouseDown).toHaveBeenCalledOnce();
+  });
+
+  it('stays focusable from the keyboard', () => {
+    render(<Button>Go</Button>);
+    const button = screen.getByRole('button', { name: 'Go' });
+    button.focus();
+    expect(document.activeElement).toBe(button);
+  });
 });
 
 describe('Pill', () => {
@@ -38,5 +58,10 @@ describe('Pill', () => {
     expect(screen.getByRole('button', { name: 'On' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Off' }).getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByRole('button', { name: 'On' }).classList.contains('pill')).toBe(true);
+  });
+
+  it('mouse down does not take focus', () => {
+    render(<Pill pressed>On</Pill>);
+    expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'On' }))).toBe(false);
   });
 });

@@ -23,9 +23,9 @@ A sidebar on the left groups the nine tabs under "Explorar" and "Practicar", eac
 
 ### Keyboard shortcuts
 
-Every practice tab shares the same layout (title, score and streak, prompt, feedback banner, actions) and these shortcuts. They are ignored while you type in a field.
+The four practice tabs share a header, a prompt card and an action row; "Marcar tríadas", "Reconocer tríadas" and "Conducción de voces" add a score, a streak and a feedback banner ("Intervalos" has a title-only header). They share these shortcuts. They are ignored while you type in a field.
 
-- **Reconocer tríadas**: `1`–`5` choose the quality, `Q` `W` `E` choose the inversion, `Enter` checks, `→` goes to the next triad, `Space` plays it again.
+- **Reconocer tríadas**: `1`–`5` choose the quality, `Q` `W` `E` choose the inversion, `Enter` checks, `→` goes to the next triad after checking, `Space` plays it again.
 - **Marcar tríadas**: `Enter` checks, `→` goes to the next prompt.
 - **Conducción de voces**: `Enter` checks the progression, `→` goes to the next one.
 - **Intervalos**: `→` goes to the next interval, `Space` repeats it.

@@ -83,6 +83,7 @@ export function Fretboard({ fretCount, highlights, shapes, ghosts, openMarks, on
               y={y(string) - HIT_HEIGHT / 2}
               width={width}
               height={HIT_HEIGHT}
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => onPositionClick(string, fret)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {

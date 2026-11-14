@@ -162,8 +162,9 @@ export function TriadRecognition({
     arrowright: () => {
       if (locked) startRound(settings);
     },
-    ' ': replay,
   };
+  // Space replays only when there is sound to replay; otherwise it keeps its default behaviour.
+  if (hearing && player) bindings[' '] = replay;
   settings.qualities.slice(0, 5).forEach((q, index) => {
     bindings[String(index + 1)] = () => {
       if (!locked) setQuality(q);

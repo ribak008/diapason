@@ -164,6 +164,16 @@ describe('Fretboard', () => {
   });
 });
 
+describe('Fretboard hit targets', () => {
+  it('mouse down on a position does not take focus, keyboard focus still works', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} onPositionClick={() => {}} />);
+    const hit = container.querySelector('.hit') as SVGElement;
+    expect(fireEvent.mouseDown(hit)).toBe(false);
+    hit.focus();
+    expect(document.activeElement).toBe(hit);
+  });
+});
+
 describe('Fretboard shapes', () => {
   const BOARD_WIDTH = 1000; // mirrors Fretboard.tsx
   const BOARD_HEIGHT = 150;

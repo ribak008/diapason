@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PracticePanel } from './PracticePanel';
+import { mouseClick } from '../test/mouseClick';
 import { noteCenterX, stringY } from './geometry';
 
 afterEach(cleanup);
@@ -566,6 +567,23 @@ describe('PracticePanel click answers', () => {
       press(panel, 'Comprobar');
       expect(status(panel)).toBe('Correcto.');
       expect(streak(panel)).toBe('Racha: 0');
+    });
+
+    it('after real mouse clicks on the board, Enter on the focused element still checks', () => {
+      const panel = renderPanel();
+      for (const position of FIRST_TRIAD) mouseClick(panel.getByLabelText(hitName(position)));
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Enter' });
+      expect(status(panel)).toBe('Correcto.');
+      expect(score(panel)).toBe('Aciertos: 1 de 1');
+    });
+
+    it('keeps the live region mounted but visually empty after "Mostrar respuesta"', () => {
+      const panel = renderPanel();
+      press(panel, 'Mostrar respuesta');
+      const banner = panel.container.querySelector('[role="status"]') as HTMLElement;
+      expect(banner).toBeTruthy();
+      expect(banner.textContent).toBe('');
+      expect(banner.childNodes).toHaveLength(0);
     });
 
     it('Enter checks and ArrowRight moves on', () => {

@@ -7,6 +7,7 @@ import { EMPTY_SCORE, recognitionSounds } from '../core/triadRecognition';
 import type { RecognitionScore } from '../core/triadRecognition';
 import { TriadRecognition } from './TriadRecognition';
 import type { RecognitionMode, TriadRecognitionProps } from './TriadRecognition';
+import { mouseClick } from '../test/mouseClick';
 import { INVERSION_NAMES, QUALITY_NAMES, capitalize } from './practiceText';
 
 afterEach(cleanup);
@@ -66,6 +67,23 @@ const press = (key: string) => fireEvent.keyDown(document.body, { key });
 const pressed = (button: HTMLElement) => button.getAttribute('aria-pressed') === 'true';
 
 describe('TriadRecognition', () => {
+  it('after real mouse clicks on the pills, Enter on the focused element still checks', () => {
+    renderPanel();
+    mouseClick(typeButton(rightType()));
+    mouseClick(inversionButton(rightInversion()));
+    expect(document.activeElement).not.toBe(typeButton(rightType()));
+    expect(document.activeElement).not.toBe(inversionButton(rightInversion()));
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Enter' });
+    expect(screen.getByRole('status').textContent).toContain('Correcto');
+  });
+
+  it('does not swallow Space in "Ver" mode', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('radio', { name: 'Ver' }));
+    // fireEvent returns false when the default action was prevented.
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(true);
+  });
+
   it('starts in "Ver y escuchar", draws three unlabeled non-root dots and plays the sound once', () => {
     const { container, player } = renderPanel();
     expect((screen.getByRole('radio', { name: 'Ver y escuchar' }) as HTMLInputElement).checked).toBe(true);

@@ -6,7 +6,8 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ### Visual redesign, stage 2 (`feat/redesign-practice`)
 
-- Shared practice layout: the four practice tabs now share a header with the title, a score ring and a streak chip, then the prompt, a feedback banner and the actions.
+- Shared practice layout: the four practice tabs share a header, a prompt card and an action row; "Marcar tríadas", "Reconocer tríadas" and "Conducción de voces" add a score ring, a streak chip and a feedback banner ("Intervalos" has a title-only header).
+- Clicking a button, pill, fretboard position or sidebar tab no longer keeps focus on it, so `Enter` and `Space` shortcuts keep working after a mouse click (Tab focus is unchanged).
 - Keyboard shortcuts on the practice tabs (see the README): `Enter` to check, `→` for next, `Space` to replay or repeat, and `1`–`5` and `Q` `W` `E` in "Reconocer tríadas". They are ignored while typing in a field.
 
 ### Visual redesign, stage 1 (`feat/visual-redesign`)
