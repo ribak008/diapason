@@ -71,6 +71,6 @@ The owner wants the app to be a good visual experience. This change gives it one
 - How the sidebar collapses below ~1000 px.
 - How each practice tab maps its existing pieces onto the shared layout.
 
-## Open questions for the owner
+## Owner rulings
 
-1. Stage order: foundation → practice screens → fretboard, or the fretboard earlier because it is in every tab?
+1. Stage order (2026-11-14): foundation → practice screens → fretboard.
