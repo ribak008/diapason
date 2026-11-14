@@ -126,4 +126,20 @@
 
 ## Progress log
 
-(empty)
+2026-11-14, executed subagent-driven on `feat/visual-redesign` (base `41e2046`):
+
+- Task 1 (`1502305`, `eae4924`): tokens, Inter bundled, focus and reduced-motion rules. Review approved.
+- Task 2 (`b783ca8`): `Button`/`Pill`, practice buttons converted, scoped button CSS removed. Review approved.
+- Task 3 (`6aa1f4b`, `4f27150`): `Segmented` radiogroup for Etiquetas/Trastes; fix round restored the visible captions.
+- Task 4 (`ee8a6ef`, `a876c05`): grouped sidebar and shell, docs. A controller browser check at 900x600 found the 64 px icon-only collapse unreadable; fixed by the ruling below.
+- Final whole-branch review (Opus): ready with fixes; fix wave `473a381` (voice-leading result lines stacked again, nav labelled "Navegación", redundant tab aria-labels dropped, CHANGELOG fret-order line). Re-review clean. 49 files / 1154 tests, tsc clean, build OK.
+
+Rulings:
+- `JSX.Element` in the plan means React 19's `React.JSX.Element`.
+- `vite.config.ts` gets `test.css.include` for `styles.css`, because Vitest blanks `.css?raw` otherwise.
+- Font imports use the latin subset (`@fontsource/inter/latin-<weight>.css`): 4 woff2 files instead of 28.
+- `Pill` excludes the circle-of-fifths keys (a drawn diagram).
+- Below 1000 px the sidebar narrows to 180 px and keeps names legible, instead of collapsing to 64 px icons (the spec says "may collapse"); it fits 600 px height.
+- No "Inicio" item in stage 1.
+
+Deferred minors (left for stage 2 or later): no Up/Down arrow navigation on the vertical tablist; group labels hidden from assistive tech; the only `h1` sits in the sidebar; `#06121c` hardcoded in `.btn-primary`; duplicated `MODE_LABELS`/`choose` test helper; `Segmented` focus asserted only for ArrowRight and no Home/End; type-only circular import of `Tab`; KeyExplorer chips now use the accent color instead of `--root` (checked in the browser, looks right).
