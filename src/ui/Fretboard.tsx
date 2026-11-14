@@ -22,11 +22,16 @@ const PAD_RIGHT = 20;
 const PAD_TOP = 24;
 // Room for the shape tags (two rows of text above the highest string, see tagLayout.ts); reserved only when shapes are given.
 const PAD_TOP_WITH_TAGS = TAG_OFFSET + TAG_ROW_HEIGHT * (TAG_ROWS - 1) + 10;
-const PAD_BOTTOM = 36;
-// Clears the pink ring on the lowest string (reaches about +15.25 below the board).
-const FRET_NUMBER_Y_OFFSET = 26;
-const DOT_RADIUS = 12;
+const DOT_RADIUS = 14;
 const RING_RADIUS = DOT_RADIUS + 2;
+// Sits below the ring of the lowest string with room to spare.
+const FRET_NUMBER_Y_OFFSET = RING_RADIUS + 18;
+// Keeps the fret numbers (about 12 tall) inside the viewBox.
+const PAD_BOTTOM = FRET_NUMBER_Y_OFFSET + 22;
+const OCTAVE_FRETS: readonly number[] = [12, 24];
+/** Stroke width by guitarist string number: 1 for string 1 (highest-pitched), growing by 0.45 per string. */
+const stringWidth = (n: number) => 1 + (n - 1) * 0.45;
+const WOUND_FROM_STRING = 4;
 const HIT_HEIGHT = 24;
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
 const STRING_INDEXES = Array.from({ length: STRING_COUNT }, (_, i) => i);
@@ -123,7 +128,7 @@ export function Fretboard({ fretCount, highlights, shapes, ghosts, openMarks, on
       {Array.from({ length: fretCount + 1 }, (_, fret) => (
         <line
           key={`fret-${fret}`}
-          className={fret === 0 ? 'nut' : 'fret-line'}
+          className={fret === 0 ? 'nut' : OCTAVE_FRETS.includes(fret) ? 'fret-line octave' : 'fret-line'}
           x1={lineX(fret)}
           x2={lineX(fret)}
           y1={0}
@@ -131,19 +136,29 @@ export function Fretboard({ fretCount, highlights, shapes, ghosts, openMarks, on
         />
       ))}
 
-      {STRING_INDEXES.map((string) => (
-        <line
-          key={`string-${string}`}
-          className="string-line"
-          x1={0}
-          x2={BOARD_WIDTH}
-          y1={y(string)}
-          y2={y(string)}
-        />
-      ))}
+      {STRING_INDEXES.map((string) => {
+        const n = STRING_COUNT - string;
+        return (
+          <line
+            key={`string-${string}`}
+            className={n >= WOUND_FROM_STRING ? 'string-line wound' : 'string-line'}
+            data-string={n}
+            strokeWidth={stringWidth(n)}
+            x1={0}
+            x2={BOARD_WIDTH}
+            y1={y(string)}
+            y2={y(string)}
+          />
+        );
+      })}
 
       {fretLabelFrets(fretCount).map((fret) => (
-        <text key={`num-${fret}`} className="fret-number" x={centerX(fret)} y={BOARD_HEIGHT + FRET_NUMBER_Y_OFFSET}>
+        <text
+          key={`num-${fret}`}
+          className={OCTAVE_FRETS.includes(fret) ? 'fret-number octave' : 'fret-number'}
+          x={centerX(fret)}
+          y={BOARD_HEIGHT + FRET_NUMBER_Y_OFFSET}
+        >
           {fret}
         </text>
       ))}

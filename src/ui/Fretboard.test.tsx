@@ -36,7 +36,7 @@ describe('Fretboard', () => {
     const { container } = render(<Fretboard fretCount={12} highlights={[]} />);
     const boardHeight = 150;
     const numberY = Number(container.querySelector('.fret-number')!.getAttribute('y'));
-    expect(numberY).toBe(boardHeight + 26);
+    expect(numberY).toBe(boardHeight + 16 + 18);
     const [, minY = 0, , height = 0] = container
       .querySelector('svg')!
       .getAttribute('viewBox')!
@@ -161,6 +161,74 @@ describe('Fretboard', () => {
       <Fretboard fretCount={24} highlights={[{ string: 0, fret: 3, label: 'G', role: 'root' }]} />,
     );
     expect(container.querySelectorAll('.note-ring')).toHaveLength(0);
+  });
+});
+
+describe('Fretboard structure', () => {
+  const strings = (container: HTMLElement) =>
+    [1, 2, 3, 4, 5, 6].map((n) => container.querySelector(`line.string-line[data-string="${n}"]`) as Element);
+
+  it('thickens the strings from string 1 to string 6', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} />);
+    const widths = strings(container).map((line) => Number(line.getAttribute('stroke-width')));
+    for (let i = 1; i < widths.length; i++) expect(widths[i]).toBeGreaterThan(widths[i - 1] as number);
+    expect(widths[0]).toBe(1);
+    expect(widths[5]).toBeCloseTo(3.25);
+  });
+
+  it('marks strings 4 to 6 as wound', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} />);
+    const wound = strings(container).map((line) => line.classList.contains('wound'));
+    expect(wound).toEqual([false, false, false, true, true, true]);
+  });
+
+  it('emphasizes only the octave frets', () => {
+    const octaves = (container: HTMLElement) => ({
+      lines: [...container.querySelectorAll('line.fret-line.octave')].map((l) => l.getAttribute('x1')),
+      numbers: [...container.querySelectorAll('text.fret-number.octave')].map((t) => t.textContent),
+    });
+    const twelve = render(<Fretboard fretCount={12} highlights={[]} />);
+    expect(octaves(twelve.container).numbers).toEqual(['12']);
+    expect(octaves(twelve.container).lines).toEqual([String(fretLineX(12, 12, 1000))]);
+    cleanup();
+    const twentyFour = render(<Fretboard fretCount={24} highlights={[]} />);
+    expect(octaves(twentyFour.container).numbers).toEqual(['12', '24']);
+    expect(octaves(twentyFour.container).lines).toEqual([
+      String(fretLineX(12, 24, 1000)),
+      String(fretLineX(24, 24, 1000)),
+    ]);
+  });
+
+  it('draws larger dots', () => {
+    const { container } = render(
+      <Fretboard
+        fretCount={12}
+        highlights={[{ string: 1, fret: 5, label: 'D', role: 'root', marked: true }]}
+        ghosts={[{ string: 2, fret: 3 }]}
+      />,
+    );
+    expect(container.querySelector('.note-dot > circle:not(.note-ring)')?.getAttribute('r')).toBe('14');
+    expect(container.querySelector('.note-ring')?.getAttribute('r')).toBe('16');
+    expect(container.querySelector('.ghost-dot')?.getAttribute('r')).toBe('14');
+  });
+
+  it('keeps the lowest ring clear of the fret numbers', () => {
+    const { container } = render(<Fretboard fretCount={12} highlights={[]} />);
+    const numberY = Number(container.querySelector('.fret-number')!.getAttribute('y'));
+    const lowestStringY = stringY(0, 6, 150);
+    // Ring radius 16 plus half of the number's text height (about 6).
+    expect(numberY - lowestStringY).toBeGreaterThanOrEqual(16 + 6);
+  });
+
+  it('keeps open marks left of the nut', () => {
+    const { container } = render(
+      <Fretboard fretCount={12} highlights={[]} openMarks={['open', 'muted', 'unset', 'unset', 'unset', 'unset']} />,
+    );
+    const nutX = fretLineX(0, 12, 1000);
+    const circle = container.querySelector('circle.open-mark')!;
+    const cross = container.querySelector('text.open-mark')!;
+    expect(Number(circle.getAttribute('cx')) + Number(circle.getAttribute('r'))).toBeLessThan(nutX);
+    expect(Number(cross.getAttribute('x'))).toBeLessThan(nutX);
   });
 });
 
