@@ -1,6 +1,6 @@
 # Diappason
 
-Diappason is a personal study app for guitar. It draws a horizontal fretboard and uses it to teach notes, scales and intervals, name chords you play, explore the harmony of a key, practise closed triads on adjacent strings, recognize triads by sight and by ear, practise smooth voice leading across a progression, and build chords with extensions. It is a web app (Vite + React + TypeScript) that runs in the browser and also ships as a Windows desktop app (a Tauri 2 shell in `src-tauri/` with a per-user NSIS installer). The interface is in Spanish; code and documentation are in English. The app was renamed from Diapason on 2026-10-20; the folder and the GitHub repository (`ribak008/diapason`, private) keep the old name.
+Diappason is a personal study app for guitar. It draws a horizontal fretboard and uses it to teach notes, scales and intervals, name chords you play, explore the harmony of a key, practise closed triads on adjacent strings, recognize triads by sight and by ear, practise smooth voice leading across a progression, and build chords with extensions. It is a web app (Vite + React + TypeScript) that runs in the browser and also ships as a Windows desktop app (a Tauri 2 shell in `src-tauri/` with a per-user NSIS installer). The interface is in Spanish; code and documentation are in English. The app was renamed from Diapason on 2026-10-20; the folder and the GitHub repository (`ribak008/diapason`) keep the old name.
 
 ## Navigation and the nine tabs
 
@@ -102,3 +102,11 @@ Tests sit next to the file they test (`foo.ts` and `foo.test.ts`). Tests that ne
 ## Current status
 
 Version 0.3.0 (on `main`; the tag `v0.3.0` waits for the owner). All eight tabs and the Windows desktop app are built and tested; `feat/triad-recognition` adds a ninth tab, "Reconocer tríadas" (unreleased). The owner has tried the app in a browser and the Intervalos tab works; the remaining acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9). See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)
