@@ -42,7 +42,7 @@ npm run desktop:dev  # desktop window on the dev server (port 1420); needs Rust
 npm run desktop:build  # Windows installer in src-tauri/target/release/bundle/nsis/
 ```
 
-Expected today: `npm test` reports 35 test files and 940 tests passing; `tsc` prints nothing; the build succeeds.
+Expected today: `npm test` reports 53 test files and 1245 tests passing; `tsc` prints nothing; the build succeeds.
 
 The desktop commands need Rust (rustup, stable MSVC toolchain) and the Visual Studio Build Tools with the "Desktop development with C++" workload. The first `desktop:build` takes a few minutes and writes about 1.2 GB into `src-tauri/target/` (ignored by git). The installer is unsigned, so Windows SmartScreen asks for confirmation the first time. See `docs/MAINTENANCE.md`, section 10.
 
@@ -101,7 +101,7 @@ Tests sit next to the file they test (`foo.ts` and `foo.test.ts`). Tests that ne
 
 ## Current status
 
-Version 0.3.0 (on `main`; the tag `v0.3.0` waits for the owner). All eight tabs and the Windows desktop app are built and tested; `feat/triad-recognition` adds a ninth tab, "Reconocer tríadas" (unreleased). The owner has tried the app in a browser and the Intervalos tab works; the remaining acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9). See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
+Version 0.3.0 is the latest release (tag `v0.3.0`). `main` adds the ninth tab, "Reconocer tríadas", and the visual redesign; both are unreleased. The owner has tried the app in a browser and the Intervalos tab works; the remaining acceptance questions are still open (see `docs/superpowers/STATUS.md` section 9). See `docs/superpowers/STATUS.md` (sections 8 and 9) and `CHANGELOG.md`.
 
 ## Contributing
 

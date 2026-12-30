@@ -1,18 +1,18 @@
 # Diappason: status and handoff
 
-Written: 2026-10-19; updated 2026-11-13 on `main`. `v0.1.0` and `v0.2.0` were released on 2026-10-20; `v0.3.0` (the "Conducción de voces" tab, per-string result lines, lightning-bolt fret markers) was released on 2026-11-10.
+Written: 2026-10-19; updated 2026-12-30 on `main`. `v0.1.0` and `v0.2.0` were released on 2026-10-20; `v0.3.0` (the "Conducción de voces" tab, per-string result lines, lightning-bolt fret markers) was released on 2026-11-10.
 Purpose: let a fresh session (or the owner) continue without any chat history. Read this first, then the spec and plan of whatever you work on.
 
 Documentation map: [README.md](../../README.md) (what the app is, quick start, conventions), [CHANGELOG.md](../../CHANGELOG.md) (what changed per version) and [docs/MAINTENANCE.md](../MAINTENANCE.md) (how to verify, extend, upgrade and release).
 
-## Where we stopped (2026-11-14)
+## Where we stopped (2026-12-30)
 
 Everything built so far is recorded in this file, in `CHANGELOG.md` and in the plans' Progress logs. To resume without chat history:
 
-- Stage 1 of the visual redesign (foundation: design tokens, Inter font, button hierarchy, segmented controls, grouped sidebar) and stage 2 (shared practice layout and keyboard shortcuts on the four practice tabs) are merged into local `main` (not pushed). Stage 3 (fretboard look: graded and wound strings, ivory nut, octave frets, larger dots) is done on `feat/redesign-fretboard`, not merged. Spec: `docs/superpowers/specs/2026-11-14-visual-redesign-design.md`; mockup: `design/mockup-v1.html`.
-- `origin/main` holds `v0.3.0` plus the ninth tab, "Reconocer tríadas" (45 test files, 1118 tests). Local `main` is ahead of it: stages 1 and 2 of the visual redesign, merged locally and not pushed. Stage 3 lives on `feat/redesign-fretboard` and is not merged. `feat/triad-recognition` was fast-forward merged into `main` on 2026-11-13 and deleted; the tab is unreleased (no new tag or version bump; the version is still 0.3.0). Spec: `docs/superpowers/specs/2026-11-13-triad-recognition-design.md`.
-- The installer `Diappason_0.3.0_x64-setup.exe` (2.11 MiB) was rebuilt from `main` (`f58040c`, the whole visual redesign) on 2026-11-14; it was not launched by an agent. The two earlier 0.3.0 builds are kept next to it as `Diappason_0.3.0_x64-setup.2026-11-10.bak.exe` and `Diappason_0.3.0_x64-setup.2026-11-13.bak.exe` (safe to delete once the new one works).
-- Next steps, in order: (0) the owner installs the rebuilt installer and tries "Reconocer tríadas" (by sight, by ear, and both; listen to the arpeggio) and decides "¿Qué tríada es?" vs "¿Qué acorde es?" (see the plan's Progress log); (1) the owner tries "Conducción de voces" (A.13: listen to the plucked sound), finishes the acceptance checks (A.11, A.12) and answers the open questions (section 9); (2) saved progress in Práctica (B.4); (3) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
+- `main` on GitHub holds everything: `v0.3.0`, the ninth tab "Reconocer tríadas" and the whole visual redesign (foundation, practice screens, fretboard). Test baseline: 53 files, 1245 tests. All of it after `v0.3.0` is unreleased (no new tag or version bump). Redesign spec: `docs/superpowers/specs/2026-11-14-visual-redesign-design.md`; its "Inicio" screen waits for saved progress (B.4).
+- The repository is public under the MIT license. Its git history was rewritten in December 2026, so commit hashes quoted in this file and in older specs and plans may not exist any more: find those commits by their subject.
+- The installer `Diappason_0.3.0_x64-setup.exe` (2.11 MiB) was rebuilt from `main` with the whole visual redesign on 2026-11-14; it was not launched by an agent. The two earlier 0.3.0 builds are kept next to it as `Diappason_0.3.0_x64-setup.2026-11-10.bak.exe` and `Diappason_0.3.0_x64-setup.2026-11-13.bak.exe` (safe to delete once the new one works).
+- Next steps, in order: (0) the owner installs the rebuilt installer and decides "¿Qué tríada es?" vs "¿Qué acorde es?" (see the plan's Progress log); (1) the owner tries "Conducción de voces" (A.13: listen to the plucked sound), finishes the acceptance checks (A.11, A.12) and answers the open questions (section 9); (2) saved progress in Práctica (B.4); (3) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
 - Pushing to `origin`, merging into `main` and creating tags need the owner's explicit permission each time (the auto-mode classifier blocked them once until the owner said yes).
 - Rules for the next session: Superpowers flow (one question at a time, spec, approval, plan, subagent-driven execution), neutral Spanish with tú in the UI and in chat (never voseo), code and docs in English, no AI attribution in commits.
 
@@ -20,7 +20,7 @@ Everything built so far is recorded in this file, in `CHANGELOG.md` and in the p
 
 A personal (not distributed) study app for guitar: fretboard notes, scales and intervals, chord detection, the circle of fifths with key harmony, and a practice module. Owner: studies guitar with a video course (triads on adjacent strings and their inversions). Stack: Vite + React + TypeScript + Vitest; a Windows desktop shell (Tauri 2, in `src-tauri/`, with a per-user NSIS installer) is built on `feat/desktop-app`; see `docs/MAINTENANCE.md` section 10. The interface is in neutral Spanish; code, identifiers, comments, test titles, commit messages and these docs are in English.
 
-Repository: `<project-root>`, GitHub `ribak008/diapason` (private).
+Repository: GitHub `ribak008/diapason` (public).
 
 The app was renamed to Diappason on 2026-10-20; the folder and the GitHub repository keep the old name.
 
@@ -35,7 +35,7 @@ npm run desktop:dev     # desktop window on the dev server (port 1420; needs Rus
 npm run desktop:build   # Windows installer: src-tauri/target/release/bundle/nsis/Diappason_0.3.0_x64-setup.exe
 ```
 
-Current state on `feat/interval-practice`: 35 test files, 940 tests pass (`feat/desktop-app` had 894) (`main` at `v0.1.0` had 881, `feat/practice-clicks` had 880, `feat/chord-builder` had 823, `feat/aug-dim-ideas` had 746, `feat/triad-explorer` had 720, `feat/practice-triad-marking` had 650); `tsc` clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
+Current state on `main` (2026-12-30): 53 test files, 1245 tests pass; type check clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
 
 ## 3. The branch stack (all merged to `main` in `v0.1.0`)
 
@@ -197,7 +197,7 @@ Content and wording (all are taste or teaching choices, not errors):
 
 ## 10. How to resume in a new session
 
-1. `git switch feat/desktop-app` and `git pull` (or `main` once the branch is merged); run `npm test` to confirm the baseline (31 files / 894 tests).
+1. Start from an up-to-date `main`; run `npm test` to confirm the baseline (53 files / 1245 tests).
 2. Read this file, then the Progress log at the end of the relevant plan.
 3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.4 (progreso guardado de la práctica)", or give the owner's answers to section 9.
 4. Follow the process in section 6. New work starts with a spec, not with code.
