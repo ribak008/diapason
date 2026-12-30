@@ -134,6 +134,7 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 3. Triad explorer: built on `feat/triad-explorer` (the "Tríadas" tab). Not built: showing one inversion only, the interval list under the board, exercises and saved progress. The videos are not in the repo (the folder `VIDEOS/` is gitignored and was moved); the owner described them.
 4. Practice: saved progress. Done on `feat/practice-clicks`: limit the prompts to a string set, and answer by clicking the fretboard ("mark your fingering and the app verifies"); only the owner's check is pending (A.10). Dropped by the owner on 2026-10-20: sevenths and extensions in Práctica (the tab stays triads-only).
 5. Done on `feat/desktop-app`: the Tauri desktop shell and the Windows installer, installed by the owner on 2026-10-20; the rest of the owner's acceptance is pending (A.11). Not built: auto-update, code signing, macOS and Linux, Microsoft Store.
+6. Tuner ("Afinador" tab): requested by the owner on 2026-12-30, mockup approved the same day; spec `docs/superpowers/specs/2026-12-30-tuner-design.md` waits for the owner's approval. No plan or code yet.
 
 ### C. Deferred technical items (low priority; details in the plans' Progress logs)
 
