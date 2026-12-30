@@ -337,3 +337,76 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 @keyframes feedback-pop-correct { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes feedback-pop-incorrect { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Tuner: input row, reading panel with the needle, and one card per string. */
+.tuner { display: grid; gap: 16px; }
+.tuner-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.tuner-top .practice-header { margin: 0; }
+.tuner-input { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tuner-input label { color: var(--muted); font-size: 0.85rem; }
+.tuner-input select {
+  max-width: 260px; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px; font: inherit; font-size: 0.875rem;
+}
+.tuner-stop { padding: 8px 14px; font-size: 0.875rem; }
+.tuner-panel {
+  position: relative; min-height: 420px; padding: 24px; background: var(--panel); border-radius: var(--radius-m);
+  display: grid; place-items: center; text-align: center;
+}
+.tuner-message { display: grid; justify-items: center; gap: 16px; max-width: 480px; line-height: 1.5; }
+.tuner-message h3 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; line-height: 1.2; }
+.tuner-message p { margin: 0; color: var(--muted); }
+.tuner-message [role='alert'] { display: grid; gap: 12px; }
+.tuner-message [role='alert'] p { color: var(--text); }
+.tuner-message .tuner-problem { color: var(--bad); }
+.tuner-message .tuner-small { font-size: 0.85rem; }
+.tuner-message .btn[aria-disabled='true'] { background: var(--raised); color: var(--muted); cursor: default; }
+.tuner-reading { --verdict: var(--root); width: 100%; display: grid; justify-items: center; gap: 10px; transition: opacity 0.3s var(--ease); }
+.tuner-reading.is-tuned { --verdict: var(--ok); }
+.tuner-reading.is-silent { opacity: 0.6; }
+.tuner-reading p { margin: 0; font-variant-numeric: tabular-nums; }
+.tuner-gauge { width: 100%; max-width: 540px; height: auto; }
+.tuner-gauge path { fill: none; }
+.tuner-arc { stroke: var(--line); stroke-width: 8; stroke-linecap: round; }
+.tuner-target { stroke: var(--ok); stroke-width: 12; }
+.tuner-ticks { stroke: var(--muted); stroke-width: 2; }
+.tuner-scale { fill: var(--muted); font-size: 14px; text-anchor: middle; }
+.tuner-gauge .tuner-needle { fill: var(--verdict); transform-origin: 240px 230px; transition: transform 0.12s linear; }
+.tuner-note { fill: var(--verdict); font-size: 128px; font-weight: 700; text-anchor: middle; }
+.tuner-hz { color: var(--muted); }
+.tuner-verdict { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px; }
+.tuner-verdict strong { color: var(--verdict); font-size: 1.55rem; }
+.tuner-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--muted); font-size: 0.875rem; }
+.tuner-strings { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: -6px 0 0; padding: 0; list-style: none; }
+.tuner-string {
+  display: grid; justify-items: center; gap: 8px; padding: 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-m);
+}
+.tuner-string.is-sounding { background: var(--raised); border-color: var(--root); }
+.tuner-string.is-sounding.is-tuned { border-color: var(--ok); }
+.tuner-string-name, .tuner-string-state { color: var(--muted); font-size: 0.82rem; }
+.tuner-string-note { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
+.tuner-string-state { font-weight: 600; }
+.is-sounding .tuner-string-state { color: var(--root); }
+.is-tuned .tuner-string-state { color: var(--ok); }
+.is-tuned .tuner-string-state::before { content: '\2713\00a0'; }
+.tuner-wire { width: 100%; height: 5px; display: grid; align-items: center; }
+.tuner-wire span { display: block; border-radius: 2px; background: #c9d2e0; }
+.tuner-wire.wound span { background: #b8a98a; }
+.tuner-tone { justify-content: center; width: 100%; padding: 7px 4px; font-size: 0.85rem; font-weight: 500; }
+
+/* The minimum window (900 x 600) shows the whole tuner without scrolling. */
+@media (max-width: 999px), (max-height: 719px) {
+  .tuner { gap: 10px; }
+  .tuner-panel { min-height: 292px; padding: 12px; }
+  .tuner-message { gap: 12px; }
+  .tuner-reading { gap: 4px; }
+  .tuner-gauge { max-width: 370px; }
+  .tuner-strings { gap: 8px; margin-top: -4px; }
+  .tuner-string { gap: 4px; padding: 8px; }
+}
