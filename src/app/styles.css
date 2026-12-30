@@ -85,6 +85,14 @@ h1 { margin: 0 0 12px; font-size: 1.5rem; }
   .sidebar .segmented button { padding: 4px 5px; font-size: 0.74rem; }
 }
 
+/* Ten tabs and both shared settings still fit in the minimum window height. */
+@media (max-height: 639px) {
+  .sidebar { padding-top: 10px; padding-bottom: 10px; }
+  .nav-item { padding-top: 3px; padding-bottom: 3px; }
+  .group-label { padding-top: 6px; }
+  .sidebar-foot { padding-top: 8px; gap: 6px; }
+}
+
 button:disabled { opacity: 0.5; cursor: default; }
 
 /* Button hierarchy: one filled primary, outlined secondary, quiet ghost. */
