@@ -1,6 +1,6 @@
 # Tuner tab ("Afinador"): design
 
-Date: 2026-12-30. Status: written, waiting for the owner's approval. The owner approved the mockup on 2026-12-30.
+Date: 2026-12-30. Status: approved by the owner on 2026-12-30 (mockup and spec).
 
 ## Intent and why
 
