@@ -135,6 +135,8 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 4. Practice: saved progress. Done on `feat/practice-clicks`: limit the prompts to a string set, and answer by clicking the fretboard ("mark your fingering and the app verifies"); only the owner's check is pending (A.10). Dropped by the owner on 2026-10-20: sevenths and extensions in Práctica (the tab stays triads-only).
 5. Done on `feat/desktop-app`: the Tauri desktop shell and the Windows installer, installed by the owner on 2026-10-20; the rest of the owner's acceptance is pending (A.11). Not built: auto-update, code signing, macOS and Linux, Microsoft Store.
 
+6. Open triads in "Tríadas" and "Marcar tríadas": spec `2026-12-30-open-triads-design.md` written, waiting for the owner's approval; no plan or code yet.
+
 ### C. Deferred technical items (low priority; details in the plans' Progress logs)
 
 - Accessibility: `role="tab"` without tabpanel or arrow keys; 24 tab stops on the circle and ~150 on the fretboard (roving tabindex); label-in-name for minor keys on the circle ("Em" visible vs "E menor, ..." name); focus lost after "Mostrar respuesta"/"Volver a la tonalidad"; no live region for new prompts; screen readers may read `F#`, `Bb`, `vii°`, `→` oddly; nested landmark labels; the degree table has no programmatic name and may overflow on narrow screens.
