@@ -15,8 +15,10 @@ import { IntervalPractice } from '../ui/IntervalPractice';
 import { computeHighlights, DisplayMode } from '../ui/highlights';
 import { KeyExplorer } from '../ui/KeyExplorer';
 import { PracticePanel } from '../ui/PracticePanel';
+import type { AudioInput } from '../ui/microphone';
 import { TriadExplorer } from '../ui/TriadExplorer';
 import { TriadRecognition, RecognitionMode } from '../ui/TriadRecognition';
+import { Tuner } from '../ui/Tuner';
 import { EMPTY_VOICE_LEADING_SCORE, VoiceLeadingPanel, VoiceLeadingScore } from '../ui/VoiceLeadingPanel';
 import { Sidebar } from './Sidebar';
 import {
@@ -29,7 +31,7 @@ import {
   VoicingState,
 } from '../ui/voicingState';
 
-export type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'recognition' | 'triads' | 'builder' | 'intervals' | 'voices';
+export type Tab = 'notes' | 'chords' | 'key' | 'practice' | 'recognition' | 'triads' | 'builder' | 'intervals' | 'voices' | 'tuner';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('notes');
@@ -42,6 +44,7 @@ export function App() {
   const [recognitionSettings, setRecognitionSettings] = useState<PracticeSettings>(DEFAULT_SETTINGS);
   const [recognitionScore, setRecognitionScore] = useState<RecognitionScore>(EMPTY_SCORE);
   const [recognitionStreak, setRecognitionStreak] = useState(0);
+  const [tunerInput, setTunerInput] = useState<AudioInput | null>(null);
   const [root, setRoot] = useState(0);
   const [scaleId, setScaleId] = useState('');
   const [mode, setMode] = useState<DisplayMode>('names');
@@ -148,6 +151,8 @@ export function App() {
             onStreakChange={setVoiceStreak}
           />
         )}
+
+        {tab === 'tuner' && <Tuner input={tunerInput} onInputChange={setTunerInput} />}
 
         {tab === 'chords' && (
           <>

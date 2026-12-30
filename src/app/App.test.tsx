@@ -45,6 +45,7 @@ describe('App', () => {
       'Reconocer tríadas',
       'Intervalos',
       'Conducción de voces',
+      'Afinador',
     ]);
   });
 
@@ -540,5 +541,47 @@ describe('App triad recognition', () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+});
+
+describe('App tuner', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('opens the "Afinador" tab without touching the microphone or showing the shared settings', () => {
+    const getUserMedia = vi.fn();
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    const { getByRole, queryByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Afinador' }));
+    expect(getByRole('button', { name: 'Activar micrófono' })).toBeDefined();
+    expect(queryByRole('radiogroup', { name: 'Etiquetas' })).toBeNull();
+    expect(queryByRole('radiogroup', { name: 'Trastes' })).toBeNull();
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it('keeps the chosen input across tab changes', async () => {
+    const track = { stop: vi.fn(), addEventListener: vi.fn() };
+    const getUserMedia = vi.fn(async () => ({ getTracks: () => [track], getAudioTracks: () => [track] }));
+    const enumerateDevices = async () => [{ kind: 'audioinput', deviceId: 'b', label: 'Interfaz' }];
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia, enumerateDevices } });
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        state = 'running';
+        sampleRate = 48000;
+        close = async () => undefined;
+        createMediaStreamSource = () => ({ connect: () => undefined });
+        createAnalyser = () => ({ fftSize: 0, getFloatTimeDomainData: () => undefined });
+      },
+    );
+    const { getByRole, getByLabelText, findByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Afinador' }));
+    fireEvent.click(getByRole('button', { name: 'Activar micrófono' }));
+    await findByRole('option', { name: 'Interfaz' });
+    fireEvent.change(getByLabelText('Entrada'), { target: { value: 'b' } });
+    await findByRole('button', { name: 'Detener micrófono' });
+    fireEvent.click(getByRole('tab', { name: 'Notas y escalas' }));
+    fireEvent.click(getByRole('tab', { name: 'Afinador' }));
+    expect((getByLabelText('Entrada') as HTMLSelectElement).value).toBe('b');
+    expect(getByRole('button', { name: 'Activar micrófono' })).toBeDefined();
   });
 });
