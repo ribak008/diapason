@@ -63,7 +63,11 @@ function median(values: readonly number[]): number {
 
 /** The state after one more reading; `hz` is `null` when nothing clear sounds. */
 export function nextTuner(state: TunerState, hz: number | null, nowMs: number): TunerState {
-  if (hz === null) return { ...state, sounding: false, history: [], pending: [], hold: null };
+  if (hz === null) {
+    // Already silent: the same object, so nothing re-renders while waiting for a note.
+    if (!state.sounding && state.pending.length === 0) return state;
+    return { ...state, sounding: false, history: [], pending: [], hold: null };
+  }
 
   const reading = nearestString(hz);
   let { string, history, hold } = state;

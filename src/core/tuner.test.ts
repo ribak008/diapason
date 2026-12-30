@@ -75,6 +75,14 @@ describe('nextTuner', () => {
     expect(feed(silent, times(5, at(3)), 450).tuned[3]).toBe(false);
   });
 
+  it('returns the same state while the silence goes on', () => {
+    expect(nextTuner(EMPTY_TUNER, null, 0)).toBe(EMPTY_TUNER);
+    const silent = feed(EMPTY_TUNER, [at(3), at(3), null]);
+    expect(nextTuner(silent, null, 150)).toBe(silent);
+    // A lone reading that led nowhere is forgotten, so it cannot pair up with a later one.
+    expect(feed(EMPTY_TUNER, [at(3), null, at(3)]).string).toBeNull();
+  });
+
   it('keeps the other marks when the string changes', () => {
     const state = feed(feed(EMPTY_TUNER, times(12, at(0))), times(13, at(1)), 600);
     expect(state.tuned.slice(0, 2)).toEqual([true, true]);
