@@ -70,7 +70,7 @@ Saved progress (B.4) is being designed separately. If it stores one record per e
 Computed with a throwaway script over 12 roots, 5 chord types, 3 inversions and 8 sets, with prompt roots on frets 0-11 and shapes within frets 0-12:
 
 - 1125 of 1440 candidate prompts are playable with a reach of 6 frets, against 1039 with 5. None has two valid shapes on 12 frets.
-- With 6 frets, the only combination of type, inversion and set with no shape is major with flat 5th, root position, on 5-3-2. Every other one has at least 8 of its 12 prompts.
+- With 6 frets, the only combination of type, inversion and set with no shape is major with flat 5th, root position, on 5-3-2. Every other one has at least 7 of its 12 prompts.
 - Every shape found has exactly the intervals of the definition; no wider voicing slips in.
 
 ## 9. Testing
