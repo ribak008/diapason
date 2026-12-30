@@ -8,7 +8,7 @@ function Icon({ children }: { children: React.ReactNode }): React.JSX.Element {
   );
 }
 
-/** Small line icons for the sidebar, one per tab (paths from design/mockup-v1.html). */
+/** Small line icons for the sidebar, one per tab (most paths from design/mockup-v1.html). */
 export const NAV_ICONS: Record<Tab, React.JSX.Element> = {
   notes: (
     <Icon>
@@ -60,6 +60,11 @@ export const NAV_ICONS: Record<Tab, React.JSX.Element> = {
   voices: (
     <Icon>
       <path d="M3 17c4 0 4-10 9-10s5 10 9 10" />
+    </Icon>
+  ),
+  tuner: (
+    <Icon>
+      <path d="M3 17a9 9 0 0 1 18 0M12 17l4-7" />
     </Icon>
   ),
 };
