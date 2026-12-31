@@ -1,6 +1,6 @@
 # Open triads: design
 
-Date: 2026-12-30. Status: draft, waiting for the owner's approval.
+Date: 2026-12-30. Status: approved by the owner on 2026-12-31.
 
 ## 1. Intent and why
 
