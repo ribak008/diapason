@@ -20,7 +20,7 @@ Where things live (core, with the main exports):
 - **Chord detection**: `chords.ts`: `CHORD_TEMPLATES` (16 templates), `detectChord(voicing)`, `voicingPitches`.
 - **Keys**: `keys.ts`: `getKey(position, mode)`, `CIRCLE_POSITIONS`, `modeName`.
 - **Harmony**: `harmony.ts`: `buildChord(rootName, quality)`, `getDegrees(position, mode)`, `explanationFor(mode)`. It also holds the table of chord ideas (`MAJOR_IDEAS`, `MINOR_IDEAS`) and the quality table `QUALITIES`, which adds `maj7#11` and `majb5` on top of the detector templates.
-- **Practice and triad shapes**: `practice.ts`: `buildPrompt`, `generatePrompt`, `triadVoicing`, `triadShapes(rootPitchClass, quality, lowestString, fretCount)`, `checkAnswer`, `answerFor`, `rootNameFor`, `PracticeSettings`, `TRIAD_STRING_SETS`, `MAX_TRIAD_SPAN`.
+- **Practice and triad shapes**: `practice.ts`: `buildPrompt`, `generatePrompt`, `triadVoicing`, `triadShapes(rootPitchClass, quality, lowestString, fretCount)`, `checkAnswer`, `answerFor`, `rootNameFor`, `PracticeSettings`, `TRIAD_STRING_SETS`, `MAX_TRIAD_SPAN`. Open triads: `openTriadShapes`, `buildOpenPrompt`, `hasPlayablePrompt`, `OPEN_TRIAD_STRING_SETS`, `MAX_OPEN_TRIAD_SPAN`. A prompt carries its `layout` and `strings`.
 - **Extensions (chord builder)**: `extensions.ts`: `buildExtendedChord`, `extensionWarnings`, `distinctPitchTones`.
 - **Tuner**: `pitch.ts` (`detectPitch`, McLeod pitch method) and `tuner.ts` (`nextTuner`, `nearestString`, `verdict`, `STRING_HZ`; time is an argument). The wrappers are `src/ui/microphone.ts` and `src/ui/tonePlayer.ts`.
 
@@ -42,11 +42,11 @@ A clean result today:
 
 | Command | Clean result | Time (this machine) |
 |---|---|---|
-| `npm test` | `Test Files 53 passed (53)`, `Tests 1245 passed (1245)` | about 13 s |
+| `npm test` | `Test Files 60 passed (60)`, `Tests 1375 passed (1375)` | about 13 s |
 | `npx tsc --noEmit` | no output at all | about 2 s |
 | `npm run build` | type check, then `vite build` ends with "built in" and writes `dist/` (about 267 kB of JavaScript) | about 2 s |
 
-If the test count differs from 1245 after your change, update this file, `README.md` and the status line in `docs/superpowers/STATUS.md`. Vitest may print a hint about `isolate: false`; it is only a speed suggestion, ignore it.
+If the test count differs from 1375 after your change, update this file, `README.md` and the status line in `docs/superpowers/STATUS.md`. Vitest may print a hint about `isolate: false`; it is only a speed suggestion, ignore it.
 
 ## 3. Recipes
 
@@ -85,12 +85,12 @@ There are two separate lists; decide which one you need.
 
 ### Add a string set or a practice setting
 
-On a six-string guitar there are exactly four sets of three adjacent strings (6-5-4, 5-4-3, 4-3-2, 3-2-1), so `TRIAD_STRING_SETS = [0, 1, 2, 3]` is complete. A new tuning with more strings would need work in `tuning.ts` and the string-count assumptions in `practice.ts`.
+On a six-string guitar there are exactly four sets of three adjacent strings (6-5-4, 5-4-3, 4-3-2, 3-2-1), so `TRIAD_STRING_SETS = [0, 1, 2, 3]` is complete for closed triads. Open triads use the eight sets that skip one string (`OPEN_TRIAD_STRING_SETS`); sets that skip two or more were left out by the spec. A new tuning with more strings would need work in `tuning.ts` and the string-count assumptions in `practice.ts`.
 
 For a new practice setting (for example a fret range):
 
 1. Add the field to `PracticeSettings` and `DEFAULT_SETTINGS` in `src/core/practice.ts`.
-2. Use it in `generatePrompt` (the `acceptable` check) and keep the error for an empty setting.
+2. Use it in both paths of `generatePrompt` (`generateClosedPrompt` and `generateOpenPrompt`), make `hasPlayablePrompt` agree, and keep the error for an empty setting.
 3. Add the control to `src/ui/PracticePanel.tsx` (copy the "Grupo de cuerdas" checkbox group), with its Spanish label in `src/ui/practiceText.ts`. Settings must never be empty and apply to the next prompt.
 4. Test in `src/core/practice.test.ts` (including constant random sources, which must never return an unplayable prompt) and `src/ui/PracticePanel.test.tsx`.
 
@@ -300,6 +300,7 @@ Specs in `docs/superpowers/specs/`:
 | `2026-10-20-chord-builder-design.md` | "Constructor de acordes": a free chord with 7th, 9th, 11th and 13th switches; letter-faithful spelling; one warning. |
 | `2026-10-20-practice-clicks-design.md` | Práctica stays triads-only; string-set filter; answers by clicking and "Comprobar"; first check scores. |
 | `2026-10-20-desktop-app-design.md` | Tauri 2 shell inside this repository; per-user unsigned NSIS installer; fixed dev port 1420; icon designed as an SVG; web code unchanged. |
+| `2026-12-30-open-triads-design.md` | Open triads in "Tríadas" and "Marcar tríadas": eight string sets, a reach of 6 frets, closed-only by default. |
 | `2026-12-30-tuner-design.md` | "Afinador" tab: standard tuning only, own pitch detection, 3-cent margin, a steady reference tone, nothing recorded. |
 
 Plans in `docs/superpowers/plans/` (each ends with a Progress log):
@@ -317,4 +318,5 @@ Plans in `docs/superpowers/plans/` (each ends with a Progress log):
 | `2026-10-20-chord-builder.md` | `extensions.ts`, the builder component and tab. |
 | `2026-10-20-desktop-app.md` | Tauri scaffold, configuration test, icon, first build and launch check, documentation. |
 | `2026-10-20-practice-clicks.md` | String sets, `checkAnswer` and the clickable answer. |
+| `2026-12-31-open-triads.md` | `openTriadShapes`, prompts with a layout, and both screens. |
 | `2026-12-30-tuner.md` | Pitch detection, tuner logic, microphone and tone wrappers, the tuner tab, review findings. |

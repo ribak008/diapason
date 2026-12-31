@@ -605,3 +605,115 @@ describe('PracticePanel click answers', () => {
     expect(getByRole('button', { name: 'Comprobar' }).classList.contains('btn-primary')).toBe(true);
   });
 });
+
+describe('PracticePanel open triads', () => {
+  type Panel = ReturnType<typeof renderPanel>;
+  const box = (panel: Panel, name: string) => panel.getByLabelText(name) as HTMLInputElement;
+  const press = (panel: Panel, name: string) => fireEvent.click(panel.getByRole('button', { name }));
+  const status = (panel: Panel) => text(panel.container, '[role="status"]');
+  const layoutLine = (panel: Panel) => text(panel.container, '.practice-layout');
+  const markNotes = (panel: Panel, names: readonly string[]) => {
+    for (const name of names) fireEvent.click(panel.getByLabelText(name));
+  };
+  /** Only open triads, always drawing the first option: E major, root position, on strings 6-5-3 (frets 0, 2 and 1). */
+  const openPanel = () => {
+    const panel = renderPanel([0]);
+    fireEvent.click(box(panel, 'Abiertas'));
+    fireEvent.click(box(panel, 'Cerradas'));
+    press(panel, 'Siguiente');
+    return panel;
+  };
+  const OPEN_E = ['Cuerda 6 (E), al aire', 'Cuerda 5 (A), traste 2', 'Cuerda 3 (G), traste 1'];
+
+  it('starts with closed triads only: no open sets and no layout line', () => {
+    const panel = renderPanel();
+    expect(box(panel, 'Cerradas').checked).toBe(true);
+    expect(box(panel, 'Abiertas').checked).toBe(false);
+    expect(panel.queryByRole('group', { name: 'Grupo de cuerdas (abiertas)' })).toBeNull();
+    expect(panel.container.querySelector('.practice-layout')).toBeNull();
+  });
+
+  it('never lets both layouts be off', () => {
+    const panel = renderPanel();
+    fireEvent.click(box(panel, 'Cerradas'));
+    expect(box(panel, 'Cerradas').checked).toBe(true);
+  });
+
+  it('shows the string sets of the enabled layouts and remembers the choices of a hidden group', () => {
+    const panel = renderPanel();
+    fireEvent.click(box(panel, 'Cuerdas 6-5-4'));
+    fireEvent.click(box(panel, 'Abiertas'));
+    const open = panel.getByRole('group', { name: 'Grupo de cuerdas (abiertas)' });
+    expect(open.querySelectorAll('input:checked')).toHaveLength(8);
+    fireEvent.click(box(panel, 'Cuerdas 5-4-2'));
+    fireEvent.click(box(panel, 'Cerradas'));
+    expect(panel.queryByRole('group', { name: 'Grupo de cuerdas' })).toBeNull();
+    fireEvent.click(box(panel, 'Cerradas'));
+    expect(box(panel, 'Cuerdas 6-5-4').checked).toBe(false);
+    fireEvent.click(box(panel, 'Abiertas'));
+    fireEvent.click(box(panel, 'Abiertas'));
+    expect(box(panel, 'Cuerdas 5-4-2').checked).toBe(false);
+    expect(box(panel, 'Cuerdas 5-3-2').checked).toBe(true);
+  });
+
+  it('names the strings of an open prompt and accepts its three notes, unlabelled before checking', () => {
+    const panel = openPanel();
+    expect(text(panel.container, '.practice-title')).toBe('Cuerda 6, nota E');
+    expect(text(panel.container, '.practice-body')).toBe('Acorde mayor, posición fundamental');
+    expect(layoutLine(panel)).toBe('Tríada abierta en las cuerdas 6-5-3');
+    markNotes(panel, OPEN_E);
+    expect(dotLabels(panel.container)).toEqual(new Set(['']));
+    expect(panel.container.querySelectorAll('.note-dot.root')).toHaveLength(0);
+    press(panel, 'Comprobar');
+    expect(status(panel)).toBe('Correcto.');
+    expect(text(panel.container, '.practice-score')).toBe('Aciertos: 1 de 1');
+  });
+
+  it('rejects the closed triad for an open prompt', () => {
+    const panel = openPanel();
+    // E G# B on strings 6-5-4, twelve frets up: a right closed answer on the wrong strings.
+    markNotes(panel, ['Cuerda 6 (E), traste 12', 'Cuerda 5 (A), traste 11', 'Cuerda 4 (D), traste 9']);
+    press(panel, 'Comprobar');
+    expect(status(panel)).toMatch(/^Incorrecto\./);
+  });
+
+  it('rings the open triad on reveal and names its strings', () => {
+    const panel = openPanel();
+    press(panel, 'Mostrar respuesta');
+    expect(panel.container.querySelectorAll('.note-ring')).toHaveLength(3);
+    expect(text(panel.container, '.answer-mark')).toBe('Círculo rosa: la tríada pedida (cuerdas 6, 5 y 3).');
+  });
+
+  it('says that a prompt is closed only when it was drawn with both layouts on', () => {
+    const panel = renderPanel([0]);
+    fireEvent.click(box(panel, 'Abiertas'));
+    expect(panel.container.querySelector('.practice-layout')).toBeNull();
+    press(panel, 'Siguiente');
+    expect(layoutLine(panel)).toBe('Tríada cerrada en cuerdas seguidas');
+    fireEvent.click(box(panel, 'Abiertas'));
+    expect(layoutLine(panel)).toBe('Tríada cerrada en cuerdas seguidas');
+    press(panel, 'Siguiente');
+    expect(panel.container.querySelector('.practice-layout')).toBeNull();
+  });
+
+  it('stops "Siguiente" and explains why when no triad fits the settings', () => {
+    const panel = openPanel();
+    const sets = ['6-5-3', '6-4-3', '6-4-2', '5-4-2', '5-3-1', '4-3-1', '4-2-1'].map((set) => `Cuerdas ${set}`);
+    for (const name of ['Mayor', 'Menor', 'Disminuido', 'Aumentado', 'Primera inversión', 'Segunda inversión', ...sets]) {
+      fireEvent.click(box(panel, name));
+    }
+    const next = panel.getByRole('button', { name: 'Siguiente' }) as HTMLButtonElement;
+    const message =
+      'Con estos ajustes no hay ninguna tríada posible. Activa otro tipo de acorde, inversión o grupo de cuerdas.';
+    expect(next.disabled).toBe(true);
+    expect(panel.queryByText(message)).not.toBeNull();
+    const title = text(panel.container, '.practice-title');
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    expect(text(panel.container, '.practice-title')).toBe(title);
+    fireEvent.click(box(panel, 'Mayor'));
+    expect(next.disabled).toBe(false);
+    expect(panel.queryByText(message)).toBeNull();
+    fireEvent.click(next);
+    expect(layoutLine(panel)).toBe('Tríada abierta en las cuerdas 5-3-2');
+  });
+});

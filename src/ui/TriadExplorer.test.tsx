@@ -149,4 +149,75 @@ describe('TriadExplorer', () => {
       expect(tag.querySelectorAll('.shape-star')).toHaveLength(rootTags.includes(tag) ? 1 : 0);
     }
   });
+
+  describe('open triads', () => {
+    const openExplorer = (fretCount: 12 | 24 = 12, labelMode: Mode = 'names') => {
+      const utils = renderExplorer(labelMode, fretCount);
+      fireEvent.change(utils.getByLabelText('Disposición'), { target: { value: 'open' } });
+      return utils;
+    };
+    const chooseSet = (utils: ReturnType<typeof renderExplorer>, label: string) => {
+      const select = utils.getByLabelText('Grupo de cuerdas') as HTMLSelectElement;
+      const option = [...select.options].find((o) => o.textContent === label) as HTMLOptionElement;
+      fireEvent.change(select, { target: { value: option.value } });
+    };
+
+    it('starts closed and offers both layouts', () => {
+      const { getByLabelText } = renderExplorer();
+      const layout = getByLabelText('Disposición') as HTMLSelectElement;
+      expect(layout.value).toBe('closed');
+      expect(optionTexts(layout)).toEqual(['Cerrada', 'Abierta']);
+    });
+
+    it('lists the eight open sets and draws the three inversions of C major on 6-5-3', () => {
+      const { container, getByLabelText } = openExplorer();
+      const sets = getByLabelText('Grupo de cuerdas') as HTMLSelectElement;
+      expect(optionTexts(sets)).toEqual([
+        'Cuerdas 6-5-3',
+        'Cuerdas 6-4-3',
+        'Cuerdas 6-4-2',
+        'Cuerdas 5-4-2',
+        'Cuerdas 5-3-2',
+        'Cuerdas 5-3-1',
+        'Cuerdas 4-3-1',
+        'Cuerdas 4-2-1',
+      ]);
+      expect(sets.selectedOptions[0]?.textContent).toBe('Cuerdas 6-5-3');
+      expect(texts(container, '.shape-tag')).toEqual(['★ Posición fundamental', 'Primera inversión', 'Segunda inversión']);
+      expect(container.querySelectorAll('.shape-outline')).toHaveLength(3);
+      expect(container.querySelectorAll('.note-dot')).toHaveLength(9);
+      expect(dotLabels(container)).toEqual(new Set(['C', 'E', 'G']));
+    });
+
+    it('goes back to the first closed set', () => {
+      const utils = openExplorer();
+      chooseSet(utils, 'Cuerdas 4-2-1');
+      fireEvent.change(utils.getByLabelText('Disposición'), { target: { value: 'closed' } });
+      const sets = utils.getByLabelText('Grupo de cuerdas') as HTMLSelectElement;
+      expect(sets.options).toHaveLength(4);
+      expect(sets.selectedOptions[0]?.textContent).toBe('Cuerdas 6-5-4');
+      expect(utils.container.querySelectorAll('.note-dot')).toHaveLength(9);
+    });
+
+    it('labels the dots by degree', () => {
+      expect(dotLabels(openExplorer(12, 'degrees').container)).toEqual(new Set(['1', '3', '5']));
+    });
+
+    it('suggests 24 frets, with the reach of six, only for a shape that exists there', () => {
+      const utils = openExplorer();
+      chooseSet(utils, 'Cuerdas 5-4-2'); // C major: the second inversion starts at fret 10 and reaches 14
+      expect(emptyLines(utils.container)).toEqual([
+        'Sin forma de hasta 6 trastes para la segunda inversión en los primeros 12 trastes. Prueba con 24 trastes.',
+      ]);
+    });
+
+    it.each([12, 24] as const)('does not suggest 24 frets for a shape that exists nowhere (%i frets)', (fretCount) => {
+      const utils = openExplorer(fretCount);
+      fireEvent.change(utils.getByLabelText('Tipo de acorde'), { target: { value: 'majb5' } });
+      chooseSet(utils, 'Cuerdas 5-3-2');
+      expect(emptyLines(utils.container)).toContain(
+        'Sin forma de hasta 6 trastes para la posición fundamental en este grupo de cuerdas.',
+      );
+    });
+  });
 });

@@ -10,7 +10,7 @@ A sidebar on the left groups the ten tabs under "Explorar", "Practicar" and "Her
 
 - **Notas y escalas**: pick a root and a scale (or a single note) and see every position on the fretboard, labelled as note names, degrees or intervals.
 - **Tonalidad**: a clickable circle of fifths (24 keys) with the key signature, the degree table, diatonic triads and sevenths, 40 chord ideas (23 in major keys, 17 in natural minor keys) and an explanation of IV and V.
-- **Tríadas**: a reference screen that shows the three inversions of a closed triad on a chosen string set, with an outline and a text tag for each (the root position tag has a gold star).
+- **Tríadas**: a reference screen that shows the three inversions of a closed or open triad on a chosen string set, with an outline and a text tag for each (the root position tag has a gold star).
 - **Constructor de acordes**: build a free chord (root, base type, 7th, 9th, 11th, 13th) and see its name, its notes with degree and interval, a warning for the natural 11th over a major third, and every position on the fretboard.
 - **Detector de acordes**: click one fret per string (or mark open and muted strings) and the app names the chord, including inversions and slash chords such as `Am/C`.
 
@@ -46,7 +46,7 @@ npm run desktop:dev  # desktop window on the dev server (port 1420); needs Rust
 npm run desktop:build  # Windows installer in src-tauri/target/release/bundle/nsis/
 ```
 
-Expected today: `npm test` reports 53 test files and 1245 tests passing; `tsc` prints nothing; the build succeeds.
+Expected today: `npm test` reports 60 test files and 1375 tests passing; `tsc` prints nothing; the build succeeds.
 
 The desktop commands need Rust (rustup, stable MSVC toolchain) and the Visual Studio Build Tools with the "Desktop development with C++" workload. The first `desktop:build` takes a few minutes and writes about 1.2 GB into `src-tauri/target/` (ignored by git). The installer is unsigned, so Windows SmartScreen asks for confirmation the first time. See `docs/MAINTENANCE.md`, section 10.
 

@@ -4,6 +4,11 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Open triads
+
+- "Tríadas": a "Disposición" selector switches between closed and open triads. Open ones are drawn on the eight string sets that skip one string (6-5-3, 6-4-3, 6-4-2, 5-4-2, 5-3-2, 5-3-1, 4-3-1, 4-2-1) and may reach 6 frets.
+- "Marcar tríadas": a "Disposición" group turns closed and open triads on or off (closed only at first), with its own string sets for the open ones. An open prompt names its strings.
+
 ### Tuner
 
 - New "Afinador" tab (the tenth), in a new sidebar group, "Herramientas". It listens to an open string, detects which one it is and says whether to tighten or loosen the peg, with a needle from -50 to +50 cents. A string counts as in tune within 3 cents, held for half a second.

@@ -198,6 +198,25 @@ describe('the practice tab is in Spanish', () => {
     }
   }, 30000);
 
+  it('has no English words with open triads on, nor when no triad fits the settings', () => {
+    const { container, getByRole, getByLabelText } = render(
+      <PracticePanel labelMode="names" fretCount={12} random={seeded(11)} />,
+    );
+    fireEvent.click(getByLabelText('Abiertas'));
+    for (let i = 0; i < 20; i++) {
+      fireEvent.click(getByRole('button', { name: 'Siguiente' }));
+      expectNoEnglish(container, `both layouts, prompt ${i}`);
+    }
+    for (const name of ['Cerradas', 'Mayor', 'Menor', 'Disminuido', 'Aumentado', 'Primera inversión', 'Segunda inversión']) {
+      fireEvent.click(getByLabelText(name));
+    }
+    for (const set of ['6-5-3', '6-4-3', '6-4-2', '5-4-2', '5-3-1', '4-3-1', '4-2-1']) {
+      fireEvent.click(getByLabelText(`Cuerdas ${set}`));
+    }
+    expect((getByRole('button', { name: 'Siguiente' }) as HTMLButtonElement).disabled).toBe(true);
+    expectNoEnglish(container, 'no possible triad');
+  }, 30000);
+
   it('has no English words in the result of a right check', () => {
     // A constant 0.25 draws string 5 (A), fret 3 = C, minor, root position: C Eb G on frets 3 / 1 / open.
     const { container, getByRole, getByLabelText } = render(

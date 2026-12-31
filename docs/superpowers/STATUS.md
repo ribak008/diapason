@@ -9,7 +9,7 @@ Documentation map: [README.md](../../README.md) (what the app is, quick start, c
 
 Everything built so far is recorded in this file, in `CHANGELOG.md` and in the plans' Progress logs. To resume without chat history:
 
-- `main` on GitHub holds everything: `v0.3.0`, the ninth tab "Reconocer tríadas" and the whole visual redesign (foundation, practice screens, fretboard). The tenth tab, "Afinador", was merged on 2026-12-30. Test baseline: 59 files, 1342 tests. All of it after `v0.3.0` is unreleased (no new tag or version bump). Redesign spec: `docs/superpowers/specs/2026-11-14-visual-redesign-design.md`; its "Inicio" screen waits for saved progress (B.4).
+- `main` on GitHub holds everything: `v0.3.0`, the ninth tab "Reconocer tríadas" and the whole visual redesign (foundation, practice screens, fretboard). The tenth tab, "Afinador", was merged on 2026-12-30, and open triads on 2026-12-31. Test baseline: 60 files, 1375 tests. All of it after `v0.3.0` is unreleased (no new tag or version bump). Redesign spec: `docs/superpowers/specs/2026-11-14-visual-redesign-design.md`; its "Inicio" screen waits for saved progress (B.4).
 - The repository is public under the MIT license. Its git history was rewritten in December 2026, so commit hashes quoted in this file and in older specs and plans may not exist any more: find those commits by their subject.
 - The installer `Diappason_0.3.0_x64-setup.exe` (2.11 MiB) was rebuilt from `main` with the whole visual redesign on 2026-11-14; it was not launched by an agent. The two earlier 0.3.0 builds are kept next to it as `Diappason_0.3.0_x64-setup.2026-11-10.bak.exe` and `Diappason_0.3.0_x64-setup.2026-11-13.bak.exe` (safe to delete once the new one works).
 - Next steps, in order: (0) the owner installs the rebuilt installer and decides "¿Qué tríada es?" vs "¿Qué acorde es?" (see the plan's Progress log); (1) the owner tries "Conducción de voces" (A.13: listen to the plucked sound), finishes the acceptance checks (A.11, A.12) and answers the open questions (section 9); (2) saved progress in Práctica (B.4); (3) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
@@ -35,7 +35,7 @@ npm run desktop:dev     # desktop window on the dev server (port 1420; needs Rus
 npm run desktop:build   # Windows installer: src-tauri/target/release/bundle/nsis/Diappason_0.3.0_x64-setup.exe
 ```
 
-Current state on `main` (2026-12-30): 59 test files, 1342 tests pass; type check clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
+Current state on `main` (2026-12-30): 60 test files, 1375 tests pass; type check clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
 
 ## 3. The branch stack (all merged to `main` in `v0.1.0`)
 
@@ -138,6 +138,8 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 5. Done on `feat/desktop-app`: the Tauri desktop shell and the Windows installer, installed by the owner on 2026-10-20; the rest of the owner's acceptance is pending (A.11). Not built: auto-update, code signing, macOS and Linux, Microsoft Store.
 6. Done: the tuner (the "Afinador" tab), merged into `main` with pull request 1 on 2026-12-30 (unreleased); spec `docs/superpowers/specs/2026-12-30-tuner-design.md`, plan `docs/superpowers/plans/2026-12-30-tuner.md`. Pending: the owner's check with a real guitar (A.14). Not built: alternate tunings, other reference pitches.
 
+6. Open triads in "Tríadas" and "Marcar tríadas": done, merged into `main` on 2026-12-31 (pull request 2); only the owner's check is pending. Spec `2026-12-30-open-triads-design.md`, plan `2026-12-31-open-triads.md`; the owner checklist is at the end of the plan. Not built: open triads in "Reconocer tríadas" and "Conducción de voces".
+
 ### C. Deferred technical items (low priority; details in the plans' Progress logs)
 
 - Accessibility: `role="tab"` without tabpanel or arrow keys; 24 tab stops on the circle and ~150 on the fretboard (roving tabindex); label-in-name for minor keys on the circle ("Em" visible vs "E menor, ..." name); focus lost after "Mostrar respuesta"/"Volver a la tonalidad"; no live region for new prompts; screen readers may read `F#`, `Bb`, `vii°`, `→` oddly; nested landmark labels; the degree table has no programmatic name and may overflow on narrow screens.
@@ -200,7 +202,7 @@ Content and wording (all are taste or teaching choices, not errors):
 
 ## 10. How to resume in a new session
 
-1. Start from an up-to-date `main`; run `npm test` to confirm the baseline (59 files / 1342 tests).
+1. Start from an up-to-date `main`; run `npm test` to confirm the baseline (60 files / 1375 tests).
 2. Read this file, then the Progress log at the end of the relevant plan.
 3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.4 (progreso guardado de la práctica)", or give the owner's answers to section 9.
 4. Follow the process in section 6. New work starts with a spec, not with code.
