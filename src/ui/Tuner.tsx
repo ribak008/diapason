@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { detectPitch } from '../core/pitch';
-import { EMPTY_TUNER, nextTuner, STRING_HZ, verdict, type TunerState } from '../core/tuner';
+import { EMPTY_TUNER, nextTuner, STRING_HZ, TUNED_CENTS, type TunerState } from '../core/tuner';
 import { Button } from './Button';
 import {
   MicrophoneError,
   openMicrophone as openRealMicrophone,
   type AudioInput,
   type Microphone,
-  type MicrophoneProblem,
   type OpenMicrophone,
 } from './microphone';
 import { PracticeHeader } from './PracticeHeader';
 import { createTonePlayer, type TonePlayer } from './tonePlayer';
 import {
   centsText,
+  INPUT_GONE_TEXT,
   PROBLEM_TEXT,
   readingText,
   stringNote,
@@ -27,6 +27,7 @@ const READ_EVERY_MS = 50;
 /** After a reference tone stops, its echo can still reach the microphone. */
 const TONE_TAIL_MS = 250;
 const SCALE_CENTS = 50;
+const PAUSED_TEXT = 'La lectura está en pausa mientras suena el tono.';
 const DEGREES_PER_CENT = 1.2;
 
 const CENTER = { x: 240, y: 230 };
@@ -41,7 +42,13 @@ const TICKS = Array.from({ length: 11 }, (_, i) => (i - 5) * 10)
 
 type Status =
   | { readonly kind: 'idle' | 'opening' | 'listening' }
-  | { readonly kind: 'problem'; readonly problem: MicrophoneProblem };
+  | { readonly kind: 'problem'; readonly text: string };
+
+const ACTION_NAMES = {
+  idle: 'Activar micrófono',
+  opening: 'Esperando el permiso…',
+  problem: 'Intentar de nuevo',
+};
 
 interface Props {
   /** The chosen input, or `null` for the default one. */
@@ -84,15 +91,17 @@ export function Tuner({
     release();
     const attempt = attemptRef.current;
     const isCurrent = () => attempt === attemptRef.current;
-    const fail = (problem: MicrophoneProblem) => {
+    const fail = (text: string) => {
+      // "Detener" is about to disappear: whoever is on it moves to the button that takes its place.
+      if (document.activeElement?.matches('.tuner-stop')) moveFocusRef.current = true;
       release();
-      setStatus({ kind: 'problem', problem });
+      setStatus({ kind: 'problem', text });
     };
 
     setStatus({ kind: 'opening' });
     try {
       const microphone = await openMicrophone(chosen?.id ?? null, () => {
-        if (isCurrent()) fail('disconnected');
+        if (isCurrent()) fail(PROBLEM_TEXT.disconnected);
       });
       if (!isCurrent()) {
         microphone.close();
@@ -105,8 +114,9 @@ export function Tuner({
     } catch (error) {
       if (!isCurrent()) return;
       const problem = error instanceof MicrophoneError ? error.problem : 'unavailable';
-      if (problem === 'missing' && chosen) onInputChange(null);
-      fail(problem);
+      const gone = problem === 'missing' && chosen !== null;
+      if (gone) onInputChange(null);
+      fail(gone ? INPUT_GONE_TEXT : PROBLEM_TEXT[problem]);
     }
   };
 
@@ -146,6 +156,8 @@ export function Tuner({
   useEffect(() => {
     if (!moveFocusRef.current || status.kind === 'opening') return;
     moveFocusRef.current = false;
+    // Someone who already moved on to another control stays there.
+    if (document.activeElement !== document.body) return;
     rootRef.current?.querySelector<HTMLElement>('[data-tuner-action]')?.focus();
   }, [status.kind]);
 
@@ -175,7 +187,7 @@ export function Tuner({
 
   // The names are known only while listening, so the chosen input is always offered.
   const options = input && !inputs.some((option) => option.id === input.id) ? [...inputs, input] : inputs;
-  const { string, cents } = reading;
+  const { string, cents, verdict } = reading;
   const listening = status.kind === 'listening';
 
   return (
@@ -201,47 +213,49 @@ export function Tuner({
       </div>
 
       <div className="tuner-panel">
-        {(status.kind === 'idle' || status.kind === 'opening') && (
+        {!listening && (
           <div className="tuner-message">
-            <h3>Toca una cuerda al aire</h3>
-            <p>La app detecta qué cuerda es y te dice si debes apretar o aflojar la clavija.</p>
+            {status.kind === 'problem' ? (
+              <div role="alert">
+                <h3 className="tuner-problem">No se pudo usar el micrófono</h3>
+                <p>{status.text}</p>
+              </div>
+            ) : (
+              <div>
+                <h3>Toca una cuerda al aire</h3>
+                <p>La app detecta qué cuerda es y te dice si debes apretar o aflojar la clavija.</p>
+              </div>
+            )}
+            {/* One button for every state, so it keeps the focus when its name changes. */}
             <Button
               variant="primary"
               data-tuner-action
               aria-disabled={status.kind === 'opening'}
               onClick={act(() => void start(input))}
             >
-              {status.kind === 'opening' ? 'Esperando el permiso…' : 'Activar micrófono'}
+              {ACTION_NAMES[status.kind]}
             </Button>
-            <p className="tuner-small">El audio se analiza en tu computadora. No se graba ni se envía.</p>
+            {status.kind !== 'problem' && (
+              <p className="tuner-small">El audio se analiza en tu computadora. No se graba ni se envía.</p>
+            )}
+            {status.kind === 'problem' && canPlay && (
+              <p className="tuner-small">Mientras tanto, puedes afinar de oído con los tonos de abajo.</p>
+            )}
           </div>
         )}
 
-        {status.kind === 'problem' && (
-          <div className="tuner-message">
-            <div role="alert">
-              <h3 className="tuner-problem">No se pudo usar el micrófono</h3>
-              <p>{PROBLEM_TEXT[status.problem]}</p>
-            </div>
-            <Button variant="primary" data-tuner-action onClick={act(() => void start(input))}>
-              Intentar de nuevo
-            </Button>
-            {canPlay && <p className="tuner-small">Mientras tanto, puedes afinar de oído con los tonos de abajo.</p>}
-          </div>
-        )}
-
-        {listening && (string === null || cents === null) && (
+        {listening && string === null && (
           <div className="tuner-message">
             <h3>Toca una cuerda al aire</h3>
-            <p>{toneString === null ? 'Escuchando…' : 'La lectura está en pausa mientras suena el tono.'}</p>
+            <p>{toneString === null ? 'Escuchando…' : PAUSED_TEXT}</p>
           </div>
         )}
 
-        {listening && string !== null && cents !== null && (
-          <div className={`tuner-reading is-${verdict(cents)}${reading.sounding ? '' : ' is-silent'}`}>
+        {listening && string !== null && cents !== null && verdict !== null && (
+          <div className={`tuner-reading is-${verdict}${reading.sounding ? '' : ' is-silent'}`}>
             <svg className="tuner-gauge" viewBox="0 0 480 222" role="img" aria-label={`Nota ${stringNote(string)}, ${centsText(cents)}`}>
               <path className="tuner-arc" d={arc(-SCALE_CENTS, SCALE_CENTS)} />
-              <path className="tuner-target" d={arc(-5, 5)} />
+              <path className="tuner-target" d={arc(-TUNED_CENTS, TUNED_CENTS)} />
               <path className="tuner-ticks" d={TICKS} />
               <text className="tuner-scale" x="240" y="16">0</text>
               <text className="tuner-scale" x="52" y="156">-50</text>
@@ -255,14 +269,14 @@ export function Tuner({
               />
               <text className="tuner-note" x="240" y="206">{stringNote(string)}</text>
             </svg>
-            <p className="tuner-hz">{readingText(string, cents)}</p>
+            <p className="tuner-hz">{toneString === null ? readingText(string, cents) : PAUSED_TEXT}</p>
             <p className="tuner-verdict">
-              <strong>{verdictTitle(cents)}</strong> <span>{verdictDetail(cents)}</span>
+              <strong>{verdictTitle(verdict)}</strong> <span>{verdictDetail(verdict, cents)}</span>
             </p>
           </div>
         )}
         <p className="visually-hidden" aria-live="polite">
-          {listening && string !== null && cents !== null ? `Cuerda ${stringNumber(string)}: ${verdictTitle(cents)}` : ''}
+          {listening && string !== null && verdict !== null ? `Cuerda ${stringNumber(string)}: ${verdictTitle(verdict)}` : ''}
         </p>
       </div>
 

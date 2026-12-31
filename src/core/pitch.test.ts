@@ -27,6 +27,20 @@ describe('detectPitch', () => {
     expect(Math.abs(errorOf(open, { fundamental: 0.1 }))).toBeLessThan(5);
   });
 
+  it.each(OPEN.slice(0, 5))('does not jump an octave when the second partial of %f Hz dominates', (open) => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      expect(Math.abs(errorOf(open, { partials: [0.1, 1, 0.1, 0.1], seed }))).toBeLessThan(5);
+      expect(Math.abs(errorOf(open, { partials: [0.1, 1, 0.1, 0.1], seed, snrDb: 20 }))).toBeLessThan(50);
+    }
+  });
+
+  it('does not take the hum of the mains (50 or 60 Hz) for a string', () => {
+    for (const hum of [50, 60]) {
+      const samples = Float32Array.from({ length: 4096 }, (_, n) => 0.01 * Math.sin((2 * Math.PI * hum * n) / 48000));
+      expect(detectPitch(samples, 48000)).toBeNull();
+    }
+  });
+
   it('works at 44.1 kHz too', () => {
     expect(Math.abs(errorOf(OPEN[0]!, { sampleRate: 44100 }))).toBeLessThan(0.5);
     expect(Math.abs(errorOf(OPEN[5]!, { sampleRate: 44100 }))).toBeLessThan(0.5);

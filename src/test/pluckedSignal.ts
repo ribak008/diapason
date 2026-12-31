@@ -17,6 +17,8 @@ export interface SignalOptions {
   snrDb?: number;
   /** Level of the first partial; the others are 1 / k. */
   fundamental?: number;
+  /** Exact level of each partial, instead of `fundamental` and 1 / k. */
+  partials?: readonly number[];
   /** Peak level of the first partial after scaling. */
   level?: number;
   seed?: number;
@@ -24,7 +26,7 @@ export interface SignalOptions {
 
 /** A plucked string: twelve decaying, slightly inharmonic partials. */
 export function pluckedSignal(hz: number, options: SignalOptions = {}): Float32Array {
-  const { sampleRate = 48000, length = 4096, snrDb, fundamental = 1, level = 0.2, seed = 1 } = options;
+  const { sampleRate = 48000, length = 4096, snrDb, fundamental = 1, level = 0.2, seed = 1, partials } = options;
   const random = seeded(seed);
   const phases = Array.from({ length: 12 }, () => random() * 2 * Math.PI);
   const stiffness = 1e-5;
@@ -35,7 +37,7 @@ export function pluckedSignal(hz: number, options: SignalOptions = {}): Float32A
     let value = 0;
     for (let k = 1; k <= 12; k++) {
       const partial = k * hz * Math.sqrt((1 + stiffness * k * k) / (1 + stiffness));
-      value += (k === 1 ? fundamental : 1 / k) * Math.exp(-0.8 * k * t) * Math.sin(2 * Math.PI * partial * t + phases[k - 1]!);
+      value += (partials ? (partials[k - 1] ?? 0) : k === 1 ? fundamental : 1 / k) * Math.exp(-0.8 * k * t) * Math.sin(2 * Math.PI * partial * t + phases[k - 1]!);
     }
     out[n] = value * level;
     power += out[n]! ** 2;

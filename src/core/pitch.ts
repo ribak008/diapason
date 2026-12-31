@@ -4,14 +4,18 @@ export interface Pitch {
   readonly clarity: number;
 }
 
-export const MIN_HZ = 60;
+/** About a third below the lowest string, and above the 50 and 60 Hz hum of the mains. */
+export const MIN_HZ = 65;
 export const MAX_HZ = 500;
 /** Quieter than this counts as silence. */
 export const MIN_RMS = 0.002;
 export const MIN_CLARITY = 0.9;
 
-/** A lobe this close to the best one wins if it comes earlier: the later ones are multiples of the period. */
-const PEAK_RATIO = 0.9;
+/**
+ * A lobe this close to the best one wins if it comes earlier: the later ones are multiples
+ * of the period. Lower values read an octave up when the second partial dominates.
+ */
+const PEAK_RATIO = 0.97;
 
 /**
  * The fundamental of a sustained note, or `null` for silence and unclear sounds.

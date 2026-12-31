@@ -26,7 +26,9 @@ function fakeMicrophone() {
   let disconnect = () => {};
   const closes: Array<ReturnType<typeof vi.fn>> = [];
   let problem: MicrophoneProblem | null = null;
+  let gate: Promise<void> | null = null;
   const open = vi.fn<OpenMicrophone>(async (_, onDisconnect) => {
+    if (gate) await gate;
     if (problem) throw new MicrophoneError(problem);
     disconnect = onDisconnect;
     const close = vi.fn();
@@ -36,6 +38,16 @@ function fakeMicrophone() {
   return {
     open,
     closes,
+    /** Leaves the permission prompt open until the returned function answers it. */
+    hold: () => {
+      let release = () => {};
+      gate = new Promise((resolve) => (release = resolve));
+      return () =>
+        act(async () => {
+          gate = null;
+          release();
+        });
+    },
     failWith: (next: MicrophoneProblem | null) => void (problem = next),
     unplug: () => act(() => disconnect()),
     /** Sounds a string (index 0 = lowest) for a while; `null` is silence. */
@@ -123,6 +135,10 @@ describe('Tuner', () => {
     await microphone.hear(1, -18);
     const live = container.querySelector('[aria-live]')!;
     expect(live.textContent).toBe('Cuerda 5: Aprieta la clavija');
+    await microphone.hear(1, 0);
+    expect(live.textContent).toBe('Cuerda 5: Afinada');
+    await microphone.hear(2, 20);
+    expect(live.textContent).toBe('Cuerda 4: Afloja la clavija');
   });
 
   it.each(Object.keys(PROBLEM_TEXT) as MicrophoneProblem[])('explains the problem "%s" and can try again', async (problem) => {
@@ -162,6 +178,60 @@ describe('Tuner', () => {
     expect(document.activeElement).toBe(button('Detener micrófono'));
     await press('Detener micrófono');
     expect(document.activeElement).toBe(button('Activar micrófono'));
+  });
+
+  it('keeps the focus on the action while the permission is asked, and after unplugging', async () => {
+    const { microphone } = setup();
+    microphone.failWith('busy');
+    button('Activar micrófono').focus();
+    await press('Activar micrófono');
+    expect(document.activeElement).toBe(button('Intentar de nuevo'));
+    microphone.failWith(null);
+    const answer = microphone.hold();
+    await press('Intentar de nuevo');
+    expect(document.activeElement).toBe(button('Esperando el permiso…'));
+    await answer();
+    expect(document.activeElement).toBe(button('Detener micrófono'));
+    await microphone.unplug();
+    expect(document.activeElement).toBe(button('Intentar de nuevo'));
+  });
+
+  it('does not steal the focus from another control when the permission arrives', async () => {
+    const { microphone } = setup();
+    const answer = microphone.hold();
+    button('Activar micrófono').focus();
+    await press('Activar micrófono');
+    button('Oír el tono de la cuerda 1').focus();
+    await answer();
+    expect(button('Detener micrófono')).toBeDefined();
+    expect(document.activeElement).toBe(button('Oír el tono de la cuerda 1'));
+  });
+
+  it('switches to an input chosen while the permission is still being asked', async () => {
+    const { microphone, unmount } = setup();
+    await press('Activar micrófono');
+    await press('Detener micrófono');
+    const answer = microphone.hold();
+    await press('Activar micrófono');
+    await act(async () => void fireEvent.change(screen.getByLabelText('Entrada'), { target: { value: 'b' } }));
+    await answer();
+    expect(microphone.open.mock.calls.map((call) => call[0])).toEqual([null, null, 'b']);
+    expect(microphone.closes[1]).toHaveBeenCalledTimes(1);
+    expect(microphone.closes[2]).not.toHaveBeenCalled();
+    unmount();
+    expect(microphone.closes[2]).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that the reading is paused by the tone, before and after a first note', async () => {
+    const { microphone } = setup();
+    await press('Activar micrófono');
+    await press('Oír el tono de la cuerda 6');
+    expect(screen.getByText('La lectura está en pausa mientras suena el tono.')).toBeDefined();
+    await press('Detener el tono de la cuerda 6');
+    await microphone.hear(1);
+    expect(screen.queryByText('La lectura está en pausa mientras suena el tono.')).toBeNull();
+    await press('Oír el tono de la cuerda 6');
+    expect(screen.getByText('La lectura está en pausa mientras suena el tono.')).toBeDefined();
   });
 
   it('plays the exact tone of a string, one at a time', async () => {
@@ -209,6 +279,7 @@ describe('Tuner', () => {
     const select = screen.getByLabelText<HTMLSelectElement>('Entrada');
     await act(async () => void fireEvent.change(select, { target: { value: 'b' } }));
     expect(select.value).toBe('');
+    expect(screen.getByRole('alert').textContent).toContain('La entrada elegida ya no está disponible');
     microphone.failWith(null);
     await press('Intentar de nuevo');
     expect(microphone.open).toHaveBeenLastCalledWith(null, expect.any(Function));

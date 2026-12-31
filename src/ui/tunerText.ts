@@ -1,5 +1,5 @@
 import { pitchClassOf, preferredNoteName } from '../core/notes';
-import { STRING_HZ, verdict, type Verdict } from '../core/tuner';
+import { STRING_HZ, type Verdict } from '../core/tuner';
 import { STANDARD_GUITAR } from '../core/tuning';
 import type { MicrophoneProblem } from './microphone';
 
@@ -19,12 +19,11 @@ const TITLES: Record<Verdict, string> = {
   sharp: 'Afloja la clavija',
 };
 
-export const verdictTitle = (cents: number): string => TITLES[verdict(cents)];
+export const verdictTitle = (verdict: Verdict): string => TITLES[verdict];
 
-export function verdictDetail(cents: number): string {
-  const side = verdict(cents);
-  if (side === 'tuned') return centsText(cents);
-  return `${side === 'flat' ? 'Está grave' : 'Está aguda'}: ${centsText(cents)}`;
+export function verdictDetail(verdict: Verdict, cents: number): string {
+  if (verdict === 'tuned') return centsText(cents);
+  return `${verdict === 'flat' ? 'Está grave' : 'Está aguda'}: ${centsText(cents)}`;
 }
 
 export function readingText(string: number, cents: number): string {
@@ -35,6 +34,9 @@ export function readingText(string: number, cents: number): string {
 
 export const tunedCountText = (tuned: readonly boolean[]): string =>
   `${tuned.filter(Boolean).length} de ${tuned.length} cuerdas afinadas`;
+
+/** The chosen input is gone, but there may be others. */
+export const INPUT_GONE_TEXT = 'La entrada elegida ya no está disponible. Inténtalo de nuevo con la predeterminada.';
 
 export const PROBLEM_TEXT: Record<MicrophoneProblem, string> = {
   denied:

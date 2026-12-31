@@ -26,7 +26,7 @@ describe('nearestString', () => {
 
 describe('verdict', () => {
   it('judges the rounded cents, the same number that is shown', () => {
-    expect([-3.6, -3.4, 0, 3, 3.4, 4].map(verdict)).toEqual(['flat', 'tuned', 'tuned', 'tuned', 'tuned', 'sharp']);
+    expect([-3.6, -3.4, 0, 3, 3.4, 4].map((cents) => verdict(cents))).toEqual(['flat', 'tuned', 'tuned', 'tuned', 'tuned', 'sharp']);
   });
 });
 
@@ -49,7 +49,7 @@ describe('nextTuner', () => {
     expect(moved.cents).toBeCloseTo(5, 6);
   });
 
-  it('smooths one outlier among five readings', () => {
+  it('smooths one outlier among several readings', () => {
     const state = feed(EMPTY_TUNER, [at(2, 1), at(2, 1), at(2, 40), at(2, 1), at(2, 1)]);
     expect(state.cents).toBeCloseTo(1, 6);
   });
@@ -81,6 +81,25 @@ describe('nextTuner', () => {
     expect(nextTuner(silent, null, 150)).toBe(silent);
     // A lone reading that led nowhere is forgotten, so it cannot pair up with a later one.
     expect(feed(EMPTY_TUNER, [at(3), null, at(3)]).string).toBeNull();
+  });
+
+  it('does not flicker around the margin: in tune at 3 cents, out again only beyond 5', () => {
+    const verdictAt = (state: TunerState, cents: number, from: number) => feed(state, times(7, at(3, cents)), from);
+    const near = verdictAt(EMPTY_TUNER, 4, 0);
+    expect(near.verdict).toBe('sharp');
+    const tuned = verdictAt(near, 3, 350);
+    expect(tuned.verdict).toBe('tuned');
+    const drifted = verdictAt(tuned, 5, 700);
+    expect(drifted.verdict).toBe('tuned');
+    expect(verdictAt(drifted, 6, 1050).verdict).toBe('sharp');
+    expect(verdictAt(drifted, -6, 1050).verdict).toBe('flat');
+  });
+
+  it('does not unmark a string for a sound over a semitone away, such as electrical buzz', () => {
+    const tuned = feed(EMPTY_TUNER, times(12, at(1)));
+    expect(tuned.tuned[1]).toBe(true);
+    expect(feed(tuned, times(30, 100), 600).tuned[1]).toBe(true);
+    expect(feed(tuned, times(30, 120), 600).tuned[1]).toBe(true);
   });
 
   it('keeps the other marks when the string changes', () => {
