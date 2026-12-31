@@ -2,9 +2,13 @@ import { midiToFrequency } from './intervalPractice';
 import { STANDARD_GUITAR } from './tuning';
 
 export const TUNED_CENTS = 3;
+/** A string in tune stays so up to here; without this gap the verdict flickers at the margin. */
+export const RELEASE_CENTS = 5;
+/** Anything farther than a semitone is another sound or a peg being turned: it never unmarks a string. */
+const FAR_CENTS = 100;
 /** How long a verdict must hold before a string is marked or unmarked. */
 export const HOLD_MS = 500;
-export const MEDIAN_SIZE = 5;
+export const MEDIAN_SIZE = 7;
 /** Readings in a row on another string before the tuner moves to it. */
 export const SWITCH_READINGS = 2;
 
@@ -24,10 +28,10 @@ export function nearestString(hz: number): StringReading {
 
 export type Verdict = 'flat' | 'tuned' | 'sharp';
 
-/** Judges the rounded cents, so the words never contradict the number on screen. */
-export function verdict(cents: number): Verdict {
+/** Judges the rounded cents, the number on screen. A string that was in tune gets a wider margin. */
+export function verdict(cents: number, wasTuned = false): Verdict {
   const shown = Math.round(cents);
-  if (Math.abs(shown) <= TUNED_CENTS) return 'tuned';
+  if (Math.abs(shown) <= (wasTuned ? RELEASE_CENTS : TUNED_CENTS)) return 'tuned';
   return shown < 0 ? 'flat' : 'sharp';
 }
 
@@ -35,6 +39,7 @@ export interface TunerState {
   readonly string: number | null;
   /** Smoothed distance to the string, or `null` before the first note. */
   readonly cents: number | null;
+  readonly verdict: Verdict | null;
   readonly sounding: boolean;
   readonly tuned: readonly boolean[];
   /** Latest readings of the current string, oldest first. */
@@ -48,6 +53,7 @@ export interface TunerState {
 export const EMPTY_TUNER: TunerState = {
   string: null,
   cents: null,
+  verdict: null,
   sounding: false,
   tuned: STRING_HZ.map(() => false),
   history: [],
@@ -71,6 +77,7 @@ export function nextTuner(state: TunerState, hz: number | null, nowMs: number): 
 
   const reading = nearestString(hz);
   let { string, history, hold } = state;
+  const wasTuned = state.verdict === 'tuned' && reading.string === string;
   if (reading.string !== string) {
     const pending = [...state.pending.filter((p) => p.string === reading.string), reading];
     if (pending.length < SWITCH_READINGS) return { ...state, pending };
@@ -82,9 +89,10 @@ export function nextTuner(state: TunerState, hz: number | null, nowMs: number): 
   }
 
   const cents = median(history);
-  const inTune = verdict(cents) === 'tuned';
+  const judged = verdict(cents, wasTuned);
+  const inTune = judged === 'tuned';
   if (hold?.inTune !== inTune) hold = { inTune, since: nowMs };
-  const settled = nowMs - hold.since >= HOLD_MS;
+  const settled = nowMs - hold.since >= HOLD_MS && Math.abs(cents) <= FAR_CENTS;
   const tuned = settled ? state.tuned.map((mark, i) => (i === string ? inTune : mark)) : state.tuned;
-  return { string, cents, sounding: true, tuned, history, pending: [], hold };
+  return { string, cents, verdict: judged, sounding: true, tuned, history, pending: [], hold };
 }

@@ -369,7 +369,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .tuner-message { display: grid; justify-items: center; gap: 16px; max-width: 480px; line-height: 1.5; }
 .tuner-message h3 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; line-height: 1.2; }
 .tuner-message p { margin: 0; color: var(--muted); }
-.tuner-message [role='alert'] { display: grid; gap: 12px; }
+.tuner-message > div { display: grid; gap: 12px; }
 .tuner-message [role='alert'] p { color: var(--text); }
 .tuner-message .tuner-problem { color: var(--bad); }
 .tuner-message .tuner-small { font-size: 0.85rem; }

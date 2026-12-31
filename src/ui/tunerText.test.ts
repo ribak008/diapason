@@ -9,9 +9,9 @@ describe('tuner text', () => {
   });
 
   it('says what to do and why', () => {
-    expect([verdictTitle(-18), verdictDetail(-18)]).toEqual(['Aprieta la clavija', 'Está grave: -18 cents']);
-    expect([verdictTitle(12), verdictDetail(12)]).toEqual(['Afloja la clavija', 'Está aguda: +12 cents']);
-    expect([verdictTitle(1), verdictDetail(1)]).toEqual(['Afinada', '+1 cent']);
+    expect([verdictTitle('flat'), verdictDetail('flat', -18)]).toEqual(['Aprieta la clavija', 'Está grave: -18 cents']);
+    expect([verdictTitle('sharp'), verdictDetail('sharp', 12)]).toEqual(['Afloja la clavija', 'Está aguda: +12 cents']);
+    expect([verdictTitle('tuned'), verdictDetail('tuned', 1)]).toEqual(['Afinada', '+1 cent']);
   });
 
   it('numbers the strings as a guitarist does', () => {
