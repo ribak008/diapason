@@ -1,5 +1,13 @@
 import { ChordTone } from '../core/chords';
-import { MAX_TRIAD_SPAN, PracticeInversion, PracticePrompt, PracticeQuality } from '../core/practice';
+import {
+  MAX_OPEN_TRIAD_SPAN,
+  MAX_TRIAD_SPAN,
+  PracticeInversion,
+  PracticePrompt,
+  PracticeQuality,
+  StringTriple,
+  TriadLayout,
+} from '../core/practice';
 import { STANDARD_GUITAR } from '../core/tuning';
 
 const STRING_COUNT = STANDARD_GUITAR.strings.length;
@@ -16,6 +24,11 @@ export const INVERSION_NAMES: Readonly<Record<PracticeInversion, string>> = {
   root: 'posición fundamental',
   first: 'primera inversión',
   second: 'segunda inversión',
+};
+
+export const LAYOUT_NAMES: Readonly<Record<TriadLayout, string>> = {
+  closed: 'cerrada',
+  open: 'abierta',
 };
 
 /** What the bass tone is, by its degree label relative to the chord root. */
@@ -73,9 +86,28 @@ export function stringSetLabel(lowestString: number): string {
   return `Cuerdas ${numbers.join('-')}`;
 }
 
-/** "Sin forma de hasta 5 trastes para la primera inversión en los primeros 12 trastes. Prueba con 24 trastes." */
-export function emptyShapeText(inversion: PracticeInversion): string {
-  return `Sin forma de hasta ${MAX_TRIAD_SPAN + 1} trastes para la ${INVERSION_NAMES[inversion]} en los primeros 12 trastes. Prueba con 24 trastes.`;
+/** "5-4-2": guitarist numbering, lowest string first. */
+const stringNumbers = (strings: StringTriple): string => strings.map((string) => STRING_COUNT - string).join('-');
+
+/** "Cuerdas 5-4-2": the strings of an open triad. */
+export function openStringSetLabel(strings: StringTriple): string {
+  return `Cuerdas ${stringNumbers(strings)}`;
+}
+
+/**
+ * "Sin forma de hasta 5 trastes para la primera inversión en los primeros 12 trastes. Prueba con 24 trastes."
+ * With `existsHigher` false the shape is missing on the whole neck, so 24 frets are not suggested.
+ */
+export function emptyShapeText(
+  inversion: PracticeInversion,
+  layout: TriadLayout = 'closed',
+  existsHigher = true,
+): string {
+  const reach = (layout === 'open' ? MAX_OPEN_TRIAD_SPAN : MAX_TRIAD_SPAN) + 1;
+  const base = `Sin forma de hasta ${reach} trastes para la ${INVERSION_NAMES[inversion]}`;
+  return existsHigher
+    ? `${base} en los primeros 12 trastes. Prueba con 24 trastes.`
+    : `${base} en este grupo de cuerdas.`;
 }
 
 /** Status line before the first check of a prompt. */

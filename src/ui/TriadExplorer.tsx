@@ -1,16 +1,30 @@
 import { useMemo, useState } from 'react';
 import { PitchClass } from '../core/notes';
 import {
+  OPEN_TRIAD_STRING_SETS,
   PRACTICE_INVERSIONS,
   PRACTICE_QUALITIES,
+  PracticeInversion,
   PracticeQuality,
+  StringTriple,
+  TRIAD_LAYOUTS,
   TRIAD_STRING_SETS,
+  TriadLayout,
+  openTriadShapes,
   rootNameFor,
   triadShapes,
 } from '../core/practice';
 import { Fretboard, FretboardShape } from './Fretboard';
 import { DisplayMode, shapeHighlights } from './highlights';
-import { INVERSION_NAMES, QUALITY_NAMES, capitalize, emptyShapeText, stringSetLabel } from './practiceText';
+import {
+  INVERSION_NAMES,
+  LAYOUT_NAMES,
+  QUALITY_NAMES,
+  capitalize,
+  emptyShapeText,
+  openStringSetLabel,
+  stringSetLabel,
+} from './practiceText';
 
 const ROOTS: readonly PitchClass[] = Array.from({ length: 12 }, (_, pitchClass) => pitchClass);
 
@@ -19,13 +33,22 @@ export interface TriadExplorerProps {
   fretCount: 12 | 24;
 }
 
-/** Reference screen: the three inversions of one triad on one set of adjacent strings, drawn together. */
+/** Reference screen: the three inversions of one triad on one set of strings, closed or open, drawn together. */
 export function TriadExplorer({ labelMode, fretCount }: TriadExplorerProps) {
   const [root, setRoot] = useState<PitchClass>(0);
   const [quality, setQuality] = useState<PracticeQuality>('maj');
-  const [stringSet, setStringSet] = useState<number>(TRIAD_STRING_SETS[0] as number);
+  const [layout, setLayout] = useState<TriadLayout>('closed');
+  /** Position in the list of sets of the current layout. */
+  const [setIndex, setSetIndex] = useState(0);
 
-  const shapes = useMemo(() => triadShapes(root, quality, stringSet, fretCount), [root, quality, stringSet, fretCount]);
+  const shapesOn = (frets: 12 | 24) =>
+    layout === 'open'
+      ? openTriadShapes(root, quality, OPEN_TRIAD_STRING_SETS[setIndex] as StringTriple, frets)
+      : triadShapes(root, quality, TRIAD_STRING_SETS[setIndex] as number, frets);
+  const setLabels =
+    layout === 'open' ? OPEN_TRIAD_STRING_SETS.map(openStringSetLabel) : TRIAD_STRING_SETS.map(stringSetLabel);
+
+  const shapes = useMemo(() => shapesOn(fretCount), [root, quality, layout, setIndex, fretCount]);
   const highlights = useMemo(() => shapeHighlights(shapes, labelMode), [shapes, labelMode]);
   const boardShapes = useMemo(
     (): FretboardShape[] =>
@@ -37,6 +60,7 @@ export function TriadExplorer({ labelMode, fretCount }: TriadExplorerProps) {
     [shapes],
   );
   const missing = PRACTICE_INVERSIONS.filter((inversion) => !shapes.some((shape) => shape.inversion === inversion));
+  const existsHigher = (inversion: PracticeInversion) => shapesOn(24).some((shape) => shape.inversion === inversion);
 
   return (
     <section className="triad-explorer" aria-label="Explorador de tríadas">
@@ -70,15 +94,32 @@ export function TriadExplorer({ labelMode, fretCount }: TriadExplorerProps) {
           </select>
         </div>
         <div className="control">
+          <label htmlFor="triad-layout-select">Disposición</label>
+          <select
+            id="triad-layout-select"
+            value={layout}
+            onChange={(event) => {
+              setLayout(event.target.value as TriadLayout);
+              setSetIndex(0);
+            }}
+          >
+            {TRIAD_LAYOUTS.map((option) => (
+              <option key={option} value={option}>
+                {capitalize(LAYOUT_NAMES[option])}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="control">
           <label htmlFor="triad-set-select">Grupo de cuerdas</label>
           <select
             id="triad-set-select"
-            value={stringSet}
-            onChange={(event) => setStringSet(Number(event.target.value))}
+            value={setIndex}
+            onChange={(event) => setSetIndex(Number(event.target.value))}
           >
-            {TRIAD_STRING_SETS.map((lowestString) => (
-              <option key={lowestString} value={lowestString}>
-                {stringSetLabel(lowestString)}
+            {setLabels.map((label, index) => (
+              <option key={label} value={index}>
+                {label}
               </option>
             ))}
           </select>
@@ -89,7 +130,7 @@ export function TriadExplorer({ labelMode, fretCount }: TriadExplorerProps) {
 
       {missing.map((inversion) => (
         <p key={inversion} className="triad-empty">
-          {emptyShapeText(inversion)}
+          {emptyShapeText(inversion, layout, existsHigher(inversion))}
         </p>
       ))}
     </section>
