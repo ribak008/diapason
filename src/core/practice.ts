@@ -35,14 +35,19 @@ export const OPEN_TRIAD_STRING_SETS: readonly StringTriple[] = [
 export interface PracticeSettings {
   readonly qualities: readonly PracticeQuality[];
   readonly inversions: readonly PracticeInversion[];
-  /** Enabled string sets: the lowest core string index of each, values from TRIAD_STRING_SETS. */
+  /** Enabled sets of the closed layout: the lowest core string index of each, values from TRIAD_STRING_SETS. */
   readonly stringSets: readonly number[];
+  readonly layouts: readonly TriadLayout[];
+  /** Enabled sets of the open layout, values from OPEN_TRIAD_STRING_SETS. */
+  readonly openStringSets: readonly StringTriple[];
 }
 
 export const DEFAULT_SETTINGS: PracticeSettings = {
   qualities: PRACTICE_QUALITIES,
   inversions: PRACTICE_INVERSIONS,
   stringSets: TRIAD_STRING_SETS,
+  layouts: ['closed'],
+  openStringSets: OPEN_TRIAD_STRING_SETS,
 };
 
 /** The root is within the first octave of the neck: 12 distinct frets (0-11), so no note repeats on a string. */
@@ -65,6 +70,9 @@ export interface PracticePrompt {
   readonly note: string;
   readonly quality: PracticeQuality;
   readonly inversion: PracticeInversion;
+  readonly layout: TriadLayout;
+  /** The strings of the triad. For a closed prompt that is not playable they can fall off the neck. */
+  readonly strings: StringTriple;
 }
 
 export interface PracticeAnswer {
@@ -91,11 +99,13 @@ export function rootNameFor(pitchClass: PitchClass, quality: PracticeQuality): s
   return best;
 }
 
-export function buildPrompt(
+function promptOn(
   stringIndex: number,
   fret: number,
   quality: PracticeQuality,
   inversion: PracticeInversion,
+  layout: TriadLayout,
+  strings: StringTriple,
 ): PracticePrompt {
   const openPitchClass = pitchClassOf(STANDARD_GUITAR.strings[stringIndex] as number);
   return {
@@ -106,7 +116,31 @@ export function buildPrompt(
     note: rootNameFor(noteAt(stringIndex, fret).pitchClass, quality),
     quality,
     inversion,
+    layout,
+    strings,
   };
+}
+
+/** A closed prompt: the root's string and the inversion decide the three adjacent strings. */
+export function buildPrompt(
+  stringIndex: number,
+  fret: number,
+  quality: PracticeQuality,
+  inversion: PracticeInversion,
+): PracticePrompt {
+  const lowestString = stringIndex - rootSlotOf('closed', inversion);
+  return promptOn(stringIndex, fret, quality, inversion, 'closed', adjacentStrings(lowestString));
+}
+
+/** An open prompt on one of OPEN_TRIAD_STRING_SETS: the inversion decides which of its strings holds the root. */
+export function buildOpenPrompt(
+  strings: StringTriple,
+  rootFret: number,
+  quality: PracticeQuality,
+  inversion: PracticeInversion,
+): PracticePrompt {
+  const stringIndex = strings[rootSlotOf('open', inversion)] as number;
+  return promptOn(stringIndex, rootFret, quality, inversion, 'open', strings);
 }
 
 const pick = <T>(items: readonly T[], random: () => number): T =>
@@ -116,7 +150,9 @@ const samePrompt = (a: PracticePrompt, b: PracticePrompt): boolean =>
   a.stringIndex === b.stringIndex &&
   a.fret === b.fret &&
   a.quality === b.quality &&
-  a.inversion === b.inversion;
+  a.inversion === b.inversion &&
+  a.layout === b.layout &&
+  sameStrings(a.strings, b.strings);
 
 function draw(settings: PracticeSettings, random: () => number): PracticePrompt {
   const stringIndex = Math.min(STRING_COUNT - 1, Math.floor(random() * STRING_COUNT));
@@ -138,6 +174,10 @@ const VOICING_ORDER: Readonly<Record<TriadLayout, Readonly<Record<PracticeInvers
   closed: { root: [0, 1, 2], first: [1, 2, 0], second: [2, 0, 1] },
   open: { root: [0, 2, 1], first: [1, 0, 2], second: [2, 1, 0] },
 };
+
+/** Position of the root among the three strings, lowest string first. */
+const rootSlotOf = (layout: TriadLayout, inversion: PracticeInversion): number =>
+  VOICING_ORDER[layout][inversion].indexOf(0);
 
 const adjacentStrings = (lowestString: number): StringTriple => [lowestString, lowestString + 1, lowestString + 2];
 
@@ -197,26 +237,25 @@ function triadCombinations(
 }
 
 /**
- * The closed triad on three adjacent strings that matches the prompt: the prompted root stays where it is and
- * the other two tones go on the neighbouring strings so that the bass tone of the inversion is the lowest note.
+ * The triad on the prompt's strings, in its layout, that matches the prompt: the prompted root stays where it is and
+ * the other two tones go on the other strings so that the bass tone of the inversion is the lowest note.
  * Of the valid combinations (see triadCombinations) the best one wins. Positions are ordered from the lowest
  * string to the highest. `undefined` when the string set does not fit on the neck or no combination within
  * frets 0-12 is valid.
  */
 export function triadVoicing(prompt: PracticePrompt): readonly FretPosition[] | undefined {
-  const order = VOICING_ORDER.closed[prompt.inversion];
+  const { layout, strings } = prompt;
+  if (strings.some((string) => string < 0 || string >= STRING_COUNT)) return undefined;
+  const order = VOICING_ORDER[layout][prompt.inversion];
   const tones = answerFor(prompt).chord.tones;
-  const rootSlot = order.indexOf(0);
-  const lowestString = prompt.stringIndex - rootSlot;
-  if (lowestString < 0 || lowestString + order.length > STRING_COUNT) return undefined;
 
   const pitchClasses = order.map((toneIndex) => (tones[toneIndex] as ChordTone).pitchClass);
-  const fixed = { slot: rootSlot, fret: prompt.fret };
+  const fixed = { slot: rootSlotOf(layout, prompt.inversion), fret: prompt.fret };
   let best: VoicingCandidate | undefined;
-  for (const candidate of triadCombinations(pitchClasses, adjacentStrings(lowestString), MAX_BASS_FRET, MAX_TRIAD_SPAN, fixed)) {
+  for (const candidate of triadCombinations(pitchClasses, strings, MAX_BASS_FRET, MAX_SPAN[layout], fixed)) {
     if (!best || isBetter(candidate, best)) best = candidate;
   }
-  return best?.frets.map((fret, slot) => ({ string: lowestString + slot, fret }));
+  return best?.frets.map((fret, slot) => ({ string: strings[slot] as number, fret }));
 }
 
 export interface TriadShape {
@@ -300,29 +339,26 @@ export function openTriadShapes(
   return layoutShapes(buildChord(rootNameFor(rootPitchClass, quality), quality), 'open', strings, fretCount);
 }
 
-/** A prompt is playable when a closed triad on three adjacent strings matches it (see `triadVoicing`). */
+/** A prompt is playable when a triad on its strings matches it (see `triadVoicing`). */
 export function isPlayable(prompt: PracticePrompt): boolean {
   return triadVoicing(prompt) !== undefined;
 }
 
-/** The string set of a prompt: the lowest core string index of its voicing. `undefined` when the prompt has no voicing. */
+/** The string set of a closed prompt: the lowest core string index of its voicing. `undefined` when the prompt has no voicing. */
 export function promptStringSet(prompt: PracticePrompt): number | undefined {
   return triadVoicing(prompt)?.[0]?.string;
 }
 
 /**
- * A random prompt from the enabled pools that has a triad voicing on an enabled string set and differs from
+ * A random closed prompt from the enabled pools that has a triad voicing on an enabled string set and differs from
  * `previous`. It redraws a bounded number of times, then scans the positions deterministically (keeping
  * the drawn quality and inversion), so even a constant random source yields an acceptable prompt.
  */
-export function generatePrompt(
+function generateClosedPrompt(
   settings: PracticeSettings,
   random: () => number,
   previous?: PracticePrompt,
 ): PracticePrompt {
-  if (settings.qualities.length === 0 || settings.inversions.length === 0 || settings.stringSets.length === 0) {
-    throw new Error('Practice settings need at least one chord type, one inversion and one string set');
-  }
   const acceptable = (prompt: PracticePrompt): boolean => {
     const stringSet = promptStringSet(prompt);
     return (
@@ -352,6 +388,68 @@ export function generatePrompt(
   throw new Error('No playable practice prompt for these settings');
 }
 
+/** The playable open prompts of the settings, one at a time: the full list is slow to build. */
+function* openPrompts(settings: PracticeSettings): Generator<PracticePrompt> {
+  for (const strings of settings.openStringSets) {
+    for (const quality of settings.qualities) {
+      for (const inversion of settings.inversions) {
+        for (let fret = 0; fret <= MAX_PRACTICE_FRET; fret++) {
+          const prompt = buildOpenPrompt(strings, fret, quality, inversion);
+          if (isPlayable(prompt)) yield prompt;
+        }
+      }
+    }
+  }
+}
+
+/** A random playable open prompt that differs from `previous`: a few draws, then a pick from the full list. */
+function generateOpenPrompt(
+  settings: PracticeSettings,
+  random: () => number,
+  previous?: PracticePrompt,
+): PracticePrompt {
+  const isNew = (prompt: PracticePrompt): boolean => !(previous && samePrompt(prompt, previous));
+  for (let tries = 0; tries <= MAX_REDRAWS; tries++) {
+    const strings = pick(settings.openStringSets, random);
+    const quality = pick(settings.qualities, random);
+    const inversion = pick(settings.inversions, random);
+    const fret = Math.min(MAX_PRACTICE_FRET, Math.floor(random() * (MAX_PRACTICE_FRET + 1)));
+    const prompt = buildOpenPrompt(strings, fret, quality, inversion);
+    if (isPlayable(prompt) && isNew(prompt)) return prompt;
+  }
+  return pick([...openPrompts(settings)].filter(isNew), random);
+}
+
+/** The enabled layouts that can give a prompt: a few open settings have no shape at all. */
+function playableLayouts(settings: PracticeSettings): readonly TriadLayout[] {
+  if (settings.qualities.length === 0 || settings.inversions.length === 0) return [];
+  return settings.layouts.filter((layout) =>
+    layout === 'closed' ? settings.stringSets.length > 0 : !openPrompts(settings).next().done,
+  );
+}
+
+/** Whether `generatePrompt` can give a prompt for these settings. */
+export function hasPlayablePrompt(settings: PracticeSettings): boolean {
+  return playableLayouts(settings).length > 0;
+}
+
+/**
+ * A random playable prompt for the settings that differs from `previous`. The layout is drawn only when both
+ * can give a prompt. Throws when none can (see `hasPlayablePrompt`).
+ */
+export function generatePrompt(
+  settings: PracticeSettings,
+  random: () => number,
+  previous?: PracticePrompt,
+): PracticePrompt {
+  const layouts = playableLayouts(settings);
+  if (layouts.length === 0) throw new Error('No playable practice prompt for these settings');
+  const layout = layouts.length === 1 ? layouts[0] : pick(layouts, random);
+  return layout === 'open'
+    ? generateOpenPrompt(settings, random, previous)
+    : generateClosedPrompt(settings, random, previous);
+}
+
 const BASS_TONE_INDEX: Readonly<Record<PracticeInversion, number>> = {
   root: 0,
   first: 1,
@@ -371,7 +469,7 @@ const positionKey = ({ string, fret }: FretPosition): string => `${string}:${fre
 
 /**
  * Checks the three positions the owner clicked. The answer is correct when the clicks are exactly the positions of
- * one closed-triad shape (see `triadShapes`) of the prompt's inversion whose root slot lies on the prompt's string.
+ * one shape of the prompt's layout and inversion on the prompt's strings (see `triadShapes`, `openTriadShapes`).
  * The zone of the neck is free: any such shape within `fretCount` frets counts, for example the octave copy.
  * Click order does not matter; fewer or more than three clicks, or a repeated position, are never correct.
  */
@@ -382,9 +480,12 @@ export function checkAnswer(
 ): AnswerCheck {
   const clicked = new Set(clicks.map(positionKey));
   if (clicks.length !== 3 || clicked.size !== 3) return { correct: false };
-  const lowestString = prompt.stringIndex - VOICING_ORDER.closed[prompt.inversion].indexOf(0);
   const rootPitchClass = noteAt(prompt.stringIndex, prompt.fret).pitchClass;
-  const correct = triadShapes(rootPitchClass, prompt.quality, lowestString, fretCount).some(
+  const shapes =
+    prompt.layout === 'open'
+      ? openTriadShapes(rootPitchClass, prompt.quality, prompt.strings, fretCount)
+      : triadShapes(rootPitchClass, prompt.quality, prompt.strings[0], fretCount);
+  const correct = shapes.some(
     (shape) => shape.inversion === prompt.inversion && shape.positions.every((p) => clicked.has(positionKey(p))),
   );
   return { correct };

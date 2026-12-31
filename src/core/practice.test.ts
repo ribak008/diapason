@@ -45,6 +45,8 @@ describe('generatePrompt', () => {
       note: 'D',
       quality: 'maj',
       inversion: 'root',
+      layout: 'closed',
+      strings: [1, 2, 3],
     });
   });
 
@@ -62,7 +64,7 @@ describe('generatePrompt', () => {
   });
 
   it('respects restricted settings', () => {
-    const settings = { qualities: ['aug'], inversions: ['second'], stringSets: TRIAD_STRING_SETS } as const;
+    const settings = { ...DEFAULT_SETTINGS, qualities: ['aug'], inversions: ['second'], stringSets: TRIAD_STRING_SETS } as const;
     for (const r of [0, 0.3, 0.6, 0.99]) {
       const prompt = generatePrompt(settings, sequence([r, r, r, r]));
       expect(prompt.quality).toBe('aug');
@@ -72,7 +74,7 @@ describe('generatePrompt', () => {
 
   it('stays inside strings 1-6 and frets 0-11 even for random values near 1', () => {
     // Only first inversion keeps the highest string playable: a second inversion rooted there has no voicing.
-    const settings = { qualities: PRACTICE_QUALITIES, inversions: ['first'], stringSets: TRIAD_STRING_SETS } as const;
+    const settings = { ...DEFAULT_SETTINGS, qualities: PRACTICE_QUALITIES, inversions: ['first'], stringSets: TRIAD_STRING_SETS } as const;
     const prompt = generatePrompt(settings, sequence([0.9999999, 0.9999999, 0.9999999, 0.9999999]));
     expect(prompt.stringNumber).toBe(1);
     expect(prompt.fret).toBe(MAX_PRACTICE_FRET);
@@ -90,7 +92,7 @@ describe('generatePrompt', () => {
   });
 
   it('falls back to a playable, different prompt that keeps the drawn quality and inversion', () => {
-    const settings = { qualities: ['maj'], inversions: ['first'], stringSets: TRIAD_STRING_SETS } as const;
+    const settings = { ...DEFAULT_SETTINGS, qualities: ['maj'], inversions: ['first'], stringSets: TRIAD_STRING_SETS } as const;
     const first = generatePrompt(settings, () => 0); // draws string index 0, which is never playable
     expect(isPlayable(first)).toBe(true);
     expect(first.quality).toBe('maj');
@@ -127,8 +129,8 @@ describe('generatePrompt', () => {
 
   it('throws when no quality or no inversion is enabled', () => {
     const stringSets = TRIAD_STRING_SETS;
-    expect(() => generatePrompt({ qualities: [], inversions: ['root'], stringSets }, Math.random)).toThrow();
-    expect(() => generatePrompt({ qualities: ['maj'], inversions: [], stringSets }, Math.random)).toThrow();
+    expect(() => generatePrompt({ ...DEFAULT_SETTINGS, qualities: [], inversions: ['root'], stringSets }, Math.random)).toThrow();
+    expect(() => generatePrompt({ ...DEFAULT_SETTINGS, qualities: ['maj'], inversions: [], stringSets }, Math.random)).toThrow();
   });
 });
 
@@ -441,7 +443,7 @@ describe('generatePrompt and voicings', () => {
     }
     for (const quality of PRACTICE_QUALITIES) {
       for (const inversion of PRACTICE_INVERSIONS) {
-        const settings = { qualities: [quality], inversions: [inversion], stringSets: TRIAD_STRING_SETS } as const;
+        const settings = { ...DEFAULT_SETTINGS, qualities: [quality], inversions: [inversion], stringSets: TRIAD_STRING_SETS } as const;
         for (const r of [0, 0.5, 0.9999999]) {
           const first = generatePrompt(settings, () => r);
           expect(triadVoicing(first), `${quality} ${inversion} ${r}`).toBeDefined();
@@ -735,7 +737,7 @@ describe('string sets', () => {
     for (const stringSets of combinations()) {
       for (const quality of PRACTICE_QUALITIES) {
         for (const inversion of PRACTICE_INVERSIONS) {
-          const settings: PracticeSettings = { qualities: [quality], inversions: [inversion], stringSets };
+          const settings: PracticeSettings = { ...DEFAULT_SETTINGS, qualities: [quality], inversions: [inversion], stringSets };
           for (const r of [0, 0.25, 0.5, 0.75, 0.9999999]) {
             const where = `sets ${stringSets.join(',')} ${quality} ${inversion} constant ${r}`;
             const first = generatePrompt(settings, () => r);
