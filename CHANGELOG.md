@@ -4,6 +4,12 @@ All notable changes to Diappason are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Tuner
+
+- New "Afinador" tab (the tenth), in a new sidebar group, "Herramientas". It listens to an open string, detects which one it is and says whether to tighten or loosen the peg, with a needle from -50 to +50 cents. A string counts as in tune within 3 cents, held for half a second.
+- "Oír tono" plays a steady reference tone for each string, and works without a microphone. "Entrada" chooses the audio input. The microphone opens only after "Activar micrófono" and is released on "Detener" or on leaving the tab.
+- The sidebar is more compact below 640 px of height, so ten tabs and both shared settings fit in the minimum window.
+
 ### Visual redesign, stage 3 (`feat/redesign-fretboard`)
 
 - Fretboard: graded and wound strings, ivory nut, octave frets emphasized, larger dots with a pop-in.
