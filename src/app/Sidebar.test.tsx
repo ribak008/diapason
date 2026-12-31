@@ -16,6 +16,7 @@ const TAB_NAMES = [
   'Reconocer tríadas',
   'Intervalos',
   'Conducción de voces',
+  'Afinador',
 ];
 
 function renderSidebar(tab: Tab = 'notes', onTabChange: (tab: Tab) => void = () => {}) {
@@ -32,14 +33,15 @@ function renderSidebar(tab: Tab = 'notes', onTabChange: (tab: Tab) => void = () 
 }
 
 describe('Sidebar', () => {
-  it('groups the tabs under Explorar and Practicar', () => {
+  it('groups the tabs under Explorar, Practicar and Herramientas', () => {
     const { container, getAllByRole } = renderSidebar();
     expect([...container.querySelectorAll('.group-label')].map((l) => l.textContent)).toEqual([
       'Explorar',
       'Practicar',
+      'Herramientas',
     ]);
-    expect(NAV_GROUPS.map((g) => g.label)).toEqual(['Explorar', 'Practicar']);
-    expect(NAV_GROUPS.map((g) => g.items.length)).toEqual([5, 4]);
+    expect(NAV_GROUPS.map((g) => g.label)).toEqual(['Explorar', 'Practicar', 'Herramientas']);
+    expect(NAV_GROUPS.map((g) => g.items.length)).toEqual([5, 4, 1]);
     expect(getAllByRole('tab').map((t) => t.textContent)).toEqual(TAB_NAMES);
   });
 
@@ -90,13 +92,13 @@ describe('Sidebar', () => {
 });
 
 describe('tab settings', () => {
-  const ALL: Tab[] = ['notes', 'chords', 'key', 'practice', 'recognition', 'triads', 'builder', 'intervals', 'voices'];
+  const ALL: Tab[] = ['notes', 'chords', 'key', 'practice', 'recognition', 'triads', 'builder', 'intervals', 'voices', 'tuner'];
 
-  it('uses the labels everywhere but in the chord detector and the intervals', () => {
+  it('uses the labels everywhere but in the chord detector, the intervals and the tuner', () => {
     expect(ALL.filter(usesLabels)).toEqual(['notes', 'key', 'practice', 'recognition', 'triads', 'builder', 'voices']);
   });
 
-  it('uses the fret count everywhere but in the intervals', () => {
-    expect(ALL.filter((t) => !usesFrets(t))).toEqual(['intervals']);
+  it('uses the fret count everywhere but in the intervals and the tuner', () => {
+    expect(ALL.filter((t) => !usesFrets(t))).toEqual(['intervals', 'tuner']);
   });
 });

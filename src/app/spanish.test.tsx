@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { STRING_HZ } from '../core/tuner';
+import { pluckedSignal } from '../test/pluckedSignal';
+import { MicrophoneError, type MicrophoneProblem } from '../ui/microphone';
 import { PracticePanel } from '../ui/PracticePanel';
+import { Tuner } from '../ui/Tuner';
+import { PROBLEM_TEXT } from '../ui/tunerText';
 import { VoiceLeadingPanel } from '../ui/VoiceLeadingPanel';
 import { App } from './App';
 
@@ -375,6 +380,47 @@ describe('the voice-leading tab is in Spanish', () => {
       choose('Etiquetas', mode);
       expectNoEnglish(container, `voice tab, ${mode}`);
     }
+  });
+});
+
+describe('the tuner is in Spanish', () => {
+  it('has no English words in the tab inside the app', () => {
+    const { container, getByRole } = render(<App />);
+    fireEvent.click(getByRole('tab', { name: 'Afinador' }));
+    expectNoEnglish(container, 'tuner tab');
+  });
+
+  it.each([-20, 0, 20])('has no English words in a reading at %d cents', async (cents) => {
+    const samples = pluckedSignal(STRING_HZ[1]! * 2 ** (cents / 1200));
+    const { container, getByRole, findByText } = render(
+      <Tuner
+        input={null}
+        onInputChange={() => {}}
+        openMicrophone={async () => ({ sampleRate: 48000, read: () => samples, inputs: async () => [], close: () => {} })}
+        createPlayer={() => ({ play: () => {}, stop: () => {}, dispose: () => {} })}
+      />,
+    );
+    await act(async () => void fireEvent.click(getByRole('button', { name: 'Activar micrófono' })));
+    expectNoEnglish(container, 'tuner, listening');
+    await findByText(/^Cuerda 5 ·/);
+    expectNoEnglish(container, `tuner, ${cents} cents`);
+    fireEvent.click(getByRole('button', { name: 'Oír el tono de la cuerda 5' }));
+    expectNoEnglish(container, 'tuner, reference tone');
+  });
+
+  it.each(Object.keys(PROBLEM_TEXT) as MicrophoneProblem[])('has no English words in the problem "%s"', async (problem) => {
+    const { container, getByRole } = render(
+      <Tuner
+        input={null}
+        onInputChange={() => {}}
+        openMicrophone={async () => {
+          throw new MicrophoneError(problem);
+        }}
+      />,
+    );
+    await act(async () => void fireEvent.click(getByRole('button', { name: 'Activar micrófono' })));
+    expect(getByRole('alert')).toBeDefined();
+    expectNoEnglish(container, `tuner, ${problem}`);
   });
 });
 

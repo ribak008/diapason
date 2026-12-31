@@ -4,7 +4,7 @@ import type { Tab } from './App';
 import { NAV_ICONS } from './navIcons';
 
 export const NAV_GROUPS: readonly {
-  label: 'Explorar' | 'Practicar';
+  label: 'Explorar' | 'Practicar' | 'Herramientas';
   items: readonly { tab: Tab; name: string }[];
 }[] = [
   {
@@ -26,16 +26,20 @@ export const NAV_GROUPS: readonly {
       { tab: 'voices', name: 'Conducción de voces' },
     ],
   },
+  {
+    label: 'Herramientas',
+    items: [{ tab: 'tuner', name: 'Afinador' }],
+  },
 ];
 
 /** Whether the tab draws note labels, so the "Etiquetas" setting applies to it. */
 export function usesLabels(tab: Tab): boolean {
-  return tab !== 'chords' && tab !== 'intervals';
+  return tab !== 'chords' && tab !== 'intervals' && tab !== 'tuner';
 }
 
 /** Whether the tab draws a fretboard, so the "Trastes" setting applies to it. */
 export function usesFrets(tab: Tab): boolean {
-  return tab !== 'intervals';
+  return tab !== 'intervals' && tab !== 'tuner';
 }
 
 export interface SidebarProps {

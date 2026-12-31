@@ -108,7 +108,7 @@ The panel gains the "Disposición" group and the "Grupo de cuerdas (abiertas)" g
 - [x] Real browser at 1280x800 and 900x600: every open set in "Tríadas" on 12 and 24 frets (tags not overlapping or cut off, outlines readable), and an open prompt answered with the mouse and with the keyboard.
 - [x] Update `README.md`, `CHANGELOG.md`, `docs/MAINTENANCE.md` (the string-set recipe says the four sets are complete) and `STATUS.md`.
 - [x] A fresh agent reviews the whole diff; fix what it finds.
-- [ ] Commit, push the branch and open a pull request. Merging needs the owner's approval.
+- [x] Commit, push the branch and open a pull request. Merging needs the owner's approval.
 
 ## Owner checklist
 
