@@ -100,3 +100,15 @@ No reading landed on the wrong octave. One reading took about 6 ms. So a single 
 ## Coordination
 
 Saved progress (B.4) is in progress separately and may also touch `App.tsx`. The tuner stores nothing, so any conflict should be limited to the wiring.
+
+## Amendments made while implementing (2026-12-30)
+
+An independent review of the code led to these changes:
+
+- A string in tune stays "Afinada" until it is more than 5 cents off. With a single 3-cent limit the text flickered at the margin. Entering still needs 3 cents.
+- The smoothing uses 7 readings, not 5.
+- Sounds under 65 Hz are ignored, so 50 and 60 Hz mains hum is not taken for string 6. A reading more than a semitone away never unmarks a string.
+- The green zone of the scale covers the 3-cent margin; the mockup drew 5.
+- When only the chosen input is gone, the message says so and the next attempt uses the default input.
+
+Known limit: a loud electrical buzz at 100 or 120 Hz with no string sounding can still show a reading for string 5, although it no longer changes the marks.

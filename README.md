@@ -2,9 +2,9 @@
 
 Diappason is a personal study app for guitar. It draws a horizontal fretboard and uses it to teach notes, scales and intervals, name chords you play, explore the harmony of a key, practise closed triads on adjacent strings, recognize triads by sight and by ear, practise smooth voice leading across a progression, and build chords with extensions. It is a web app (Vite + React + TypeScript) that runs in the browser and also ships as a Windows desktop app (a Tauri 2 shell in `src-tauri/` with a per-user NSIS installer). The interface is in Spanish; code and documentation are in English. The app was renamed from Diapason on 2026-10-20; the folder and the GitHub repository (`ribak008/diapason`) keep the old name.
 
-## Navigation and the nine tabs
+## Navigation and the ten tabs
 
-A sidebar on the left groups the nine tabs under "Explorar" and "Practicar", each with a small icon. Its foot holds the shared settings "Etiquetas" (note names, degrees or intervals) and "Trastes" (12 or 24), shown only on the tabs they apply to. Below 1000 px wide the sidebar narrows to about 180 px and keeps every name.
+A sidebar on the left groups the ten tabs under "Explorar", "Practicar" and "Herramientas", each with a small icon. Its foot holds the shared settings "Etiquetas" (note names, degrees or intervals) and "Trastes" (12 or 24), shown only on the tabs they apply to. Below 1000 px wide the sidebar narrows to about 180 px and keeps every name.
 
 ### Explorar
 
@@ -20,6 +20,10 @@ A sidebar on the left groups the nine tabs under "Explorar" and "Practicar", eac
 - **Reconocer tríadas**: the opposite of Marcar tríadas. A closed triad is shown, played, or both, and you name its quality and inversion; "Comprobar" reveals the answer on the fretboard. The score counts answers where both parts are right.
 - **Intervalos**: ear and name training with no fretboard; a random start note and ascending interval are shown and played (Web Audio), with "Repetir" and "Siguiente", plus an optional countdown that moves to the next interval by itself.
 - **Conducción de voces**: a random progression (for example I–IV–V–I) is shown with a string set and the first chord's inversion; you mark each chord as a closed triad on three adjacent strings so every voice moves as little as possible. "Comprobar progresión" tells you which changes were the closest, shows the moves on the fretboard and plays your progression and the recommended one (plucked-string sound). "Repetir progresión", "Siguiente" and a "Grupo de cuerdas" setting are included.
+
+### Herramientas
+
+- **Afinador**: a tuner for standard tuning (A = 440 Hz). After "Activar micrófono" you play an open string; the app names it and says whether to tighten or loosen the peg, with a needle in cents. "Oír tono" plays a reference tone for each string, and "Entrada" chooses the microphone or audio interface. The sound is analysed on the computer and is never recorded or sent.
 
 ### Keyboard shortcuts
 

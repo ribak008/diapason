@@ -22,6 +22,7 @@ Where things live (core, with the main exports):
 - **Harmony**: `harmony.ts`: `buildChord(rootName, quality)`, `getDegrees(position, mode)`, `explanationFor(mode)`. It also holds the table of chord ideas (`MAJOR_IDEAS`, `MINOR_IDEAS`) and the quality table `QUALITIES`, which adds `maj7#11` and `majb5` on top of the detector templates.
 - **Practice and triad shapes**: `practice.ts`: `buildPrompt`, `generatePrompt`, `triadVoicing`, `triadShapes(rootPitchClass, quality, lowestString, fretCount)`, `checkAnswer`, `answerFor`, `rootNameFor`, `PracticeSettings`, `TRIAD_STRING_SETS`, `MAX_TRIAD_SPAN`.
 - **Extensions (chord builder)**: `extensions.ts`: `buildExtendedChord`, `extensionWarnings`, `distinctPitchTones`.
+- **Tuner**: `pitch.ts` (`detectPitch`, McLeod pitch method) and `tuner.ts` (`nextTuner`, `nearestString`, `verdict`, `STRING_HZ`; time is an argument). The wrappers are `src/ui/microphone.ts` and `src/ui/tonePlayer.ts`.
 
 UI helpers worth knowing: `src/ui/highlights.ts` (turns chords, scales and shapes into labelled fretboard dots), `practiceText.ts`, `builderText.ts` and `keyText.ts` (Spanish text), `voicingState.ts` (chord detector input), `geometry.ts` and `tagLayout.ts` (fretboard drawing). `Fretboard.tsx` is the one SVG fretboard used by every tab.
 
@@ -168,7 +169,7 @@ npm install <package>@latest          # or a specific version
 npm test
 npx tsc --noEmit
 npm run build
-npm run dev                           # open the app and click through all nine tabs
+npm run dev                           # open the app and click through all ten tabs
 ```
 
 If anything fails, revert (`git checkout -- package.json package-lock.json` then `npm install`) and read the release notes before trying again.
@@ -188,6 +189,8 @@ What typically breaks:
 - Root spelling in Práctica, Tríadas and the builder uses the fewest accidentals for the chord type (`rootNameFor`), so the same pitch class can be `Db` for major and `C#` for minor.
 - `distinctPitchTones` (in `extensions.ts`) keeps one tone per pitch class so the fretboard draws one dot per position; the tone list still shows every tone.
 - A plain-object lookup such as `QUALITIES[id]` accepts inherited keys like `constructor`; keep ids typed.
+- The tuner's reference tone must not reuse `pluckSamples`: it rounds the period to whole samples, which puts string 1 about 10 cents flat at 48 kHz (by calculation).
+- To try the tuner without a guitar, start Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=<file.wav>`. The headless shell reports a refused permission as `NotSupportedError`; use the full browser to see the "blocked" message.
 - Scratch scripts for checks go in the session scratchpad or a temp folder, never inside the project.
 - `VIDEOS/` (the owner's course videos), `.superpowers/` (local ledgers), `node_modules` and `dist` are gitignored. Never commit `VIDEOS/` or `*.mp4`.
 - Do not use bulk `sed` rewrites on test files.
@@ -297,6 +300,7 @@ Specs in `docs/superpowers/specs/`:
 | `2026-10-20-chord-builder-design.md` | "Constructor de acordes": a free chord with 7th, 9th, 11th and 13th switches; letter-faithful spelling; one warning. |
 | `2026-10-20-practice-clicks-design.md` | Práctica stays triads-only; string-set filter; answers by clicking and "Comprobar"; first check scores. |
 | `2026-10-20-desktop-app-design.md` | Tauri 2 shell inside this repository; per-user unsigned NSIS installer; fixed dev port 1420; icon designed as an SVG; web code unchanged. |
+| `2026-12-30-tuner-design.md` | "Afinador" tab: standard tuning only, own pitch detection, 3-cent margin, a steady reference tone, nothing recorded. |
 
 Plans in `docs/superpowers/plans/` (each ends with a Progress log):
 
@@ -313,3 +317,4 @@ Plans in `docs/superpowers/plans/` (each ends with a Progress log):
 | `2026-10-20-chord-builder.md` | `extensions.ts`, the builder component and tab. |
 | `2026-10-20-desktop-app.md` | Tauri scaffold, configuration test, icon, first build and launch check, documentation. |
 | `2026-10-20-practice-clicks.md` | String sets, `checkAnswer` and the clickable answer. |
+| `2026-12-30-tuner.md` | Pitch detection, tuner logic, microphone and tone wrappers, the tuner tab, review findings. |
