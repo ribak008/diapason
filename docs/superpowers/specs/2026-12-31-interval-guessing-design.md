@@ -1,6 +1,6 @@
 # Interval guessing ("Adivinar"): design
 
-Date: 2026-12-31. Status: draft, waiting for the owner's approval.
+Date: 2026-12-31. Status: approved by the owner on 2026-12-31.
 
 Reference mockup: board 3 of the owner's improvement proposals (2026-12-30). Where the mockup and this spec differ, this spec wins.
 
