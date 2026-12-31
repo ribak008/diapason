@@ -9,7 +9,7 @@ Documentation map: [README.md](../../README.md) (what the app is, quick start, c
 
 Everything built so far is recorded in this file, in `CHANGELOG.md` and in the plans' Progress logs. To resume without chat history:
 
-- `main` on GitHub holds everything: `v0.3.0`, the ninth tab "Reconocer tríadas" and the whole visual redesign (foundation, practice screens, fretboard). Test baseline: 53 files, 1245 tests. All of it after `v0.3.0` is unreleased (no new tag or version bump). Redesign spec: `docs/superpowers/specs/2026-11-14-visual-redesign-design.md`; its "Inicio" screen waits for saved progress (B.4).
+- `main` on GitHub holds everything: `v0.3.0`, the ninth tab "Reconocer tríadas" and the whole visual redesign (foundation, practice screens, fretboard). The tenth tab, "Afinador", was merged on 2026-12-30. Test baseline: 59 files, 1342 tests. All of it after `v0.3.0` is unreleased (no new tag or version bump). Redesign spec: `docs/superpowers/specs/2026-11-14-visual-redesign-design.md`; its "Inicio" screen waits for saved progress (B.4).
 - The repository is public under the MIT license. Its git history was rewritten in December 2026, so commit hashes quoted in this file and in older specs and plans may not exist any more: find those commits by their subject.
 - The installer `Diappason_0.3.0_x64-setup.exe` (2.11 MiB) was rebuilt from `main` with the whole visual redesign on 2026-11-14; it was not launched by an agent. The two earlier 0.3.0 builds are kept next to it as `Diappason_0.3.0_x64-setup.2026-11-10.bak.exe` and `Diappason_0.3.0_x64-setup.2026-11-13.bak.exe` (safe to delete once the new one works).
 - Next steps, in order: (0) the owner installs the rebuilt installer and decides "¿Qué tríada es?" vs "¿Qué acorde es?" (see the plan's Progress log); (1) the owner tries "Conducción de voces" (A.13: listen to the plucked sound), finishes the acceptance checks (A.11, A.12) and answers the open questions (section 9); (2) saved progress in Práctica (B.4); (3) optional hardening listed in the desktop plan's Deferred minors (for example the CSP `style-src`).
@@ -35,7 +35,7 @@ npm run desktop:dev     # desktop window on the dev server (port 1420; needs Rus
 npm run desktop:build   # Windows installer: src-tauri/target/release/bundle/nsis/Diappason_0.3.0_x64-setup.exe
 ```
 
-Current state on `main` (2026-12-30): 53 test files, 1245 tests pass; type check clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
+Current state on `main` (2026-12-30): 59 test files, 1342 tests pass; type check clean; build ok. The owner has tried the app in a browser (Práctica and Tríadas confirmed working); agents cannot look at it, and the acceptance questions in section 9 are still open.
 
 ## 3. The branch stack (all merged to `main` in `v0.1.0`)
 
@@ -113,7 +113,7 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 
 ### A. Owner actions (nothing can proceed on these without the owner)
 
-1. Run `npm run dev` and look at all nine tabs (including "Reconocer tríadas", "Tríadas", "Constructor de acordes" and "Conducción de voces"); report anything that looks wrong or reads badly. Checklists are in each plan's Task 5 (explorer, Spanish copy, practice).
+1. Run `npm run dev` and look at all ten tabs (including "Reconocer tríadas", "Tríadas", "Constructor de acordes" and "Conducción de voces"); report anything that looks wrong or reads badly. Checklists are in each plan's Task 5 (explorer, Spanish copy, practice).
 2. Play the practice prompts on the real guitar and say whether they feel right.
 3. Run `npm run dev`, open "Explorador de tonalidad" and check the 9 new augmented and diminished ideas against the owner checklist at the end of `docs/superpowers/plans/2026-10-20-aug-dim-ideas.md`, then answer questions 26-27 in section 9 (you approved the spec on 2026-10-20; it is now implemented).
 4. Answer the open questions in section 9.
@@ -136,7 +136,7 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 3. Triad explorer: built on `feat/triad-explorer` (the "Tríadas" tab). Not built: showing one inversion only, the interval list under the board, exercises and saved progress. The videos are not in the repo (the folder `VIDEOS/` is gitignored and was moved); the owner described them.
 4. Practice: saved progress. Done on `feat/practice-clicks`: limit the prompts to a string set, and answer by clicking the fretboard ("mark your fingering and the app verifies"); only the owner's check is pending (A.10). Dropped by the owner on 2026-10-20: sevenths and extensions in Práctica (the tab stays triads-only).
 5. Done on `feat/desktop-app`: the Tauri desktop shell and the Windows installer, installed by the owner on 2026-10-20; the rest of the owner's acceptance is pending (A.11). Not built: auto-update, code signing, macOS and Linux, Microsoft Store.
-6. Tuner: built on `claude/project-thread-nbuhsg` (the "Afinador" tab, 59 test files / 1342 tests on that branch); spec `docs/superpowers/specs/2026-12-30-tuner-design.md`, plan `docs/superpowers/plans/2026-12-30-tuner.md`. Pending: the owner's check with a real guitar (A.14) and the merge. Not built: alternate tunings, other reference pitches.
+6. Done: the tuner (the "Afinador" tab), merged into `main` with pull request 1 on 2026-12-30 (unreleased); spec `docs/superpowers/specs/2026-12-30-tuner-design.md`, plan `docs/superpowers/plans/2026-12-30-tuner.md`. Pending: the owner's check with a real guitar (A.14). Not built: alternate tunings, other reference pitches.
 
 ### C. Deferred technical items (low priority; details in the plans' Progress logs)
 
@@ -200,7 +200,7 @@ Content and wording (all are taste or teaching choices, not errors):
 
 ## 10. How to resume in a new session
 
-1. Start from an up-to-date `main`; run `npm test` to confirm the baseline (53 files / 1245 tests).
+1. Start from an up-to-date `main`; run `npm test` to confirm the baseline (59 files / 1342 tests).
 2. Read this file, then the Progress log at the end of the relevant plan.
 3. Tell the assistant what to do next, for example: "Lee docs/superpowers/STATUS.md y sigamos con la pendiente B.4 (progreso guardado de la práctica)", or give the owner's answers to section 9.
 4. Follow the process in section 6. New work starts with a spec, not with code.
