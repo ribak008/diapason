@@ -135,7 +135,7 @@ Plans (`docs/superpowers/plans/`): `diapason-ui-and-chord-tones`, `key-explorer`
 4. Practice: saved progress. Done on `feat/practice-clicks`: limit the prompts to a string set, and answer by clicking the fretboard ("mark your fingering and the app verifies"); only the owner's check is pending (A.10). Dropped by the owner on 2026-10-20: sevenths and extensions in Práctica (the tab stays triads-only).
 5. Done on `feat/desktop-app`: the Tauri desktop shell and the Windows installer, installed by the owner on 2026-10-20; the rest of the owner's acceptance is pending (A.11). Not built: auto-update, code signing, macOS and Linux, Microsoft Store.
 
-6. Open triads in "Tríadas" and "Marcar tríadas": spec `2026-12-30-open-triads-design.md` approved on 2026-12-31; plan `2026-12-31-open-triads.md` written, waiting for the owner's approval; no code yet.
+6. Open triads in "Tríadas" and "Marcar tríadas": built on `claude/project-thread-t2i6vc` (54 test files, 1278 tests), not merged. Spec `2026-12-30-open-triads-design.md`, plan `2026-12-31-open-triads.md`; the owner checklist is at the end of the plan. Not built: open triads in "Reconocer tríadas" and "Conducción de voces".
 
 ### C. Deferred technical items (low priority; details in the plans' Progress logs)
 
