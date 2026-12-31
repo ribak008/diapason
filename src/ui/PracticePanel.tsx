@@ -2,14 +2,17 @@ import { useMemo, useState } from 'react';
 import { FretPosition } from '../core/fretboard';
 import {
   DEFAULT_SETTINGS,
+  OPEN_TRIAD_STRING_SETS,
   PRACTICE_INVERSIONS,
   PRACTICE_QUALITIES,
   PracticePrompt,
   PracticeSettings,
+  TRIAD_LAYOUTS,
   TRIAD_STRING_SETS,
   answerFor,
   checkAnswer,
   generatePrompt,
+  hasPlayablePrompt,
   triadVoicing,
 } from '../core/practice';
 import { STANDARD_GUITAR } from '../core/tuning';
@@ -20,9 +23,13 @@ import {
   CHECK_INCORRECT,
   CLICK_INSTRUCTION,
   INVERSION_NAMES,
+  LAYOUT_NAMES,
+  NO_PROMPT_TEXT,
   QUALITY_NAMES,
   capitalize,
+  layoutLine,
   markLegend,
+  openStringSetLabel,
   promptBodyParts,
   promptTitleParts,
   stringSetLabel,
@@ -60,6 +67,8 @@ const samePosition = (a: FretPosition, b: FretPosition): boolean => a.string ===
 export function PracticePanel({ labelMode, fretCount, random = Math.random }: PracticePanelProps) {
   const [settings, setSettings] = useState<PracticeSettings>(DEFAULT_SETTINGS);
   const [prompt, setPrompt] = useState<PracticePrompt>(() => generatePrompt(DEFAULT_SETTINGS, random));
+  /** Whether both layouts were on when the prompt was drawn: it then says which one it is. */
+  const [mixed, setMixed] = useState(DEFAULT_SETTINGS.layouts.length > 1);
   const [revealed, setRevealed] = useState(false);
   const [marked, setMarked] = useState<readonly FretPosition[]>([]);
   const [outcome, setOutcome] = useState<Outcome>('pending');
@@ -68,6 +77,7 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [streak, setStreak] = useState(0);
 
+  const canContinue = useMemo(() => hasPlayablePrompt(settings), [settings]);
   const answer = useMemo(() => answerFor(prompt), [prompt]);
   const voicing = useMemo(() => triadVoicing(prompt), [prompt]);
   // Notes beyond the visible frets (the board shrank from 24 to 12) are neither drawn nor checked.
@@ -134,7 +144,9 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
   };
 
   const next = () => {
+    if (!canContinue) return;
     setPrompt((current) => generatePrompt(settings, random, current));
+    setMixed(settings.layouts.length > 1);
     setRevealed(false);
     setMarked([]);
     setOutcome('pending');
@@ -150,6 +162,7 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
 
   const titleParts = promptTitleParts(prompt);
   const bodyParts = promptBodyParts(prompt, answer.bass);
+  const layoutText = layoutLine(prompt, mixed);
 
   return (
     <section className="practice" aria-label="Ejercicio de práctica">
@@ -164,6 +177,7 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
           <span className="hl-quality">{bodyParts.quality}</span>
           {bodyParts.tail}
         </p>
+        {layoutText && <p className="practice-body practice-layout">{layoutText}</p>}
       </div>
 
       <Fretboard fretCount={fretCount} highlights={highlights} onPositionClick={locked ? undefined : toggleMark} />
@@ -180,10 +194,15 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
         <Button onClick={reveal} disabled={revealed}>
           Mostrar respuesta
         </Button>
-        <Button aria-keyshortcuts="ArrowRight" onClick={next}>
+        <Button aria-keyshortcuts="ArrowRight" onClick={next} disabled={!canContinue}>
           Siguiente
         </Button>
       </div>
+      {!canContinue && (
+        <p className="practice-status" aria-live="polite">
+          {NO_PROMPT_TEXT}
+        </p>
+      )}
       <FeedbackBanner tone={tone} className="practice-status">
         {statusText}
       </FeedbackBanner>
@@ -237,23 +256,63 @@ export function PracticePanel({ labelMode, fretCount, random = Math.random }: Pr
         ))}
       </fieldset>
       <fieldset className="practice-settings">
-        <legend>Grupo de cuerdas</legend>
-        {TRIAD_STRING_SETS.map((stringSet) => (
-          <label key={stringSet}>
+        <legend>Disposición</legend>
+        {TRIAD_LAYOUTS.map((layout) => (
+          <label key={layout}>
             <input
               type="checkbox"
-              checked={settings.stringSets.includes(stringSet)}
+              checked={settings.layouts.includes(layout)}
               onChange={() =>
                 setSettings((s) => ({
                   ...s,
-                  stringSets: toggle(TRIAD_STRING_SETS, s.stringSets, stringSet),
+                  layouts: toggle(TRIAD_LAYOUTS, s.layouts, layout),
                 }))
               }
             />
-            {stringSetLabel(stringSet)}
+            {`${capitalize(LAYOUT_NAMES[layout])}s`}
           </label>
         ))}
       </fieldset>
+      {settings.layouts.includes('closed') && (
+        <fieldset className="practice-settings">
+          <legend>Grupo de cuerdas</legend>
+          {TRIAD_STRING_SETS.map((stringSet) => (
+            <label key={stringSet}>
+              <input
+                type="checkbox"
+                checked={settings.stringSets.includes(stringSet)}
+                onChange={() =>
+                  setSettings((s) => ({
+                    ...s,
+                    stringSets: toggle(TRIAD_STRING_SETS, s.stringSets, stringSet),
+                  }))
+                }
+              />
+              {stringSetLabel(stringSet)}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {settings.layouts.includes('open') && (
+        <fieldset className="practice-settings">
+          <legend>Grupo de cuerdas (abiertas)</legend>
+          {OPEN_TRIAD_STRING_SETS.map((strings) => (
+            <label key={strings.join()}>
+              <input
+                type="checkbox"
+                checked={settings.openStringSets.includes(strings)}
+                onChange={() =>
+                  setSettings((s) => ({
+                    ...s,
+                    openStringSets: toggle(OPEN_TRIAD_STRING_SETS, s.openStringSets, strings),
+                  }))
+                }
+              />
+              {openStringSetLabel(strings)}
+            </label>
+          ))}
+        </fieldset>
+      )}
     </section>
   );
 }

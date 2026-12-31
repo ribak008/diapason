@@ -73,6 +73,19 @@ export function promptBody(prompt: PracticePrompt, bass: ChordTone): string {
   return head + quality + tail;
 }
 
+/**
+ * Which triad is asked for: "Tríada abierta en las cuerdas 5-4-2" (the root's string and the inversion do not
+ * decide the set of an open triad), or "Tríada cerrada en cuerdas seguidas" when both layouts are practised.
+ */
+export function layoutLine(prompt: PracticePrompt, bothLayouts: boolean): string | null {
+  if (prompt.layout === 'open') return `Tríada abierta en las cuerdas ${stringNumbers(prompt.strings)}`;
+  return bothLayouts ? 'Tríada cerrada en cuerdas seguidas' : null;
+}
+
+/** Shown while the settings leave no triad to ask for. */
+export const NO_PROMPT_TEXT =
+  'Con estos ajustes no hay ninguna tríada posible. Activa otro tipo de acorde, inversión o grupo de cuerdas.';
+
 /** "Círculo rosa: la tríada pedida (cuerdas 3, 2 y 1)."; string numbers in guitarist numbering, lowest string first. */
 export function markLegend(stringNumbers: readonly number[]): string {
   const head = stringNumbers.slice(0, -1).join(', ');
